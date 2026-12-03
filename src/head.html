@@ -16,7 +16,7 @@
 <style>
 /* Layout: eine schmale Lernspalte (max. 42rem) mit Tableiste unten. Bandfarbe Wirtschaft II: Blau, Ziffer II wie das App-Symbol.
    Nur diese fünf Werte sind je App verschieden; alle übrigen Farben, Schriften und Formen stehen im gemeinsamen Design (src/design.css). */
-:root{ --accent:#2D4F86; --accent-ink:#FFFFFF; --plate-top:#3C66A6; --plate-bot:#1A2F57; --numeral:"II"; }
+:root{ --accent:#2D4F86; --accent-ink:#FFFFFF; --plate-top:#34598F; --plate-bot:#1A2F57; --numeral:"II"; }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --accent:#93B4E6; --accent-ink:#0E1626; --plate-top:#2E5089; --plate-bot:#12203D; } }
 :root[data-theme="dark"]{ --accent:#93B4E6; --accent-ink:#0E1626; --plate-top:#2E5089; --plate-bot:#12203D; }
 *{box-sizing:border-box}
@@ -141,11 +141,11 @@ button{cursor:pointer}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:90px;margin:10px 0 4px}
 .week div{background:var(--accent);border-radius:4px 4px 0 0;min-height:2px}
 .weekl{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;font-size:.75rem;color:var(--muted);text-align:center}
-.srow{display:grid;grid-template-columns:1fr auto auto;gap:4px 12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:.92rem}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:.92rem}
 .srow:first-of-type{border-top:0}
 .srow.ch{grid-template-columns:1fr auto}
 .srow.ch .small{grid-column:1/-1;grid-row:2}
-.srow span{font-variant-numeric:tabular-nums}
+.srow span{font-variant-numeric:tabular-nums}.srow>span:first-child{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;min-width:0}
 
 /* Tableiste */
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;gap:4px;padding:8px max(16px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));z-index:5}
@@ -350,6 +350,124 @@ svg .sarrow{fill:var(--accent)}
 .lexwarn{color:var(--bad)}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:flex;justify-content:center;align-items:flex-end}
 .sheetin{background:var(--bg);width:100%;max-width:42rem;max-height:88vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:16px max(16px, env(safe-area-inset-left, 0px)) calc(20px + env(safe-area-inset-bottom, 0px))}
+/* Auswahlkarten (Kreuzaufgaben, Verständnisfragen, Zuordnen) wie Lernkarten (aus BiWi II, 03.12.) */
+.card.qc .front{font-size:1.18rem}
+.qcopts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.qcopts.g2{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr}
+@media (min-width:768px){ .qcopts.g2w{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr} }
+.qcopts.g2 button,.qcopts.g2w button{min-height:64px}
+.qcopts button{display:flex;align-items:center;gap:12px;text-align:left;min-height:56px;padding:10px 14px;border-radius:14px;border:1.5px solid transparent;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.06);color:var(--ink);font:inherit;font-size:1rem;line-height:1.35;cursor:pointer;transition:transform .1s,border-color .15s;-webkit-tap-highlight-color:transparent}
+.qcopts button:active{transform:scale(.98);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+@media (hover:hover){ .qcopts button:hover{border-color:color-mix(in srgb,var(--accent) 35%,transparent)} }
+.qcopts .ql{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.78rem;font-weight:650;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.qcopts .qt{min-width:0;overflow-wrap:break-word;hyphens:manual;-webkit-hyphens:manual}
+.card.qc.cmp{min-height:0;padding-top:18px;padding-bottom:18px;justify-content:flex-start}
+.card.qc.cmp .front{font-size:1.1rem}
+.card.qc{position:relative}
+.card.qc .cctx{padding-right:40px}
+.qidk{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;background:color-mix(in srgb,var(--muted) 12%,transparent);color:var(--muted);cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
+.qidk:active,.qhint:active{transform:scale(.94)}
+.qhint{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;background:color-mix(in srgb,var(--gold) 12%,transparent);color:var(--gold);cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
+.card.qc:has(.qhint,.qidk):not(:has(.cctx)) .front{padding-right:44px}
+.qhint.two{right:56px}.qhint.on{background:color-mix(in srgb,var(--gold) 24%,transparent)}
+.card.qc:has(.qhint.two) .cctx{padding-right:92px}
+.qhtxt{margin:0;padding:8px 0 0 12px;border-left:3px solid var(--gold);color:var(--muted);font-size:.95rem}
+.qchint{margin:10px 0 0}
+.kzwhy p{margin:0 0 6px}.kzwhy p:last-child{margin:0}
+.qlink{align-self:flex-start;background:none;border:0;padding:0 2px;min-height:44px;color:var(--accent);font:inherit;font-size:.92rem;font-weight:600;cursor:pointer}
+@media (pointer:coarse){ main .qnext{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0;padding:0} }
+.qnext .btn{display:block;width:100%;margin-top:16px;min-height:56px;font-size:1.06rem}
+.kzdots{display:flex;gap:6px;flex:none}
+.kzdots i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.75rem;font-weight:650;color:var(--muted);background:color-mix(in srgb,var(--muted) 14%,transparent)}
+.kzdots i.now{color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,transparent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.kzdots i.ok{color:var(--surface);background:var(--good)}.kzdots i.idk{color:var(--surface);background:var(--gold)}.kzdots i.no{color:var(--surface);background:var(--bad)}
+.kzstem{font-family:var(--serif);font-size:1.05rem;color:var(--muted);margin:14px 0 8px;text-wrap:balance}
+.kzc{min-height:11rem}
+.kzc.ok{box-shadow:var(--lift),inset 0 0 0 2.5px color-mix(in srgb,var(--good) 75%,transparent)}
+.kzc.no{box-shadow:var(--lift),inset 0 0 0 2.5px color-mix(in srgb,var(--bad) 75%,transparent)}
+.kzc.idk{box-shadow:var(--lift),inset 0 0 0 2.5px color-mix(in srgb,var(--gold) 60%,transparent)}
+.kzv{display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line);padding-top:12px;max-width:62ch}
+.kzv .ic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:var(--surface)}
+.kzv.ok .ic{background:var(--good)}.kzv.no .ic{background:var(--bad)}.kzv.idk .ic{background:var(--gold)}
+.kzv b{display:block;font-size:1.1rem;line-height:1.3}.kzv.ok b{color:var(--good)}.kzv.no b{color:var(--bad)}.kzv.idk b{color:var(--gold)}
+.kzv span{display:block;margin-top:2px}
+.kzwhy{margin:0;max-width:62ch;color:var(--muted)}
+.kzans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.kzans .btn{padding:16px 6px;font-size:1.06rem;min-height:56px}
+.kzidk{display:block;margin:8px auto 0;background:none;border:0;color:var(--muted);font:inherit;font-size:.92rem;min-height:44px;padding:0 14px;cursor:pointer}
+.kzsum{text-align:center;margin:10px 0 0;font-size:.92rem;color:var(--muted)}
+
+/* Abkürzungen zum Antippen (aus BiWi II, 03.12.) */
+abbr.ab{text-decoration:underline dotted color-mix(in srgb,var(--accent) 70%,transparent);text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:help;-webkit-tap-highlight-color:transparent;border-radius:3px}
+abbr.ab:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.abpop{position:absolute;z-index:60;padding:10px 12px;border-radius:12px;background:var(--surface);color:var(--ink);box-shadow:0 8px 28px rgba(0,0,0,.18),0 0 0 .5px var(--line);font-family:var(--sans,inherit);font-size:.92rem;line-height:1.4;animation:abin .14s ease-out}
+.abpop b{color:var(--accent)}.abpop span{display:block;margin-top:2px;color:var(--muted)}
+@keyframes abin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.abpop{animation:none}}
+
+/* Rechenaufgaben wie Karten, eigene Zahlentastatur mit Minus (aus BiWi II, 03.12.) */
+.thead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}
+.thead .eyebrow{margin:0}
+.tlex{background:none;border:0;color:var(--accent);font:inherit;font-size:.9rem;font-weight:600;min-height:44px;padding:0 4px;cursor:pointer}
+.seg.tlvl{display:flex;width:100%;margin:0 0 14px}
+.seg.tlvl button{flex:1;min-height:36px;padding:6px 4px;white-space:nowrap}
+.card.tq,.card.tstep{min-height:0;cursor:default;justify-content:flex-start;margin:0 0 14px}
+.card.tq{box-shadow:none;background:var(--surface);gap:10px}
+.card.tq .front{font-size:1.12rem;margin:2px 0 0}
+.tintro{margin:0;color:var(--muted);font-size:.95rem}
+.card.tq .tablewrap{margin:0}
+.card.tstep{position:relative;gap:8px}
+.card.tstep>p{margin:0}
+.card.tstep .cctx{padding-right:44px}
+.card.tstep .front{font-size:1.18rem;padding-right:0}
+.twhy{margin:0;color:var(--muted);font-size:.95rem;max-width:62ch}
+.tform{display:flex;flex-direction:column;gap:4px;padding:8px 0 0 12px;border-left:3px solid var(--gold)}
+.tform span{font-size:.75rem;font-weight:650;color:var(--gold)}
+.tform .eq{background:transparent;padding:0}
+.nfield{display:flex;align-items:center;justify-content:flex-end;min-height:56px;margin-top:6px;padding:8px 14px;border-radius:14px;background:var(--bg);font-family:var(--mono);font-size:1.5rem;font-variant-numeric:tabular-nums;color:var(--ink);overflow-wrap:anywhere;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 35%,transparent)}
+.nfield.bad{box-shadow:inset 0 0 0 1.5px var(--bad)}
+.nfield .caret{display:inline-block;width:2px;height:1.2em;margin-left:2px;background:var(--accent);animation:caret 1s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.nfield .caret{animation:none}}
+.card.tstep .kzv{margin-top:6px}
+.card.tstep .kzv .qlink{min-height:40px;margin-top:2px}
+.npad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px;-webkit-user-select:none;user-select:none}
+.npad .nk{min-height:56px;border:0;border-radius:14px;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.08);color:var(--ink);font:500 1.45rem var(--sans);font-variant-numeric:tabular-nums;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .08s,background .15s;touch-action:manipulation}
+.npad .nk.op{background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent);font-weight:600}
+.npad .nk.n0{grid-column:span 2}
+.npad .nk.go{grid-column:span 2;background:var(--accent);color:var(--accent-ink,#fff);font-size:1.06rem;font-weight:650}
+.npad .nk:active{transform:scale(.95)}
+@media (min-width:768px){ .npad{max-width:26rem;margin-left:auto;margin-right:auto}.npad .nk{min-height:60px} }
+@media (hover:hover) and (pointer:fine){ .npad .nk:not(.go){display:none}.npad{grid-template-columns:1fr;max-width:none}.npad .nk.go{grid-column:auto;min-height:48px} }
+.tdlist{display:flex;flex-direction:column;gap:2px;margin:0 0 12px}
+.tdone{display:flex;gap:12px;align-items:flex-start;padding:10px 2px;border-top:1px solid var(--line)}
+.tdone:first-child{border-top:0}
+.tdone .ic{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:700;color:var(--surface);background:var(--good)}
+.tdone.no .ic{background:var(--bad)}
+.tdone>div{min-width:0;flex:1}
+.tdone .tl{font-size:.9rem;font-weight:600;margin-bottom:4px}
+.tdone .eq{padding:4px 8px}
+.tflds{display:flex;flex-direction:column;gap:10px}
+.tfld{display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:left;background:none;border:0;padding:0;font:inherit;color:var(--ink);cursor:pointer}
+.tfld .tl{font-weight:600;font-size:.95rem}
+.tfld .nfield{margin:0;box-shadow:inset 0 0 0 1px var(--line);font-size:1.3rem;min-height:52px}
+.tfld.on .nfield{box-shadow:inset 0 0 0 2px var(--accent)}
+.tfld.ok .nfield{box-shadow:inset 0 0 0 2px var(--good)}
+.tfld.no .nfield{box-shadow:inset 0 0 0 2px var(--bad)}
+.tfld:disabled{cursor:default}
+.tfix{font-size:.9rem;color:var(--bad)}
+.tlh{font-weight:600}
+.npad .nk.op{font-size:1.6rem}
+@media (pointer:coarse){
+  .npad{position:sticky;bottom:0;z-index:3;margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);box-shadow:0 -1px 0 var(--line)}
+  .card.tstep{scroll-margin-bottom:300px;scroll-margin-top:80px}
+}
+@media (pointer:coarse) and (min-width:768px){ .npad{margin:0 auto;max-width:28rem;border-radius:20px 20px 0 0} }
+/* Alles aufschreiben (aus Politik I, 03.12.) */
+.etop{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--bg);padding:6px 0}
+.clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.15rem}
+.wc{font-size:.8rem;color:var(--muted);text-align:right;margin-top:4px}
+.essaytext{white-space:pre-wrap;margin:0;font-size:.92rem}
 </style>
 <style>
 /*__DESIGN__*/

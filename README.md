@@ -26,11 +26,14 @@ python3 build.py      # erzeugt index.html neu
 | `symbols.js` | Symbole und Formeln: Karten in beide Richtungen und Lexikon |
 | `recall.js` | Verständnisfragen: erst abrufen, dann Auswahl; eigener Wiederholungsplan (`state.qbox`) |
 | `who.js` | „Wer sagt das?“: Aussagen den Denkschulen zuordnen |
-| `session.js` | Tägliche Einheit „Heute“: gemischte Schritte mit Schrittleiste |
+| `kreuz.js` | Auswahlkarte `qcRender` mit Gesten (aus BiWi II): Verständnisfragen und „Wer sagt das?“ wie Lernkarten |
+| `dump.js` | „Alles aufschreiben“: 5 Minuten freies Abrufen je Kapitel, dann Abgleich mit den Lektionen als Kernpunkte |
+| `glossary.js` | Abkürzungen zum Antippen (`ABBR`): NAIRU, VGR, CME u. a. |
+| `session.js` | Tägliche Einheit „Heute“: höchstens vier Schritte, Fragenmix, Plantag mit Probeklausur |
 | `plan.js` | Klausurtermin, Probeklausur-Plan, Schwachstellen in der Statistik |
 | `gfx2.js` | SVG-Grafiken |
 | `exam.js` | Kurzfragen und Probeklausur mit Timer und Selbstbewertung |
-| `task.js`, `start.js` | Aufgabenansicht, Start, Zoom, Token aus dem Link |
+| `task.js`, `start.js` | Rechenaufgaben wie Karten mit eigener Zahlentastatur (aus BiWi II), Start, Zoom, Token aus dem Link |
 
 ## Geräte-Abgleich
 
@@ -54,3 +57,7 @@ python3 build.py      # erzeugt index.html neu
 ## Offline
 
 `sw.js` speichert die App-Dateien im Gerät, die App startet auch ohne Internet (Netz höchstens 3 Sekunden, sonst die gespeicherte Kopie). Registrierung am Ende von `src/start.js`. Alle Apps teilen sich `talib47.github.io`: Jede App löscht nur Caches mit eigenem Präfix. Der Lernstand liegt immer zuerst im Gerät und wird abgeglichen, sobald wieder Internet da ist (neuerer Stand gewinnt als Ganzes).
+
+## Prüfskripte
+
+`tools/pruefen/` (aus Politik I): Inhalt, Oberfläche, Tageseinheit, Lernplan. Siehe `tools/pruefen/LIESMICH.md`.

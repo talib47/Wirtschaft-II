@@ -110,7 +110,7 @@ const TYPES={
       q:`Das nominale BIP wächst langfristig um ${g} % pro Jahr. Welche jährliche Defizitquote ist mit einer dauerhaft stabilen Schuldenstandquote von ${D} % vereinbar?`,
       steps:[{lab:"Defizitquote d (in %)", why:"Umgestellt aus D = d/g. Das ist die Logik hinter 60 % und 3 % im Stabilitätspakt (bei g = 5 %).", f:"d = D · g", calc:`d = ${fmt(D/100)} · ${fmt(g/100)} = ${fmt(d/100)} = ${fmt(d)} %`, ans:d, final:true, pct:true}]};
   }},
-  herl:{name:"Y* allgemein herleiten", short:"Herleitung", desc:"Klausur 6a, 2 Punkte: Die Herleitung kommt in jeder Klausur. Mit Stift auf dem Schmierzettel üben.", kap:5, self:true, gen(){
+  herl:{name:"Y* allgemein herleiten", short:"Herleitung", desc:"Klausur 6a, 2 Punkte: Die Herleitung kommt in jeder Klausur. Auf Papier üben, wie in der Klausur.", kap:5, self:true, gen(){
     const staat=Math.random()<.75;
     return staat?{intro:MODEL_TXT, table:"", q:"Leiten Sie das gleichgewichtige gesamtwirtschaftliche Einkommen Y* allgemein her.", steps:[
       {lab:"Nachfrage aufstellen", f:"Y^N = C + I + G"},

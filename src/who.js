@@ -45,25 +45,28 @@ function whoPick(n){
   while(out.length<Math.min(n,pool.length)){ let r=Math.random()*w.reduce((a,b)=>a+b,0), i=0; for(;i<pool.length;i++){ r-=w[i]; if(r<=0) break; } i=Math.min(i,pool.length-1); out.push(pool.splice(i,1)[0]); w.splice(i,1); }
   return out;
 }
-function openWho(n){ cur.wh={list:whoPick(n||8).map(x=>({x,o:whoOptions(x)})), i:0, a:null, right:0}; go("who"); }
+function openWho(n){ cur.mx=null; cur.wh={list:whoPick(n||8).map(x=>({x,o:whoOptions(x)})), i:0, a:null, right:0}; go("who"); }
 function renderWho(){
   const W=cur.wh, L=W.list;
+  if(W.i>=L.length&&cur.mx) return mixNext(W.right>0);
   if(W.i>=L.length){
     $("#app").innerHTML=`${backTo("Üben")}<h1>Runde geschafft</h1><div class="block"><p>${W.right} von ${L.length} richtig zugeordnet.</p>
       <p class="small muted">Falsch zugeordnete Aussagen kommen in den nächsten Runden häufiger.</p>
       <div class="row">${sess?sessBtn():`<button class="btn" id="wAgain">Neue Runde</button><button class="btn ghost" id="wOut">Fertig</button>`}</div></div>`;
     bindCrumb(()=>go("practice")); if($("#wAgain")) $("#wAgain").onclick=()=>openWho(8); if($("#wOut")) $("#wOut").onclick=()=>go("practice"); return;
   }
-  const {x,o}=L[W.i];
-  $("#app").innerHTML=`${backTo("Üben")}
-    <p class="eyebrow">Wer sagt das? · ${W.i+1} von ${L.length}</p>
-    <div class="block"><p class="who">„${inl(x.t.replace(/^„|“$/g,""))}“</p>
-      <div class="mc">${o.map(k=>{ const cls=W.a===null?"":(k===x.s?"r":(k===W.a?"w":"")); return `<button data-s="${k}" class="${cls}" ${W.a!==null?"disabled":""}>${SCHOOLS[k]}</button>`; }).join("")}</div>
-      ${W.a===null?"":W.a===x.s?`<div class="fb good"><p class="fh">Richtig.</p><p style="margin:0">${inl(x.ex)}</p></div>`
-        :`<div class="fb bad"><p class="fh">Nicht ganz.</p><div class="dlist"><b>Richtig</b><span>${SCHOOLS[x.s]}</span><b>Warum</b><span>${inl(x.ex)}</span></div></div>`}</div>
-    ${W.a!==null?`<button class="btn" id="wNext">Weiter</button>`:`<p class="small muted">Tipp: Achte auf Schlüsselwörter wie Zins, Nachfrage, langfristig, Hysterese oder Klassen.</p>`}`;
-  bindCrumb(()=>go("practice"));
-  document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ if(W.a!==null) return; W.a=b.dataset.s; const ok=W.a===x.s; if(ok) W.right++;
-    state.who=state.who||{}; const h=state.who[x.id]||{n:0,r:0}; h.n++; if(ok) h.r++; h.last=ok; if(!ok) h.conf=W.a; state.who[x.id]=h; logDay(); save(); renderWho(); });
-  if($("#wNext")) $("#wNext").onclick=()=>{ W.i++; W.a=null; renderWho(); window.scrollTo(0,0); };
+  /* Als Auswahlkarte (aus BiWi II): Aussage auf der Karte, Denkschulen als Kacheln, Urteil auf der Karte, weiter mit Tippen oder Wischen */
+  const {x,o}=L[W.i], done=W.a!==null, ok=done&&W.a===x.s;
+  qcRender({
+    eye:`Wer sagt das?${cur.mx?"":` · ${W.i+1} von ${L.length}`}`, stem:"Welche Denkschule sagt das?",
+    front:`„${inl(x.t.replace(/^„|“$/g,""))}“`, phase:done?"done":"open",
+    opts:o.map(k=>({k,l:SCHOOLS[k]})), hint:"Achte auf Schlüsselwörter wie Zins, Nachfrage, langfristig, Hysterese oder Klassen.",
+    ok:!done?undefined:ok,
+    verdict:!done?null:ok?{t:"Richtig.",s:[SCHOOLS[x.s]]}:{t:"Falsch.",s:[`Du: ${SCHOOLS[W.a]}`,`Richtig: ${SCHOOLS[x.s]}`]},
+    why:done?`<p>${inl(x.ex)}</p>`:"",
+    next:cur.mx||W.i<L.length-1?"Weiter":"Auswertung",
+    pick:k=>{ if(W.a!==null) return; W.a=k; const good=k===x.s; if(good) W.right++;
+      state.who=state.who||{}; const h=state.who[x.id]||{n:0,r:0}; h.n++; if(good) h.r++; h.last=good; if(!good) h.conf=k; state.who[x.id]=h; logDay(); save(); renderWho(); if(!good) buzz(); },
+    go:()=>{ W.i++; W.a=null; renderWho(); window.scrollTo(0,0); }
+  });
 }

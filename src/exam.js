@@ -45,8 +45,8 @@ function renderKurz(){
   bindCrumb(()=>go("practice"));
   if($("#kd")) $("#kd").onclick=()=>{ cur.kzt=$("#kt").value; cur.kzph="bewerten"; renderKurz(); window.scrollTo(0,0); };
   document.querySelectorAll(".check input").forEach(c=>c.onchange=()=>{ cur.kzc[+c.id.slice(1)]=c.checked; });
-  if($("#ks")) $("#ks").onclick=()=>{ state.kurz=state.kurz||{}; const p=x.k.filter((_,j)=>cur.kzc[j]).length; state.kurz[x.id]={p,t:Date.now()}; logDay(); save(); toast(`${p} von 3 Punkten gespeichert`); sess?sessNext():openKurz(); };
-  if($("#kn")) $("#kn").onclick=()=>sess?sessNext():openKurz();
+  if($("#ks")) $("#ks").onclick=()=>{ state.kurz=state.kurz||{}; const p=x.k.filter((_,j)=>cur.kzc[j]).length; state.kurz[x.id]={p,t:Date.now()}; logDay(); save(); toast(`${p} von 3 Punkten gespeichert`); sess?sessNext(true):openKurz(); };
+  if($("#kn")) $("#kn").onclick=()=>sess?sessNext(false):openKurz();
 }
 
 /* ---------- Probeklausur ---------- */
@@ -87,13 +87,13 @@ function renderExam(){
   const K=e.komb.data, V=e.vgr.data, G=findGraph(e.graph), E=EXAM_ESSAYS().find(x=>x.id===e.essay);
   const kurzQ=(t,i)=>t.kind==="text"? KURZ.find(x=>x.id===t.id).q : t.data.q;
   const vF=V.steps.filter(s=>s.final), kF=K.steps.filter(s=>s.final);
-  const inp=(key,obj,i,lab)=>`<div style="margin-top:8px"><label for="${key}${i}" class="small" style="font-weight:600">${lab}</label><div class="inp" style="margin-top:4px"><input id="${key}${i}" data-k="${key}" data-i="${i}" inputmode="decimal" autocomplete="off" value="${esc(obj[i]||"")}"></div></div>`;
+  const inp=(key,obj,i,lab)=>`<div style="margin-top:8px"><label for="${key}${i}" class="small" style="font-weight:600">${lab}</label><div class="inp" style="margin-top:4px"><input id="${key}${i}" data-k="${key}" data-i="${i}" inputmode="text" enterkeyhint="done" autocapitalize="off" spellcheck="false" autocomplete="off" value="${esc(obj[i]||"")}"></div></div>`;
   $("#app").innerHTML=`
     <div class="block row between" style="position:sticky;top:env(safe-area-inset-top,0px);z-index:4"><span><b>Probeklausur</b> <span class="small muted">60 Punkte</span></span><span class="pts" id="clock" style="font-size:1.3rem">${mmss(examLeft())}</span></div>
     <h2>Teil I: Kurz-Fragen (12 Punkte)</h2>
     ${e.teil1.map((t,i)=>`<div class="block"><p style="margin:0 0 6px"><b>${i+1}. ${t.kind==="num"?t.data.intro+" ":""}${kurzQ(t,i)}</b> <span class="small muted">(3 P.)</span></p>
       ${t.kind==="text"?`<textarea class="ta" data-t="${i}" style="width:100%;min-height:6rem;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px">${esc(t.ans)}</textarea>`
-        :`<div class="inp"><input data-t="${i}" class="ta" inputmode="decimal" autocomplete="off" value="${esc(t.ans)}" aria-label="Antwort"><span class="small muted">in %</span></div>`}</div>`).join("")}
+        :`<div class="inp"><input data-t="${i}" class="ta" inputmode="text" enterkeyhint="done" autocapitalize="off" spellcheck="false" autocomplete="off" value="${esc(t.ans)}" aria-label="Antwort"><span class="small muted">in %</span></div>`}</div>`).join("")}
     <h2>Teil II: Technische Analysen (24 Punkte)</h2>
     <div class="block"><p style="margin:0"><b>5.</b> ${V.intro}</p>${V.table}<p style="margin:8px 0 0">${V.q} <span class="small muted">(je 3 P.)</span></p>
       ${vF.map((s,i)=>inp("v",e.vgr.ans,i,s.lab)).join("")}</div>
@@ -166,6 +166,6 @@ function renderExamGrade(){
   upd();
   $("#xcl").onclick=async()=>{ const prompt=`Bewerte bitte meinen Essay aus einer Probeklausur „Einführung in die Makroökonomik“ (UDE, Folien van Treeck), 24 Punkte.\n\nAufgabe:\n${E.q}\n\nErwartungshorizont:\n${E.k.map(k=>"- "+k).join("\n")}\n\nMein Essay:\n${e.essayTxt}\n\nGib mir eine Punktzahl mit Begründung je Kriterium und zwei konkrete Verbesserungen.`;
     try{ await navigator.clipboard.writeText(prompt); toast("Kopiert. In den Claude-Chat einfügen."); }catch(x){ $("#xcp").innerHTML=`<textarea style="width:100%;min-height:8rem;margin-top:8px" readonly>${esc(prompt)}</textarea>`; $("#xcp textarea").select(); } };
-  $("#xsave").onclick=()=>{ const p=upd(); state.exams=state.exams||[]; state.exams.push({t:Date.now(),pts:p[0]+p[1]+p[2],parts:p,min:e.min}); state.examRun=null; examStrokes=[]; logDay(); save(); toast("Ergebnis gespeichert"); renderExam(); window.scrollTo(0,0); };
+  $("#xsave").onclick=()=>{ const p=upd(); state.exams=state.exams||[]; state.exams.push({t:Date.now(),pts:p[0]+p[1]+p[2],parts:p,min:e.min}); state.examRun=null; examStrokes=[]; logDay(); save(); toast("Ergebnis gespeichert"); if(sess){ sessNext(true); return; } renderExam(); window.scrollTo(0,0); };
   $("#xnew").onclick=()=>{ if(!cur.xDel){ cur.xDel=true; $("#xnew").textContent="Wirklich verwerfen"; return; } cur.xDel=false; state.examRun=null; examStrokes=[]; save(); renderExam(); };
 }

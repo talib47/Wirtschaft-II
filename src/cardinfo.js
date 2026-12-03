@@ -33,7 +33,6 @@ const CARD_INFO={
  "c3-01":"Externalitäten: Kosten oder Nutzen bei Unbeteiligten, die nicht im Preis stecken, etwa Umweltschäden.",
  "c3-02":"Imputiert: von lateinisch imputare, „anrechnen“. Ein Wert wird angerechnet, obwohl kein Geld fließt.",
  "c3-03":"Rente: hier nicht die Altersrente, sondern ein Einkommen ohne Gegenleistung, etwa Pacht oder Zinsen.",
- "c3-05":"Positionaler Konsum: Güter, deren Wert vor allem im Vergleich mit anderen liegt, etwa Statussymbole.",
  "c3-06":"Jean-Baptiste Say: französischer Ökonom, Anfang des 19. Jahrhunderts.",
  "c3-10":"Crowding-out: englisch für „Verdrängung“.",
  "c3-11":"Crowding-in: englisch für „Hineinziehen“, das Gegenteil von Crowding-out.",
@@ -41,7 +40,6 @@ const CARD_INFO={
  "c3-15":"Schleier: Geld verhüllt nur die realen Vorgänge, ändert aber nichts an ihnen.",
  "c3-18":"Arbeitswertlehre: Der Wert einer Ware bemisst sich an der Arbeitszeit, die für ihre Herstellung nötig ist.",
  "c3-19":"Mehrwert: der Wert, den Arbeiter:innen über ihren eigenen Lohn hinaus schaffen.",
- "c3-20":"Fetisch: ein Gegenstand, dem man eine Macht über sich zuschreibt.",
  /* Kapitel 4 */
  "c4-01":"c: consumption, Konsum\nAutonom: griechisch für „selbstbestimmt“, hier unabhängig vom Einkommen.\nMarginal: zusätzlich, also für einen Euro mehr Einkommen.",
  "c4-02":"Bounded rationality: „begrenzte Rationalität“ (Herbert Simon). Menschen entscheiden vernünftig, aber mit begrenztem Wissen.",
@@ -81,7 +79,9 @@ const CARD_INFO={
  "c8-06":"Wage-led: lohngetrieben\nProfit-led: gewinngetrieben",
  "c8-07":"Debt-led: schuldengetrieben",
  "c8-08":"Export-led: exportgetrieben",
- "c8-09":"C_Π: Konsum aus Gewinnen\nS_W: Ersparnis aus Löhnen\nNetto: nach Steuern"
+ "c8-09":"C_Π: Konsum aus Gewinnen\nS_W: Ersparnis aus Löhnen\nNetto: nach Steuern",
+ "c3-23":"Positionaler Konsum: Güter, deren Wert vor allem im Vergleich mit anderen liegt, etwa Statussymbole.",
+ "c3-24":"Fetisch: ein Gegenstand, dem man eine Macht über sich zuschreibt."
 };
 function cardInfoHTML(id){
   const t=CARD_INFO[id]; if(!t) return "";
@@ -123,7 +123,7 @@ const CARD_CTX={
  "c3-16":"Welches Gesellschaftsbild hatte Keynes?",
  "c3-17":"Ein Essay von Keynes über die Zukunft der Arbeit",
  "c3-18":"Smith, Ricardo, Malthus, Marx im 18. und 19. Jahrhundert",
- "c3-20":"Zwei Begriffe von Karl Marx",
+ "c3-20":"Marx über die Arbeit im Kapitalismus",
  "c3-22":"Ricardos Modell mit drei Klassen: Arbeiter, Kapitalisten, Grundbesitzer",
  "c4-01":"Wie hängt der Konsum der Haushalte vom Einkommen ab?",
  "c4-02":"Kritik an der Annahme C = c₀ + c₁Y",
@@ -237,5 +237,8 @@ const CARD_CTX={
  "c8-03":"Spielarten des Kapitalismus",
  "c8-04":"Spielarten des Kapitalismus",
  "c8-11":"Postkeynesianische Krisenerklärung",
- "c8-12":"Deutschland im Licht der Gesamtrechnung"
+ "c8-12":"Deutschland im Licht der Gesamtrechnung",
+ "c3-23":"Jede Denkschule kritisiert das BIP aus ihrer Sicht",
+ "c3-24":"Marx über die Arbeit im Kapitalismus",
+ "c7-14":"Wie wirksam ist die Zinspolitik?"
 };
