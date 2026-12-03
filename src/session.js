@@ -4,7 +4,11 @@
    Gemischtes Üben (Interleaving) und Abstände (Spacing) ohne eigene Planung. */
 let sess=null;
 const dayIndex=()=>Math.floor(dayStart()/864e5);
-function freshChapter(){ for(const ch of CHAPTERS){ const L=LESSONS[ch.n]||[]; if(L.some(x=>lessonState(x.id)) && (CARDS[ch.n]||[]).some(x=>!isSeen(x.id))) return ch.n; } return 0; }
+/* Neue Karten (03.12., aus BiWi II): erst aus Kapiteln mit gelesener Lektion, sonst der Reihe nach; neue Karten zeigen sich
+   zuerst zum Kennenlernen (views.js), Lesen vorher ist nicht nötig. */
+function freshChapter(){ const has=n=>(CARDS[n]||[]).some(x=>!isSeen(x.id));
+  for(const ch of CHAPTERS){ const L=LESSONS[ch.n]||[]; if(L.some(x=>lessonState(x.id)) && has(ch.n)) return ch.n; }
+  for(const ch of CHAPTERS) if(has(ch.n)) return ch.n; return 0; }
 function graphForToday(){
   const ready=CHAPTERS.filter(ch=>(LESSONS[ch.n]||[]).length&&(LESSONS[ch.n]||[]).every(x=>lessonState(x.id))&&(GRAPHS[ch.n]||[]).length);
   const all=ready.flatMap(ch=>GRAPHS[ch.n].map((g,i)=>({n:ch.n,i,g,t:((state.graphs||{})[g.id]||{}).t||0})));
