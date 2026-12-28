@@ -113,8 +113,9 @@ function renderHome(){
     <div class="block">
       <h2>So ist die Klausur gebaut</h2>
       <div class="klist">
-        <b>Termin</b><span>${examAssumed()?`steht noch nicht fest. Bis dahin gilt der Stichtag ${fmtDate(examDateTs())} ${new Date(examDateTs()).getFullYear()}, noch ${Math.max(0,Math.ceil((examDateTs()-dayStart())/864e5))} Tage. Den echten Termin trägst du unter Statistik ein.`:`${fmtDate(examDateTs())} ${new Date(examDateTs()).getFullYear()}, noch ${Math.max(0,Math.ceil((examDateTs()-dayStart())/864e5))} Tage`}</span>
-        <b>Dauer</b><span>90 Minuten laut Modul. Die Altklausuren 2024 hatten 60 Minuten, also kommt eher mehr Stoff dazu.</span>
+        <b>Termin</b><span>${fmtDate(examDateTs())} ${new Date(examDateTs()).getFullYear()}, <b>12:30–14:00 Uhr</b>, noch ${Math.max(0,Math.ceil((examDateTs()-dayStart())/864e5))} Tage</span>
+        <b>2. Termin</b><span>Do 18.03.2027, 12:30–14:00 Uhr. Ummelden vom 08. bis 12.03. Vom 1. Termin abmelden geht bis Fr 05.02., 23:59 Uhr, aber erst, wenn das Prüfungswesen den März zugesagt hat.</span>
+        <b>Dauer</b><span>90 Minuten laut Modul und HISinOne. Die Altklausuren 2024 hatten 60 Minuten, also kommt eher mehr Stoff dazu.</span>
         <b>Hilfsmittel</b><span>Taschenrechner, Geodreieck, Buntstifte</span>
       </div>
       <p class="small muted" style="margin:0 0 6px">Aufbau beider Altklausuren 2024, je 60 Punkte:</p>

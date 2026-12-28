@@ -22,7 +22,7 @@ const setup=(cfg)=>`(()=>{ const D=864e5, day=dayStart(); state.box=state.box||{
   for(const t of ["2026-12-04","2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09"]) await scen(b,"Neu (nichts gelernt), Drehung Schritt 3",t+"T19:00:00",setup({read:0,seen:0,age:0,overdue:0}));
   await scen(b,"Mittendrin (Hälfte gelesen, Hälfte der Karten gesehen)","2026-12-20T19:00:00",setup({read:0.5,seen:0.5,age:3,overdue:0}));
   await scen(b,"Nach einer Woche Pause","2026-12-28T19:00:00",setup({read:0.5,seen:0.5,age:10,overdue:7}));
-  await scen(b,"Plantag 14 Tage vor dem Stichtag (alles gelesen)","2027-01-17T19:00:00",setup({read:1,seen:1,age:30,overdue:0}));
-  await scen(b,"Kurz vor dem Stichtag (alles gelesen, alles gesehen)","2027-01-29T19:00:00",setup({read:1,seen:1,age:30,overdue:0}));
+  await scen(b,"Plantag 12 Tage vor der Klausur (alles gelesen)","2027-01-31T19:00:00",setup({read:1,seen:1,age:30,overdue:0}));
+  await scen(b,"Kurz vor der Klausur (alles gelesen, alles gesehen)","2027-02-10T19:00:00",setup({read:1,seen:1,age:30,overdue:0}));
   await b.close();
 })();

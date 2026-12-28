@@ -15,10 +15,10 @@ const APP={
   title:()=>cur.mx&&["recall","who"].includes(view)?"Fragen":({cards:"Karten",recall:"Verständnisfragen",who:"Wer sagt das?",kurz:"Kurzfrage",task:"Rechenaufgabe",graph:"Grafik",essay:"Essay",exam:"Probeklausur",dump:"Alles aufschreiben"})[view]||"",
   exit:()=>go(TAB_OF[view]||"home")
  },
- examAssumed:()=>examAssumed(),                 /* kein Termin eingetragen: Stichtag 31.01. */
+ examAssumed:()=>examAssumed(),                 /* Termin seit 28.12. bekannt */
  todos:{main:[
   {id:"w2-plan", t:"Entschieden: Makro in diesem Semester schreiben", d:"sonst im Sommersemester"},
-  {id:"w2-his", t:"Zur Klausur in HIS in One angemeldet", d:"Frist im HIS prüfen"},
-  {id:"w2-termin", t:"Klausurtermin unter „Prüfung“ eingetragen", d:"bis dahin gilt der Stichtag 31.01."}
+  {id:"w2-his", t:"Zur Klausur in HISinOne angemeldet", d:"1. Termin 12.02., zugelassen", auto:true},
+  {id:"w2-maerz", t:"Beim Prüfungswesen geklärt: erst am 18.03. schreiben?", d:"vor dem 05.02., Abmeldefrist"}
  ]}
 };
