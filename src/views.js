@@ -96,9 +96,11 @@ function renderHome(){
   $("#app").innerHTML=`
     <p class="eyebrow">Wirtschaft II · Makroökonomik</p>
     <h1>Lernpfad</h1>
+    ${countdownBlock()}
     ${uploadsBlock()}
     <p class="muted">Alles für die Klausur in einer App: Theorie lesen, Kurzfragen abfragen, rechnen, Grafiken zeichnen, Essays schreiben.</p>
     ${todayBlock()}
+    ${leistBlock()}
     ${homeReview()}
     <div class="block">
       <p class="eyebrow">Als Nächstes · ${nx.label}</p>
@@ -516,6 +518,7 @@ function renderStats(){
         <div class="bw"><i style="height:${n?Math.max(4,Math.round(n/mx*100)):0}%"></i></div>
         <span class="wd">${wd[d.getDay()]}</span><span class="dt">${d.getDate()}.${d.getMonth()+1}.</span>
         <span class="n">${n||"–"}</span><span class="u">${n?(n===1?"Aktion":"Aktionen"):""}</span></div>`).join("")}</div>${motivLine()}</div>
+    ${leistBlock()}
     ${todoBlock()}
     ${examPlanBlock()}
     ${weakBlock()}
