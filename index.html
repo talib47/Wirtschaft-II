@@ -89,7 +89,8 @@ button{cursor:pointer}
 .parts{display:grid;grid-template-columns:12fr 24fr 24fr;gap:4px;margin:10px 0 8px}
 .parts div{height:10px;border-radius:3px;background:var(--line)}
 .parts div.on{background:var(--accent)}
-.partlist{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;font-size:.92rem}
+.partlist>*{overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}
+.partlist{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;font-size:.92rem}
 .partlist b{font-variant-numeric:tabular-nums}
 
 /* Aufgabenliste */
@@ -143,7 +144,7 @@ button{cursor:pointer}
 .weekl{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;font-size:.75rem;color:var(--muted);text-align:center}
 .srow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:.92rem}
 .srow:first-of-type{border-top:0}
-.srow.ch{grid-template-columns:1fr auto}
+.srow.ch{grid-template-columns:minmax(0,1fr) auto}
 .srow.ch .small{grid-column:1/-1;grid-row:2}
 .srow span{font-variant-numeric:tabular-nums}.srow>span:first-child{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;min-width:0}
 
@@ -164,7 +165,7 @@ nav button[aria-current="page"]{background:var(--accent-soft);color:var(--ink)}
 .chap.off .no,.chap.off .t{color:var(--muted)}
 .chap:disabled{cursor:default}
 .modes{display:flex;flex-direction:column}
-.mode{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:13px 2px;border-top:1px solid var(--line);background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left}
+.mode{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:13px 2px;border-top:1px solid var(--line);background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left}
 .mode:first-child{border-top:0}
 .mode .t{font-weight:600}
 .mode .d{grid-column:1/-1;font-size:.84rem;color:var(--muted)}
@@ -469,6 +470,16 @@ abbr.ab:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.15rem}
 .wc{font-size:.8rem;color:var(--muted);text-align:right;margin-top:4px}
 .essaytext{white-space:pre-wrap;margin:0;font-size:.92rem}
+
+/* Theorie mitnehmen (export.js) */
+.sect{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:4px 2px 8px;display:flex;justify-content:space-between;gap:8px}
+.chaprow{display:grid;grid-template-columns:minmax(0,1fr) 30px;border-top:1px solid var(--line)}.chaprow:first-child{border-top:0}.chaprow .chap{border-top:0}
+.chapdl{display:flex;align-items:flex-start;justify-content:center;width:44px;min-height:44px;margin-left:-2px;padding:14px 0 0;background:none;border:0;color:var(--muted)}.chapdl svg{width:20px;height:20px}
+.allnlm{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-14px 0;padding:0;background:none;border:0;color:var(--muted);font:inherit;cursor:pointer}.allnlm svg{width:18px;height:18px}.allnlm:active{opacity:.5}@media (hover:hover){.allnlm:hover{color:var(--accent)}}
+.chapdl:active{opacity:.5}@media (hover:hover){.chapdl:hover{color:var(--accent)}}
+/* Vorab-Check für offene Texte (check.js) */
+.cknote{display:block;margin-top:3px;font-size:.84rem;color:var(--muted)}.cknote::before{content:"";display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;border:1.5px solid currentColor;box-sizing:border-box}.ck1::before{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}.ck2::before{color:var(--good);background:currentColor}
+.ckl{list-style:none;margin:10px 0 0;padding:0}.ckl li{padding:4px 0 4px 26px;position:relative;color:var(--muted)}.ckl li::before{content:"○";position:absolute;left:3px}.ckl li.ok{color:var(--ink)}.ckl li.ok::before{content:"✓";color:var(--good);font-weight:700}
 </style>
 <style>
 /* ===================== Gemeinsames Design aller Lern-Apps („Die Reihe“) =====================
@@ -829,10 +840,42 @@ async function pull(){
   if(!ghToken) return null;
   const r=await fetch(GH.api+"?ref="+GH.branch+"&_="+Date.now(),{headers:ghHeaders(),cache:"no-store"});
   if(r.status===404){ remoteSha=null; return {}; }
-  if(r.status===401){ syncStatus="schluessel"; return null; }
+  if(r.status===401||r.status===403){ syncStatus=r.status===401?"abgelaufen":"schluessel"; return null; }  // 403: Schlüssel ohne Zugriff auf dieses Repository
   if(!r.ok) throw new Error(r.status);
   const d=await r.json(); remoteSha=d.sha;
   return JSON.parse(b64dec(d.content));
+}
+/* ===== Zusammenführen statt Überschreiben (26.12.) =====
+   synced = Zeitstempel des Stands, den Gerät und GitHub zuletzt gemeinsam hatten (nur auf diesem Gerät).
+   Hat sich seitdem nur eine Seite geändert, gilt diese. Haben beide weitergelernt, wird je Karte, Frage und Tag zusammengeführt. */
+const SYNCED=KEY+"-synced", syncedAt=()=>+lsGet(SYNCED)||0, setSynced=t=>lsSet(SYNCED,String(t||0));
+function mergeStates(a,b){
+  if((a.resetAt||0)!==(b.resetAt||0)) return Object.assign({},(a.resetAt||0)>(b.resetAt||0)?a:b);   // Zurücksetzen gilt für alle Geräte
+  const N=(a.updated||0)>=(b.updated||0)?a:b, O=N===a?b:a, out=Object.assign({},O,N), obj=k=>[O[k]||{},N[k]||{}];
+  const each=(k,f)=>{ if(!O[k]&&!N[k]) return; const [o,n]=obj(k), m={}; for(const id of new Set([...Object.keys(o),...Object.keys(n)])) m[id]=!(id in n)?o[id]:!(id in o)?n[id]:f(o[id],n[id],id); out[k]=m; };
+  const num=(x,y)=>Math.max(+x||0,+y||0), later=p=>(x,y)=>((x&&x[p])||0)>((y&&y[p])||0)?x:y;
+  for(const k of ["days","sessions","lapses","qlapses"]) each(k,num);
+  for(const k of ["lessons","graphs","kurz","essays","outl","dump"]) each(k,later("t"));
+  for(const k of ["hist","who"]) each(k,later("n"));
+  each("qbox",later("due"));
+  each("kreuz",(x,y)=>Object.assign({},later("t")(x,y),{n:num(x.n,y.n),best:num(x.best,y.best)}));
+  for(const k of ["unclear","todo","drafts","examDates"]) each(k,(x,y)=>y);
+  /* Karten: Fach und Termin gehören zusammen; der spätere Termin stammt von der späteren Wiederholung */
+  const [od,nd]=obj("due"), old=id=>!(id in (N.box||{}))||(id in (O.box||{})&&(od[id]||0)>(nd[id]||0));
+  const box={}, due={}; for(const id of new Set([...Object.keys(O.box||{}),...Object.keys(N.box||{})])){ const S=old(id)?O:N; box[id]=S.box[id]; if(S.due&&id in S.due) due[id]=S.due[id]; }
+  out.box=box; out.due=due;
+  for(const k of ["lvl","streak"]) each(k,(x,y,id)=>(((O.hist||{})[id]||{}).n||0)>(((N.hist||{})[id]||{}).n||0)?x:y);
+  if(O.exams||N.exams) out.exams=[...new Map([...(O.exams||[]),...(N.exams||[])].map(e=>[e.t,e])).values()].sort((x,y)=>x.t-y.t);
+  if(!N.examDate&&O.examDate) out.examDate=O.examDate;
+  out.updated=Date.now(); return out;
+}
+function setState(s){ for(const k of Object.keys(state)) delete state[k]; Object.assign(state,s); norm(); lsSet(KEY,JSON.stringify(state)); }
+/* Holt den Stand von GitHub herein; true = die Anzeige hat sich geändert */
+function absorb(remote){
+  const r=remote.updated||0, l=state.updated||0, s=syncedAt();
+  if(!r||r===l||(s&&r===s)) return false;            // GitHub hat nichts Neues
+  if(!l||(s&&l===s)) setState(remote); else setState(mergeStates(state,remote));
+  return true;
 }
 async function push(){
   if(!ghToken) return;
@@ -840,13 +883,13 @@ async function push(){
   pushing=true;
   try{
     for(let attempt=0;attempt<3;attempt++){
-      const body={message:"Lernstand",branch:GH.branch,content:b64enc(JSON.stringify(state))};
+      const sent=state.updated||0, body={message:"Lernstand",branch:GH.branch,content:b64enc(JSON.stringify(state))};
       if(remoteSha) body.sha=remoteSha;
       const r=await fetch(GH.api,{method:"PUT",headers:ghHeaders(),body:JSON.stringify(body)});
-      if(r.ok){ const d=await r.json(); remoteSha=d.content.sha; syncStatus="ok"; lastSync=new Date(); break; }
-      if(r.status===401){ syncStatus="schluessel"; break; }
+      if(r.ok){ const d=await r.json(); remoteSha=d.content.sha; setSynced(sent); syncStatus="ok"; lastSync=new Date(); break; }
+      if(r.status===401||r.status===403){ syncStatus=r.status===401?"abgelaufen":"schluessel"; break; }
       if(r.status===404){ if(!(await ensureBranch())){ syncStatus="fehler"; break; } continue; }  // Zweig fehlt noch: anlegen
-      if(r.status===409||r.status===422){ await pull(); continue; }  // veraltete Version: neu holen und nochmal
+      if(r.status===409||r.status===422){ const rem=await pull(); if(!rem) break; absorb(rem); continue; }  // anderes Gerät war schneller: holen, zusammenführen, nochmal
       syncStatus="fehler"; break;
     }
   }catch(e){ syncStatus="fehler"; }
@@ -855,15 +898,15 @@ async function push(){
 }
 function schedulePush(){ if(!ghToken) return; clearTimeout(pushTimer); pushTimer=setTimeout(()=>{ pushTimer=null; push(); },1500); }
 function flushPush(){ if(pushTimer){ clearTimeout(pushTimer); pushTimer=null; push(); } }
-/* Neuerer Stand gewinnt (Zeitstempel "updated") */
 async function syncFromRemote(){
   if(!ghToken) return false;
   try{
     const remote=await pull();
     if(remote===null) return false;
-    if(remote.updated && remote.updated>(state.updated||0)){ state=Object.assign(state,remote); norm(); lsSet(KEY,JSON.stringify(state)); syncStatus="ok"; lastSync=new Date(); return true; }
-    if((state.updated||0)>(remote.updated||0)) await push();
-    else { syncStatus="ok"; lastSync=new Date(); }
+    const neu=absorb(remote);
+    if((state.updated||0)!==(remote.updated||0)) await push();
+    else { setSynced(state.updated); syncStatus="ok"; lastSync=new Date(); }
+    return neu;
   }catch(e){ syncStatus="fehler"; }
   return false;
 }
@@ -883,7 +926,8 @@ function syncBox(){
     <button class="btn" id="tkGo" style="margin-top:8px">Gerät verbinden</button></div>`;
   const msg={ok:`Dieses Gerät ist verbunden und gleicht automatisch ab${lastSync?", zuletzt um "+lastSync.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}):""}.`,
     fehler:"Abgleich gerade nicht möglich, etwa ohne Internet. Dein Stand bleibt auf diesem Gerät und wird später abgeglichen.",
-    schluessel:"Der Schlüssel funktioniert nicht. Prüfe, ob er Zugriff auf das Repository Wirtschaft-II hat, oder verbinde mit einem neuen Schlüssel.",
+    schluessel:"Der Schlüssel hat keinen Schreibzugriff auf Wirtschaft-II. Auf GitHub unter Settings → Developer settings → Fine-grained tokens beim Schlüssel „Wirtschaft-II“ hinzufügen (Contents: Read and write), dann „Jetzt abgleichen“.",
+    abgelaufen:"Der Schlüssel ist abgelaufen oder ungültig. Auf GitHub unter Settings → Developer settings → Fine-grained tokens erneuern, dann hier „Gerät trennen“ und mit dem neuen Schlüssel verbinden. Dein Stand bleibt auf diesem Gerät.",
     aus:"Wird abgeglichen …"}[syncStatus];
   return `<div class="block"><h3>Geräte-Abgleich</h3>
     <p class="small" ${syncStatus==="ok"?'style="color:var(--muted)"':'style="color:var(--bad)"'}>${msg}</p>
@@ -950,7 +994,7 @@ function judge(step,raw){
       known:false = nur bekannt, dass das Hochgeladene dazugehört.
    2. Erledigt-Liste (APP.todos je Hälfte), abgehakt in state.todo[id] = Zeitstempel.
    3. Motivationssatz unter der Wochenübersicht.
-   4. Claude-Brücke: letzte Logbuch-Einträge dieser App aus CLAUDE.md (build.py ersetzt [{"d": "2026-12-28", "a": "alle", "w": "Countdown (Muster BiWi II) und „Prüfungen und Nachweise“ (Muster Politik I) in alle Apps übernommen; Code gemeinsam in `status.js` (W&G I: wortgleich in der `index.html`), CSS in `design.css`, Daten je App in `APP.count` und `APP.leist`; doppelte Punkte aus den Erledigt-Listen entfernt, Quiz-Stand in Ökonomisches Denken als Kalenderblätter", "y": "Talib hat beide Muster freigegeben"}, {"d": "2026-12-28", "a": "alle", "w": "Prüfungstermine aus HISinOne eingetragen (Politik-Vorlesung 04.02. 15–16 Uhr statt 14 Uhr, Sozialstruktur 11.02. 10:30, Makro 12.02. 12:30 mit 2. Termin 18.03., BiWi II 17.02. zwischen 10:00 und 18:30), Stichtag 31.01. abgelöst, Anmeldungen und Bibliotheksschein fest abgehakt, Probeklausuren Makro auf Sonntage gelegt", "y": "Talib hat die Belegungen aus HISinOne geschickt und den Bibliotheksschein in Moodle abgegeben"}, {"d": "2026-12-26", "a": "BiWi II, Wirtschaft II", "w": "Rechenaufgabe, Stufe Geführt: „Prüfen“ ohne Zahl sagt jetzt „Noch keine Zahl eingegeben“ (am Laptop mit Hinweis, dass man einfach lostippt); roter Rahmen verschwindet beim Tippen (`leer` in `task.js`); Kartenschatten liegt nicht mehr auf dem Knopf", "y": "Talib: roter Rahmen ohne Erklärung, unklar, was falsch ist"}, {"d": "2026-12-03", "a": "Wirtschaft II", "w": "„Übernehmen“: Auswahlkarten (`qcRender` in `src/kreuz.js`, nur der Kartenteil, Makro hat keine Kreuzaufgaben) für Verständnisfragen und Wer sagt das?; Tageseinheit mit höchstens vier Schritten (Karten fällig und neu, Fragen gemischt `mixPlan`, Schritt 3 reihum Rechnen jeden zweiten Tag, Alles aufschreiben, Kurzfrage, Grafik; Neu lernen), ehrlich (`sessNext(done)`, auch Kurzfrage, Grafik und Probeklausur zählen erst nach dem Speichern), sparsam (Plantag 21/14/7 Tage vorher: Probeklausur plus fällige Karten, höchstens 3 Tage überfällig, `probeDue`); Rechenaufgaben wie Karten (`task.js` aus BiWi II, Zahlentastatur mit Minus, Schmierzettel weg, Probeklausur mit normaler Tastatur); Abkürzungen zum Antippen (`src/glossary.js`, 14 Kürzel); Alles aufschreiben je Kapitel (`src/dump.js` aus Politik I, ohne Diktieren, unter Üben, im Kapitel und in der Tageseinheit); Prüfskripte in `tools/pruefen/` (Inhalt, Oberfläche, Tageseinheit, Lernplan: etwa 47 Min je Abend bis zum Stichtag); Kap. 2–8 nach Lernprinzip 10: 35 Karten überarbeitet (Anzahl vorne, Leitwort-Zeilen, doppelte Liste in c5-02 weg), 3 geteilt (neu c3-23 evolutionär-institutionelle BIP-Kritik, c3-24 Warenfetisch, c7-14 drei weitere Zweifel an der Geldpolitik), 13 neue Beispielzeilen; Altklausur-Muster: 30 Verständnisfragen umgeschrieben, richtige Antwort jetzt bei 3 von 82 die längste (statt 33; die drei sind Namen, Zahlen und Zeiträume); Oberfläche: Platte „Heute“ hell etwas dunkler (Kontrast 4,35 → AA), Statistik bei 180 % Schrift ohne Überlauf", "y": "Talib: „Übernehmen“"}, {"d": "2026-12-03", "a": "Wirtschaft II", "w": "Muster „Übernehmen aus BiWi II“ vom 23.11. freigegeben (Karten-Bedienung, ruhige Ansicht und Beispielzeilen gelten jetzt als ✓); Lernstand als Punkte `lvlDots` statt „Stufe x von 5“, Etikett „neu“ bzw. „neu", "y": "kennenlernen“ wie in BiWi II; der Rest (Kap. 2–8 nach Lernprinzip 10, Auswahlkarten, Abkürzungen, Tageseinheit, Altklausur-Muster, Rechenaufgaben) folgt mit „Übernehmen“ in einem Chat im Projekt Wirtschaft II, weil Skript und Altklausuren dort liegen · Talib: „ok mach“"}, {"d": "2026-12-03", "a": "Politik I, Wirtschaft II, W&G I", "w": "Übernommen aus BiWi II: „Runde gedeckelt“ (je Karte höchstens zweimal, insgesamt höchstens die Hälfte der Runde, Zähler wächst nicht) und „Lernen im Spiel“ (neue Karten erst kennenlernen ohne Bewertung, dann Abfrage; „Mehr dazu in der Lektion“ als Blatt; neue Karten auch ohne gelesene Lektion der Reihe nach, in Politik I bleiben Fragen, Gliederung und Alles aufschreiben bei begonnenen Sitzungen); W&G I ohne „Mehr dazu“ (keine Lektionen), Abfrage und Wiederholung dort vier Karten später wie bisher; Muster in BiWi II freigegeben", "y": "Talib: „passt“, beide Muster in alle Apps"}]).
+   4. Claude-Brücke: letzte Logbuch-Einträge dieser App aus CLAUDE.md (build.py ersetzt [{"d": "2026-12-28", "a": "alle", "w": "Letzter Abgleich aller Apps: Politik I und Wirtschaft II bekommen Paukzettel (27 Blätter), „Ausführlich“ als PDF je Sitzung und als Sammeldatei, Auftrag für NotebookLM, roten Faden mit Tempo bis zur Prüfung, Geräte-Abgleich, der zusammenführt, und den neuen Vorab-Check für offene Texte (`check.js`, ohne KI, Prognose nach Schlüsselwörtern; eigene Muster werden zu 90 bzw. 94 % erkannt, fremde zu 1 bis 2 %); Politik I dazu Abkürzungen zum Antippen, Diktieren in Firefox und Statistik je Hälfte; BiWi II dazu „Alles aufschreiben“; in allen Apps kein seitlicher Überlauf mehr bei 180 % Schrift. Verdrehte Aussagen nicht in Wirtschaft II, weil die Klausur keine Wahr/Falsch-Aussagen hat. IDs und Lernstände unverändert", "y": "Talib: alle Apps sollen können, was BiWi II kann, danach will er nur noch lernen; damit sind die wartenden Muster freigegeben"}, {"d": "2026-12-28", "a": "alle", "w": "Countdown (Muster BiWi II) und „Prüfungen und Nachweise“ (Muster Politik I) in alle Apps übernommen; Code gemeinsam in `status.js` (W&G I: wortgleich in der `index.html`), CSS in `design.css`, Daten je App in `APP.count` und `APP.leist`; doppelte Punkte aus den Erledigt-Listen entfernt, Quiz-Stand in Ökonomisches Denken als Kalenderblätter", "y": "Talib hat beide Muster freigegeben"}, {"d": "2026-12-28", "a": "alle", "w": "Prüfungstermine aus HISinOne eingetragen (Politik-Vorlesung 04.02. 15–16 Uhr statt 14 Uhr, Sozialstruktur 11.02. 10:30, Makro 12.02. 12:30 mit 2. Termin 18.03., BiWi II 17.02. zwischen 10:00 und 18:30), Stichtag 31.01. abgelöst, Anmeldungen und Bibliotheksschein fest abgehakt, Probeklausuren Makro auf Sonntage gelegt", "y": "Talib hat die Belegungen aus HISinOne geschickt und den Bibliotheksschein in Moodle abgegeben"}, {"d": "2026-12-26", "a": "BiWi II, Wirtschaft II", "w": "Rechenaufgabe, Stufe Geführt: „Prüfen“ ohne Zahl sagt jetzt „Noch keine Zahl eingegeben“ (am Laptop mit Hinweis, dass man einfach lostippt); roter Rahmen verschwindet beim Tippen (`leer` in `task.js`); Kartenschatten liegt nicht mehr auf dem Knopf", "y": "Talib: roter Rahmen ohne Erklärung, unklar, was falsch ist"}, {"d": "2026-12-03", "a": "Wirtschaft II", "w": "„Übernehmen“: Auswahlkarten (`qcRender` in `src/kreuz.js`, nur der Kartenteil, Makro hat keine Kreuzaufgaben) für Verständnisfragen und Wer sagt das?; Tageseinheit mit höchstens vier Schritten (Karten fällig und neu, Fragen gemischt `mixPlan`, Schritt 3 reihum Rechnen jeden zweiten Tag, Alles aufschreiben, Kurzfrage, Grafik; Neu lernen), ehrlich (`sessNext(done)`, auch Kurzfrage, Grafik und Probeklausur zählen erst nach dem Speichern), sparsam (Plantag 21/14/7 Tage vorher: Probeklausur plus fällige Karten, höchstens 3 Tage überfällig, `probeDue`); Rechenaufgaben wie Karten (`task.js` aus BiWi II, Zahlentastatur mit Minus, Schmierzettel weg, Probeklausur mit normaler Tastatur); Abkürzungen zum Antippen (`src/glossary.js`, 14 Kürzel); Alles aufschreiben je Kapitel (`src/dump.js` aus Politik I, ohne Diktieren, unter Üben, im Kapitel und in der Tageseinheit); Prüfskripte in `tools/pruefen/` (Inhalt, Oberfläche, Tageseinheit, Lernplan: etwa 47 Min je Abend bis zum Stichtag); Kap. 2–8 nach Lernprinzip 10: 35 Karten überarbeitet (Anzahl vorne, Leitwort-Zeilen, doppelte Liste in c5-02 weg), 3 geteilt (neu c3-23 evolutionär-institutionelle BIP-Kritik, c3-24 Warenfetisch, c7-14 drei weitere Zweifel an der Geldpolitik), 13 neue Beispielzeilen; Altklausur-Muster: 30 Verständnisfragen umgeschrieben, richtige Antwort jetzt bei 3 von 82 die längste (statt 33; die drei sind Namen, Zahlen und Zeiträume); Oberfläche: Platte „Heute“ hell etwas dunkler (Kontrast 4,35 → AA), Statistik bei 180 % Schrift ohne Überlauf", "y": "Talib: „Übernehmen“"}, {"d": "2026-12-03", "a": "Wirtschaft II", "w": "Muster „Übernehmen aus BiWi II“ vom 23.11. freigegeben (Karten-Bedienung, ruhige Ansicht und Beispielzeilen gelten jetzt als ✓); Lernstand als Punkte `lvlDots` statt „Stufe x von 5“, Etikett „neu“ bzw. „neu", "y": "kennenlernen“ wie in BiWi II; der Rest (Kap. 2–8 nach Lernprinzip 10, Auswahlkarten, Abkürzungen, Tageseinheit, Altklausur-Muster, Rechenaufgaben) folgt mit „Übernehmen“ in einem Chat im Projekt Wirtschaft II, weil Skript und Altklausuren dort liegen · Talib: „ok mach“"}]).
    5. Abstände vor der Prüfung (spaceDays), siehe unten.
    6. Symbole der Tableiste (NAV_ICONS), Gestaltung in design.css.
    7. Lernmodus ohne Ablenkung (focusBar): Ansichten aus APP.focus.views und die ganze Tageseinheit blenden Tableiste und „Aa“ aus.
@@ -1063,7 +1107,7 @@ function bindTodo(){
 /* Ein kurzer Satz unter der Wochenübersicht, je nach Lernverhalten. Variante wechselt täglich, nicht bei jedem Öffnen. */
 function motivLine(){
   const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-  const at=i=>{ const d=new Date(); d.setDate(d.getDate()-i); return state.days[key(d)]||0; };
+  const at=i=>{ const d=new Date(); d.setDate(d.getDate()-i); return typeof dayCount==="function"?dayCount(key(d)):state.days[key(d)]||0; };
   const pick=a=>a[new Date().getDate()%a.length];
   const t=at(0); let streak=0; for(let i=t?0:1;i<60&&at(i);i++) streak++;
   let gap=null; for(let i=0;i<60;i++) if(at(i)){ gap=i; break; }
@@ -1111,7 +1155,7 @@ document.addEventListener("keydown",e=>{ if(e.key!=="Escape"||!document.body.cla
   const a=document.activeElement; if(a&&/^(TEXTAREA|INPUT|SELECT)$/.test(a.tagName)) return; const x=document.getElementById("fx"); if(x){ e.preventDefault(); x.click(); } });
 
 /* Claude-Brücke: was zuletzt an dieser App geändert wurde und warum (aus CLAUDE.md, beim Bauen übernommen) */
-const BRUECKE=[{"d": "2026-12-28", "a": "alle", "w": "Countdown (Muster BiWi II) und „Prüfungen und Nachweise“ (Muster Politik I) in alle Apps übernommen; Code gemeinsam in `status.js` (W&G I: wortgleich in der `index.html`), CSS in `design.css`, Daten je App in `APP.count` und `APP.leist`; doppelte Punkte aus den Erledigt-Listen entfernt, Quiz-Stand in Ökonomisches Denken als Kalenderblätter", "y": "Talib hat beide Muster freigegeben"}, {"d": "2026-12-28", "a": "alle", "w": "Prüfungstermine aus HISinOne eingetragen (Politik-Vorlesung 04.02. 15–16 Uhr statt 14 Uhr, Sozialstruktur 11.02. 10:30, Makro 12.02. 12:30 mit 2. Termin 18.03., BiWi II 17.02. zwischen 10:00 und 18:30), Stichtag 31.01. abgelöst, Anmeldungen und Bibliotheksschein fest abgehakt, Probeklausuren Makro auf Sonntage gelegt", "y": "Talib hat die Belegungen aus HISinOne geschickt und den Bibliotheksschein in Moodle abgegeben"}, {"d": "2026-12-26", "a": "BiWi II, Wirtschaft II", "w": "Rechenaufgabe, Stufe Geführt: „Prüfen“ ohne Zahl sagt jetzt „Noch keine Zahl eingegeben“ (am Laptop mit Hinweis, dass man einfach lostippt); roter Rahmen verschwindet beim Tippen (`leer` in `task.js`); Kartenschatten liegt nicht mehr auf dem Knopf", "y": "Talib: roter Rahmen ohne Erklärung, unklar, was falsch ist"}, {"d": "2026-12-03", "a": "Wirtschaft II", "w": "„Übernehmen“: Auswahlkarten (`qcRender` in `src/kreuz.js`, nur der Kartenteil, Makro hat keine Kreuzaufgaben) für Verständnisfragen und Wer sagt das?; Tageseinheit mit höchstens vier Schritten (Karten fällig und neu, Fragen gemischt `mixPlan`, Schritt 3 reihum Rechnen jeden zweiten Tag, Alles aufschreiben, Kurzfrage, Grafik; Neu lernen), ehrlich (`sessNext(done)`, auch Kurzfrage, Grafik und Probeklausur zählen erst nach dem Speichern), sparsam (Plantag 21/14/7 Tage vorher: Probeklausur plus fällige Karten, höchstens 3 Tage überfällig, `probeDue`); Rechenaufgaben wie Karten (`task.js` aus BiWi II, Zahlentastatur mit Minus, Schmierzettel weg, Probeklausur mit normaler Tastatur); Abkürzungen zum Antippen (`src/glossary.js`, 14 Kürzel); Alles aufschreiben je Kapitel (`src/dump.js` aus Politik I, ohne Diktieren, unter Üben, im Kapitel und in der Tageseinheit); Prüfskripte in `tools/pruefen/` (Inhalt, Oberfläche, Tageseinheit, Lernplan: etwa 47 Min je Abend bis zum Stichtag); Kap. 2–8 nach Lernprinzip 10: 35 Karten überarbeitet (Anzahl vorne, Leitwort-Zeilen, doppelte Liste in c5-02 weg), 3 geteilt (neu c3-23 evolutionär-institutionelle BIP-Kritik, c3-24 Warenfetisch, c7-14 drei weitere Zweifel an der Geldpolitik), 13 neue Beispielzeilen; Altklausur-Muster: 30 Verständnisfragen umgeschrieben, richtige Antwort jetzt bei 3 von 82 die längste (statt 33; die drei sind Namen, Zahlen und Zeiträume); Oberfläche: Platte „Heute“ hell etwas dunkler (Kontrast 4,35 → AA), Statistik bei 180 % Schrift ohne Überlauf", "y": "Talib: „Übernehmen“"}, {"d": "2026-12-03", "a": "Wirtschaft II", "w": "Muster „Übernehmen aus BiWi II“ vom 23.11. freigegeben (Karten-Bedienung, ruhige Ansicht und Beispielzeilen gelten jetzt als ✓); Lernstand als Punkte `lvlDots` statt „Stufe x von 5“, Etikett „neu“ bzw. „neu", "y": "kennenlernen“ wie in BiWi II; der Rest (Kap. 2–8 nach Lernprinzip 10, Auswahlkarten, Abkürzungen, Tageseinheit, Altklausur-Muster, Rechenaufgaben) folgt mit „Übernehmen“ in einem Chat im Projekt Wirtschaft II, weil Skript und Altklausuren dort liegen · Talib: „ok mach“"}, {"d": "2026-12-03", "a": "Politik I, Wirtschaft II, W&G I", "w": "Übernommen aus BiWi II: „Runde gedeckelt“ (je Karte höchstens zweimal, insgesamt höchstens die Hälfte der Runde, Zähler wächst nicht) und „Lernen im Spiel“ (neue Karten erst kennenlernen ohne Bewertung, dann Abfrage; „Mehr dazu in der Lektion“ als Blatt; neue Karten auch ohne gelesene Lektion der Reihe nach, in Politik I bleiben Fragen, Gliederung und Alles aufschreiben bei begonnenen Sitzungen); W&G I ohne „Mehr dazu“ (keine Lektionen), Abfrage und Wiederholung dort vier Karten später wie bisher; Muster in BiWi II freigegeben", "y": "Talib: „passt“, beide Muster in alle Apps"}];
+const BRUECKE=[{"d": "2026-12-28", "a": "alle", "w": "Letzter Abgleich aller Apps: Politik I und Wirtschaft II bekommen Paukzettel (27 Blätter), „Ausführlich“ als PDF je Sitzung und als Sammeldatei, Auftrag für NotebookLM, roten Faden mit Tempo bis zur Prüfung, Geräte-Abgleich, der zusammenführt, und den neuen Vorab-Check für offene Texte (`check.js`, ohne KI, Prognose nach Schlüsselwörtern; eigene Muster werden zu 90 bzw. 94 % erkannt, fremde zu 1 bis 2 %); Politik I dazu Abkürzungen zum Antippen, Diktieren in Firefox und Statistik je Hälfte; BiWi II dazu „Alles aufschreiben“; in allen Apps kein seitlicher Überlauf mehr bei 180 % Schrift. Verdrehte Aussagen nicht in Wirtschaft II, weil die Klausur keine Wahr/Falsch-Aussagen hat. IDs und Lernstände unverändert", "y": "Talib: alle Apps sollen können, was BiWi II kann, danach will er nur noch lernen; damit sind die wartenden Muster freigegeben"}, {"d": "2026-12-28", "a": "alle", "w": "Countdown (Muster BiWi II) und „Prüfungen und Nachweise“ (Muster Politik I) in alle Apps übernommen; Code gemeinsam in `status.js` (W&G I: wortgleich in der `index.html`), CSS in `design.css`, Daten je App in `APP.count` und `APP.leist`; doppelte Punkte aus den Erledigt-Listen entfernt, Quiz-Stand in Ökonomisches Denken als Kalenderblätter", "y": "Talib hat beide Muster freigegeben"}, {"d": "2026-12-28", "a": "alle", "w": "Prüfungstermine aus HISinOne eingetragen (Politik-Vorlesung 04.02. 15–16 Uhr statt 14 Uhr, Sozialstruktur 11.02. 10:30, Makro 12.02. 12:30 mit 2. Termin 18.03., BiWi II 17.02. zwischen 10:00 und 18:30), Stichtag 31.01. abgelöst, Anmeldungen und Bibliotheksschein fest abgehakt, Probeklausuren Makro auf Sonntage gelegt", "y": "Talib hat die Belegungen aus HISinOne geschickt und den Bibliotheksschein in Moodle abgegeben"}, {"d": "2026-12-26", "a": "BiWi II, Wirtschaft II", "w": "Rechenaufgabe, Stufe Geführt: „Prüfen“ ohne Zahl sagt jetzt „Noch keine Zahl eingegeben“ (am Laptop mit Hinweis, dass man einfach lostippt); roter Rahmen verschwindet beim Tippen (`leer` in `task.js`); Kartenschatten liegt nicht mehr auf dem Knopf", "y": "Talib: roter Rahmen ohne Erklärung, unklar, was falsch ist"}, {"d": "2026-12-03", "a": "Wirtschaft II", "w": "„Übernehmen“: Auswahlkarten (`qcRender` in `src/kreuz.js`, nur der Kartenteil, Makro hat keine Kreuzaufgaben) für Verständnisfragen und Wer sagt das?; Tageseinheit mit höchstens vier Schritten (Karten fällig und neu, Fragen gemischt `mixPlan`, Schritt 3 reihum Rechnen jeden zweiten Tag, Alles aufschreiben, Kurzfrage, Grafik; Neu lernen), ehrlich (`sessNext(done)`, auch Kurzfrage, Grafik und Probeklausur zählen erst nach dem Speichern), sparsam (Plantag 21/14/7 Tage vorher: Probeklausur plus fällige Karten, höchstens 3 Tage überfällig, `probeDue`); Rechenaufgaben wie Karten (`task.js` aus BiWi II, Zahlentastatur mit Minus, Schmierzettel weg, Probeklausur mit normaler Tastatur); Abkürzungen zum Antippen (`src/glossary.js`, 14 Kürzel); Alles aufschreiben je Kapitel (`src/dump.js` aus Politik I, ohne Diktieren, unter Üben, im Kapitel und in der Tageseinheit); Prüfskripte in `tools/pruefen/` (Inhalt, Oberfläche, Tageseinheit, Lernplan: etwa 47 Min je Abend bis zum Stichtag); Kap. 2–8 nach Lernprinzip 10: 35 Karten überarbeitet (Anzahl vorne, Leitwort-Zeilen, doppelte Liste in c5-02 weg), 3 geteilt (neu c3-23 evolutionär-institutionelle BIP-Kritik, c3-24 Warenfetisch, c7-14 drei weitere Zweifel an der Geldpolitik), 13 neue Beispielzeilen; Altklausur-Muster: 30 Verständnisfragen umgeschrieben, richtige Antwort jetzt bei 3 von 82 die längste (statt 33; die drei sind Namen, Zahlen und Zeiträume); Oberfläche: Platte „Heute“ hell etwas dunkler (Kontrast 4,35 → AA), Statistik bei 180 % Schrift ohne Überlauf", "y": "Talib: „Übernehmen“"}, {"d": "2026-12-03", "a": "Wirtschaft II", "w": "Muster „Übernehmen aus BiWi II“ vom 23.11. freigegeben (Karten-Bedienung, ruhige Ansicht und Beispielzeilen gelten jetzt als ✓); Lernstand als Punkte `lvlDots` statt „Stufe x von 5“, Etikett „neu“ bzw. „neu", "y": "kennenlernen“ wie in BiWi II; der Rest (Kap. 2–8 nach Lernprinzip 10, Auswahlkarten, Abkürzungen, Tageseinheit, Altklausur-Muster, Rechenaufgaben) folgt mit „Übernehmen“ in einem Chat im Projekt Wirtschaft II, weil Skript und Altklausuren dort liegen · Talib: „ok mach“"}];
 function bridgeBlock(){
   if(!BRUECKE.length) return "";
   const f=s=>{ const [y,m,d]=s.split("-"); return +d+"."+(+m)+"."; };
@@ -1179,8 +1223,8 @@ function termInline(s){ const m=s.match(TERM); return m? `<b>${inl(m[1])}:</b> $
 /* Beispielbox für Lektionen: links Label, rechts Inhalt */
 function bsp(title,rows){ return `<div class="bsp"><p class="bh">${title}</p><div class="dlist">${rows.map(([k,v])=>`<b>${k}</b><span>${v.split("\n").map(x=>x.startsWith("$")?`<div class="eq">${fx(x.replace(/^\$ ?/,""))}</div>`:inl(x)).join("<br>")}</span>`).join("")}</div></div>`; }
 /* Text kopieren, sonst zum Markieren anzeigen */
-async function copyText(text,holder){
-  try{ await navigator.clipboard.writeText(text); toast("Kopiert. In den Claude-Chat einfügen."); return true; }
+async function copyText(text,holder,ok="Kopiert. In den Claude-Chat einfügen."){
+  try{ await navigator.clipboard.writeText(text); toast(ok); return true; }
   catch(x){ const h=$(holder); if(h){ h.innerHTML=`<textarea class="copybox" readonly>${esc(text)}</textarea>`; const t=h.querySelector("textarea"); t.focus(); t.select(); } toast("Text markiert, jetzt kopieren"); return false; }
 }
 
@@ -3416,11 +3460,12 @@ function renderHome(){
       <h2>${nx.title}</h2>
       <button class="btn" id="goNext">Weiter lernen</button>
     </div>
+    <p class="sect"><span>Kapitel</span><button class="allnlm" data-dl="0" aria-label="Alles herunterladen">Alle ${DL_ICON}</button></p>
     <div class="block"><div class="tlist">${CHAPTERS.map(ch=>{ const p=chapterProgress(ch.n);
-      return `<button class="chap${p?"":" off"}" data-n="${ch.n}" ${p?"":"disabled"}>
+      return `<div class="chaprow"><button class="chap${p?"":" off"}" data-n="${ch.n}" ${p?"":"disabled"}>
         <span class="no">${ch.n}</span><span class="t">${ch.title}</span>${p?`<span class="chip ${p.total>=80?"l3":p.total>0?"l2":""}">${p.total} %</span>`:`<span class="chip soon">folgt</span>`}
         <span class="d">${ch.teaser}</span>${p?`<span class="bar"><i style="width:${p.total}%"></i></span>`:""}
-      </button>`;}).join("")}</div></div>
+      </button>${p?`<button class="chapdl" data-dl="${ch.n}" aria-label="${ch.title} herunterladen">${DL_ICON}</button>`:"<span></span>"}</div>`;}).join("")}</div></div>
     <div class="block">
       <h2>So ist die Klausur gebaut</h2>
       <div class="klist">
@@ -3441,6 +3486,7 @@ function renderHome(){
   $("#goSess").onclick=()=>{ if(sess) runStep(); else startSession(); };
   /* Die ganze Platte „Heute“ startet die Einheit, nicht nur der Knopf */
   const td=$(".block.today"); if(td) td.onclick=e=>{ if(e.target.closest("a,button")) return; $("#goSess").click(); };
+  document.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>showExportSheet(+b.dataset.dl));
   document.querySelectorAll(".chap").forEach(b=>b.onclick=()=>{ if(b.disabled) return; cur.ch=+b.dataset.n; go("chapter"); });
 }
 
@@ -3463,8 +3509,9 @@ function renderChapter(){
       ${E.length?`<button class="mode" id="mE"><span class="t">Essay</span><span class="n">${ne}/${E.length}</span><span class="d">Teil III im Klausurformat mit Erwartungshorizont.</span></button>`:""}
     </div></div>
     <div class="block"><h3>Lektionen</h3><p class="small muted" style="margin:0 0 6px">${tagOf("")} brauchst du für die Klausur. ${tagOf("1-1")} einmal lesen und abhaken.</p><div class="tlist">${L.map((x,i)=>{ const s=lessonState(x.id);
-      return `<button class="titem" data-i="${i}"><span class="t">${i+1}. ${x.t} ${tagOf(x.id)}</span>${isUnclear(x.id)?`<span class="chip unk">unklar</span>`:`<span class="chip ${s?(s.ok?"l3":"l2"):""}">${s?(s.ok?"sicher":"wiederholen"):"offen"}</span>`}</button>`;}).join("")}</div></div>`;
-  bindCrumb(()=>go("home"));
+      return `<button class="titem" data-i="${i}"><span class="t">${i+1}. ${x.t} ${tagOf(x.id)}</span>${isUnclear(x.id)?`<span class="chip unk">unklar</span>`:`<span class="chip ${s?(s.ok?"l3":"l2"):""}">${s?(s.ok?"sicher":"wiederholen"):"offen"}</span>`}</button>`;}).join("")}</div></div>
+    <div class="block"><h3>Theorie mitnehmen</h3>${exportList(n)}</div>`;
+  bindCrumb(()=>go("home")); bindExport(n);
   $("#mL").onclick=()=>openLesson(n,Math.max(0,L.findIndex(x=>!lessonState(x.id))));
   if($("#mK")) $("#mK").onclick=()=>openCards(n);
   if($("#mS")) $("#mS").onclick=()=>go("sym");
@@ -3472,7 +3519,7 @@ function renderChapter(){
   if($("#mD")) $("#mD").onclick=()=>openDump(n);
   if($("#mG")) $("#mG").onclick=()=>openGraph(n,Math.max(0,G.findIndex(x=>!(state.graphs||{})[x.id])));
   if($("#mE")) $("#mE").onclick=()=>openEssay(n,Math.max(0,E.findIndex(x=>!(state.essays||{})[x.id])));
-  document.querySelectorAll(".titem").forEach(b=>b.onclick=()=>openLesson(n,+b.dataset.i));
+  document.querySelectorAll(".titem[data-i]").forEach(b=>b.onclick=()=>openLesson(n,+b.dataset.i));
 }
 
 /* ================= Lektion ================= */
@@ -3570,11 +3617,20 @@ const INTERVAL=[0,0,1,3,7,16];   // Tage bis zur nächsten Abfrage je Fach; Fach
 const dayStart=(t=Date.now())=>{ const d=new Date(t); d.setHours(0,0,0,0); return d.getTime(); };
 const isSeen=id=>!!(state.box||{})[id];
 const isDue=id=>isSeen(id) && ((state.due||{})[id]||0)<=Date.now();
-function dueCards(n){ return allCards(n).filter(x=>isDue(x.id)).sort((a,b)=>((state.due||{})[a.id]||0)-((state.due||{})[b.id]||0)); }
+/* Roter Faden (28.12., aus BiWi II): Alles Gemischte (Tageseinheit, Üben) nimmt nur begonnene Kapitel. Begonnen heißt: eine Lektion gelesen
+   oder drei Karten gesehen; das erste Kapitel gilt immer. voll=true (Übungsaufgaben): nur Kapitel ohne offene Lektion.
+   Wer ein Kapitel nur über die Karten begonnen hat, bekommt alles daraus. */
+const kapHalb=n=>{ const L=LESSONS[n]||[], g=L.filter(x=>lessonState(x.id)).length; return g>0&&g<L.length; };
+const isRead=c=>{ const r=lessonFor(c); return !r||!!lessonState(LESSONS[r.n][r.i].id); };
+const freshCards=n=>{ const F=allCards(n).filter(x=>!isSeen(x.id)); return kapHalb(n)&&!DECK_NAME[n]?F.filter(isRead):F; };
+function kapSet(voll){ return new Set(CHAPTERS.filter((ch,i)=>LESSONS[ch.n]&&(i===0||LESSONS[ch.n].some(x=>lessonState(x.id))||(CARDS[ch.n]||[]).filter(x=>isSeen(x.id)).length>=3)&&(!voll||!kapHalb(ch.n))).map(ch=>ch.n)); }
+let CARD_CH=null;
+function cardChapter(id){ if(!CARD_CH){ CARD_CH={}; CHAPTERS.forEach(ch=>(CARDS[ch.n]||[]).forEach(c=>CARD_CH[c.id]=ch.n)); } return CARD_CH[id]||0; }
+function dueCards(n){ const S=n?null:kapSet(); return allCards(n).filter(x=>isDue(x.id)&&(!S||!cardChapter(x.id)||S.has(cardChapter(x.id)))).sort((a,b)=>((state.due||{})[a.id]||0)-((state.due||{})[b.id]||0)); }
 function openCards(n,free,deck){ cur.cardCh=n; cur.free=!!free; cur.deck=deck?deck.slice():(free?buildDeck(n):buildDueDeck(n)); cur.ci=0; cur.flip=false; cur.right=0; cur.unsure=0; cur.typed=""; cur.tyOpen=false; cur.hist=[]; cur.requeued={}; cur.n0=cur.deck.length;
   cur.intro={}; cur.introDone={}; if(!cur.free) cur.deck.forEach(c=>{ if(!isSeen(c.id)) cur.intro[c.id]=true; }); go("cards"); }
 function buildDueDeck(n){
-  const due=dueCards(n), fresh=n? allCards(n).filter(x=>!isSeen(x.id)) : [];
+  const due=dueCards(n), fr=n?freshCards(n):[], fresh=n&&!fr.length&&!due.length? allCards(n).filter(x=>!isSeen(x.id)) : fr;
   return due.concat(fresh).slice(0,Math.max(10,Math.min(due.length,30)));
 }
 function buildDeck(n){
@@ -3735,7 +3791,7 @@ function renderEssay(){
   const n=cur.ch, E=ESSAYS[n], e=E[cur.ei], st=cur.eprev;
   state.drafts=state.drafts||{}; const txt=state.drafts[e.id]||"";
   const per=Math.round(e.pts/e.k.length*10)/10;
-  const pts=()=>Math.round(e.k.filter((_,j)=>cur.echecks[j]).length*per);
+  const pts=()=>Math.round(e.k.filter((_,j)=>cur.echecks[j]).length*per), R=ckRun(e,txt), an=R.n>=8;
   $("#app").innerHTML=`${backTo("Kapitel "+n)}
     <p class="eyebrow">Kapitel ${n} · Essay ${cur.ei+1} von ${E.length} · ${e.pts} Punkte${e.klausur?" · "+e.klausur:""}</p>
     <div class="block"><p style="margin:0"><b>${e.q}</b></p><p class="small muted" style="margin:8px 0 0">In der Klausur hast du dafür etwa 20 bis 25 Minuten. Gliedere: These klären, Perspektiven darstellen, abwägen, Fazit.</p></div>
@@ -3743,8 +3799,9 @@ function renderEssay(){
       <label class="small muted" for="et">Deine Antwort (Tastatur oder Stift mit Handschrift-Eingabe)</label>
       <textarea id="et" style="margin-top:6px">${esc(txt)}</textarea>
       <div class="row" style="margin-top:10px"><button class="btn" id="eDone">Fertig, Erwartungshorizont zeigen</button>${st?`<span class="small muted">Zuletzt: ${st.p} von ${e.pts} P.</span>`:""}</div>`:`
+      ${ckHead(R,0,true)}
       <div class="block"><h3>Erwartungshorizont</h3><p class="small muted">Hake ab, was in deinem Text klar vorkommt. Jeder Punkt zählt etwa ${String(per).replace(".",",")} P.</p>
-        ${e.k.map((k,j)=>`<label class="check"><input type="checkbox" id="q${j}" ${cur.echecks[j]?"checked":""}><span>${k}</span></label>`).join("")}
+        ${e.k.map((k,j)=>`<label class="check"><input type="checkbox" id="q${j}" ${cur.echecks[j]?"checked":""}><span>${k}${an?ckNote(R.it[j]):""}</span></label>`).join("")}
         <p class="pts" id="ep">${pts()} von ${e.pts} Punkten</p>${st?`<p class="small muted" style="margin-top:-6px">Zuletzt: ${st.p} von ${st.max} P.</p>`:""}
         <div class="row"><button class="btn" id="eSave">Ergebnis speichern</button><button class="btn ghost" id="eCl">Für Claude kopieren</button><button class="btn ghost" id="eEdit">Text überarbeiten</button></div>
         <div id="eCopy"></div></div>
@@ -3754,7 +3811,7 @@ function renderEssay(){
     <div class="lnav">${cur.ei>0?`<button class="btn ghost" id="ep2">← Vorheriger</button>`:"<span></span>"}${cur.ei<E.length-1?`<button class="btn ghost" id="en">Nächster →</button>`:""}</div>`;
   bindCrumb(()=>go("chapter"));
   const ta=$("#et"); if(ta){ let tm=null; ta.oninput=()=>{ state.drafts[e.id]=ta.value; clearTimeout(tm); tm=setTimeout(()=>save(),800); }; }
-  if($("#eDone")) $("#eDone").onclick=()=>{ if(ta) state.drafts[e.id]=ta.value; save(); cur.eph="bewerten"; renderEssay(); window.scrollTo(0,0); };
+  if($("#eDone")) $("#eDone").onclick=()=>{ if(ta) state.drafts[e.id]=ta.value; save(); cur.eph="bewerten"; cur.echecks=Object.assign({},cur.echecks,ckPre(e,state.drafts[e.id]||"")); renderEssay(); window.scrollTo(0,0); };
   document.querySelectorAll(".check input").forEach(c=>c.onchange=()=>{ cur.echecks[+c.id.slice(1)]=c.checked; $("#ep").textContent=`${pts()} von ${e.pts} Punkten`; });
   if($("#eSave")) $("#eSave").onclick=()=>{ state.essays=state.essays||{}; state.essays[e.id]={p:pts(),max:e.pts,t:Date.now()}; logDay(); save(); toast(`Gespeichert: ${pts()} von ${e.pts} Punkten`); };
   if($("#eEdit")) $("#eEdit").onclick=()=>{ cur.eph="schreiben"; renderEssay(); };
@@ -3769,9 +3826,9 @@ function renderEssay(){
 
 /* ================= Üben (kapitelübergreifend) ================= */
 function renderPractice(){
-  const ready=CHAPTERS.filter(c=>LESSONS[c.n]).map(c=>c.n);
+  const ready=[...kapSet()];
   $("#app").innerHTML=`<p class="eyebrow">Wiederholen</p><h1>Üben</h1>
-    <p class="muted">Gemischt aus allen fertigen Kapiteln (${ready.join(", ")}). Gemischt heißt: Du musst jedes Mal erst erkennen, worum es geht. Das trainiert genau das Unterscheiden ähnlicher Begriffe, das die Prüfung verlangt.</p>
+    <p class="muted">${ready.length>1?`Gemischt aus den Kapiteln, die du begonnen hast (${ready.join(", ")}).`:"Weitere Kapitel kommen dazu, sobald du sie beginnst."} Gemischt heißt: Du musst jedes Mal erst erkennen, worum es geht. Das trainiert genau das Unterscheiden ähnlicher Begriffe, das die Prüfung verlangt.</p>
     <div class="block"><div class="modes">
       <button class="mode" id="pK"><span class="t">Fällige Karten</span><span class="n">${dueCards(0).length} fällig</span><span class="d">Alle Karten aus allen Kapiteln, die heute dran sind. Neue Karten lernst du im jeweiligen Kapitel.</span></button>
       <button class="mode" id="pR"><span class="t">Verständnisfragen</span><span class="n">${qDue().length} fällig</span><span class="d">Die Fragen aus den Lektionen kommen mit wachsendem Abstand wieder. Erst selbst überlegen, dann die Auswahl.</span></button>
@@ -3786,7 +3843,7 @@ function renderPractice(){
   $("#pK").onclick=()=>openCards(0);
   $("#pS").onclick=()=>go("sym");
   $("#pR").onclick=()=>openRecall();
-  $("#pW").onclick=()=>openWho(8);
+  $("#pW").onclick=()=>whoReady().length?openWho(8):toast("Lies zuerst Kapitel 3 zu Ende. Dort lernst du die Denkschulen kennen.");
   $("#pC").onclick=()=>startTask(recommend(),true);
   $("#pL").onclick=()=>{ cur.calcCh=0; go("calc"); };
   $("#pKz").onclick=openKurz;
@@ -3795,7 +3852,7 @@ function renderPractice(){
 }
 function calcTypes(n){ return n? (CALC[n]||[]) : [...new Set(Object.values(CALC).flat())]; }
 function recommend(){
-  const T=calcTypes(0), started=T.filter(t=>state.hist[t]&&state.hist[t].n);
+  const Sk=kapSet(true), R0=[...new Set(CHAPTERS.filter(c=>Sk.has(c.n)).flatMap(c=>calcTypes(c.n)))], T=R0.length?R0:calcTypes(0), started=T.filter(t=>state.hist[t]&&state.hist[t].n);
   const fresh=T.find(t=>!started.includes(t)), weak=started.filter(t=>acc(t)<.7).sort((a,b)=>acc(a)-acc(b))[0];
   return weak||fresh||T[Math.floor(Math.random()*T.length)];
 }
@@ -3839,7 +3896,7 @@ function renderStats(){
     <div class="block"><h3>Fortschritt zurücksetzen</h3><p class="small muted">Löscht deinen gesamten Lernstand, auch auf den verbundenen Geräten.</p>
       <button class="btn warn" id="rst">${statsArmed?"Wirklich zurücksetzen":"Zurücksetzen"}</button></div>`;
   bindSync(); bindExamPlan(); bindWeak(); bindTodo();
-  $("#rst").onclick=()=>{ if(!statsArmed){ statsArmed=true; renderStats(); return; } state={}; norm(); save(); flushPush(); statsArmed=false; toast("Zurückgesetzt"); renderStats(); };
+  $("#rst").onclick=()=>{ if(!statsArmed){ statsArmed=true; renderStats(); return; } state={resetAt:Date.now()}; norm(); save(); flushPush(); statsArmed=false; toast("Zurückgesetzt"); renderStats(); };
 }
 
 /* Tastatur (iPad mit Tastatur): Leertaste oder Enter dreht die Karte, → sicher, ← nicht sicher, Z eine Karte zurück */
@@ -3873,6 +3930,253 @@ function buzz(){ const cd=$("#theCard"); if(!cd||cd.classList.contains("buzz")) 
   /* Nach einem Wisch oder Tipp kein zusätzlicher Klick auf etwas darunter */
   document.addEventListener("click",e=>{ if(window.__noClick&&Date.now()-window.__noClick<400){ e.stopPropagation(); e.preventDefault(); } },true);
 })();
+
+/* ================= Theorie mitnehmen (28.12., aus BiWi II) =================
+   PDF: fertige Dateien in pdf/, erzeugt von tools/pdf.py nach jedem build.py. iPad und iPhone öffnen das Teilen-Menü
+   (NotebookLM, Dateien, Drucken), am Laptop wird die Datei heruntergeladen.
+   NotebookLM: eine PDF mit allen Kapiteln als Quelle, dazu ein kurzer Auftrag zum Kopieren (nlmText), immer unter 500 Zeichen. */
+const PDF_SETS={mk:{all:"Wirtschaft-II_Alle-Kapitel.pdf", pauk:"Wirtschaft-II_Alle-Paukzettel.pdf", plural:"Alle Kapitel", lab:c=>"Kapitel "+c.n, kopf:"Wirtschaft II · Makroökonomik (Bank)", titel:"Makroökonomik", zusatz:"Lernstoff für die Klausur aus Folien, Skript, Aufgabenblättern und Altklausuren.", erg:"Als „Ergänzung“ Markiertes steht nicht so in Skript und Folien."}};
+const pdfSet=()=>Object.assign({ns:CHAPTERS.filter(c=>LESSONS[c.n]).map(c=>c.n)},PDF_SETS.mk);
+const pdfName=n=>`Wirtschaft-II_${String(n).padStart(2,"0")}_${umlFrei(CHAPTERS.find(c=>c.n===n).title)}.pdf`;
+function nlmText(n){
+  const c=n&&CHAPTERS.find(x=>x.n===n), d=new Date(examDateTs()), z=x=>String(x).padStart(2,"0");
+  return `Ich studiere Lehramt und schreibe am ${z(d.getDate())}.${z(d.getMonth()+1)}.${d.getFullYear()} die Makroklausur (Wirtschaft II): Kurzfragen, Rechnen, Grafik, Essay. `+
+    (c?`Behandle nur das Kapitel „${c.title}“. `:"")+
+    `Erkläre auf Deutsch, einfach und mit Alltagsbeispielen. Sprich Formeln in Worten aus und sag, was sie bedeuten. Stelle die Denkschulen gegenüber und nenne ihre Vertreter. Frag mich zwischendurch ab. Nutze nur die Quelle.`;
+}
+const umlFrei=s=>s.replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/Ä/g,"Ae").replace(/Ö/g,"Oe").replace(/Ü/g,"Ue").replace(/ß/g,"ss").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const lessonHTML=x=>{ let h=nb(x.html); if(typeof figSVG==="function") h=h.replace(/\{\{fig:(\w+)\}\}/g,(_,id)=>figSVG(id,true)); return h; };
+const DL_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v10.2M7.8 10.8l4.2 4.2 4.2-4.2M5 19.2h14"/></svg>';
+/* Dieselbe Liste auf der Kapitelseite und im Blatt auf der Startseite */
+const exportList=n=>`<div class="tlist takeaway">
+      ${PAUK[n]?`<button class="titem" id="xPauk"><span class="t">Paukzettel</span><span class="small muted">PDF, 1 Seite</span></button>`:""}
+      <button class="titem" id="xPdf"><span class="t">Ausführlich</span><span class="small muted">PDF</span></button>
+      <button class="titem" id="xTxt"><span class="t">Auftrag für NotebookLM</span><span class="small muted">kopieren</span></button></div><div id="xBox"></div>`;
+const nlmList=()=>{ const S=pdfSet(), z=S.ns.filter(n=>PAUK[n]).length; return `<div class="tlist takeaway">
+      ${z?`<button class="titem" id="xPaukAll"><span class="t">Alle Paukzettel</span><span class="small muted">PDF, ${z} Seiten</span></button>`:""}
+      <button class="titem" id="xAll"><span class="t">Alles ausführlich</span><span class="small muted">PDF</span></button>
+      <button class="titem" id="xTxt"><span class="t">Auftrag für NotebookLM</span><span class="small muted">kopieren</span></button></div><div id="xBox"></div>
+      <p class="small muted">Für NotebookLM: erst „Alles ausführlich“ als Quelle hochladen. Dann den Auftrag einfügen, zum Beispiel bei der Audio-Zusammenfassung unter „Anpassen“.</p>
+      <p class="small muted">${esc(nlmText(0))}</p>`; };
+function showExportSheet(n){
+  const c=n?CHAPTERS.find(x=>x.n===n):{title:"Alles herunterladen"}, S=pdfSet(), from=document.activeElement, el=document.createElement("div"); el.className="sheet"; el.setAttribute("role","dialog"); el.setAttribute("aria-label",n?c.title+" mitnehmen":c.title);
+  el.innerHTML=`<div class="sheetin"><div class="row between"><p class="eyebrow">${n?S.lab(c):S.plural} · mitnehmen</p><button class="btn ghost lclose">Schließen</button></div><h2>${c.title}</h2>${n?exportList(n):nlmList()}</div>`;
+  const key=e=>{ if(e.key==="Escape"){ e.stopPropagation(); close(); } }, close=()=>{ el.remove(); document.removeEventListener("keydown",key,true); if(from&&from.isConnected) from.focus({preventScroll:true}); };
+  el.onclick=e=>{ if(e.target===el||e.target.closest(".lclose")) close(); };
+  document.addEventListener("keydown",key,true); document.body.appendChild(el); bindExport(n,close,el); el.querySelector(".lclose").focus({preventScroll:true});
+}
+function bindPdf(b,name,done){
+  if(!b) return; const touch=matchMedia("(pointer:coarse)").matches;
+  /* Datei schon beim Öffnen holen: Das Teilen-Menü braucht sie sofort beim Tippen */
+  let file=null; const load=()=>fetch("pdf/"+name).then(r=>{ if(!r.ok) throw 0; return r.blob(); }).then(x=>file=new File([x],name,{type:"application/pdf"}));
+  load().catch(()=>{});
+  b.onclick=async()=>{
+    try{ if(!file) await load(); }catch(e){ toast("PDF nicht erreichbar. Bist du online?"); return; }
+    if(touch&&navigator.canShare&&navigator.canShare({files:[file]})){
+      try{ await navigator.share({files:[file]}); done(); return; }
+      catch(e){ if(e.name==="AbortError") return; }
+    }
+    const a=document.createElement("a"), u=URL.createObjectURL(file); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),6e4);
+    done(); toast("PDF gespeichert");
+  };
+}
+function bindExport(n,done=()=>{},root=document){
+  const q=s=>root.querySelector(s); if(!q("#xTxt")) return;
+  if(n){ bindPdf(q("#xPdf"),pdfName(n),done); bindPdf(q("#xPauk"),paukName(n),done); }
+  else { const S=pdfSet(); bindPdf(q("#xPaukAll"),S.pauk,()=>{}); bindPdf(q("#xAll"),S.all,()=>{}); done=()=>{}; }   /* Blatt bleibt offen: erst PDF, dann Auftrag */
+  q("#xTxt").onclick=()=>copyText(nlmText(n),"#xBox","Auftrag kopiert").then(ok=>{ if(ok) done(); });
+}
+
+/* ================= Paukzettel: das Nötigste je Kapitel auf einer A4-Seite =================
+   PAUK[n] = Gruppen [Titel, [Zeile, …]]. Zeile = {c: Stichwort links, a: Antwort rechts, t: Muster, k: 1 = kam in einer Altklausur vor, h: Merkhilfe unter dem Stichwort}. „ *“ am Ende eines Listenpunkts = nur dieser kam in einer Altklausur vor.
+   Muster (immer gleich verwenden, die Form verrät schon die Art der Antwort):
+     ohne t   ein Satzstück (a = Text)
+     "seq"    Reihenfolge, Stufen, Schritte: nummeriert untereinander. a = ["Wort|Anker|Kern", …] (Kern optional)
+     "stair"  wie seq, dazu treppenartig eingerückt, wenn jede Stufe auf der vorigen aufbaut
+     "set"    Bestandteile ohne Reihenfolge: nebeneinander. a = ["Wort|Anker", …], 2 bis 4 Stück
+     "tab"    Zuordnung ohne Reihenfolge: a = ["Wort|Erklärung|Zusatz", …] (Zusatz optional)
+     "list"   kurze Aufzählung ab 5 Punkten, zweispaltig mit Punkten: a = ["Wort", …]
+     "dir"    Merkmale mit Richtung: a = ["↑ …", "↓ …"], Ausnahme steht abgesetzt zuletzt
+     "pair"   Gegensatz: c = "A ↔ B", a = ["zu A", "zu B"]
+   [[Name]] = Forscher oder Institution, wird dezent farbig. **…** nur für das eine Schlüsselwort.
+   Regeln: Telegrammstil, alles steht auch in der Lektion. Muss auf eine Seite passen, tools/pdf.py bricht sonst ab. */
+const PAUK={};
+const paukName=n=>pdfName(n).replace(".pdf","_Paukzettel.pdf");
+PAUK[1]=[
+ ["Blickwinkel",[
+  {c:"Makro", a:"gesamtwirtschaftliche **Aggregate**: Haushalte, Firmen, Staat"},
+  {c:"3 Sichten", t:"tab", a:["Individualismus|nur Einzelne zählen (Neoklassik)","Holismus|Ganzheiten prägen die Einzelnen","Systemismus|Subsysteme wirken zusammen (Vorlesung)"]}]],
+ ["Geschichte",[
+  {c:"Phasen", t:"tab", a:["bis 1923|Hyperinflation|pluralistisch","ab 1929|Deflation, Arbeitslosigkeit|danach Keynes","1970er|Stagflation|Wende zur Neoklassik","ab 2007|Finanzkrise|Ende der Dominanz"]},
+  {c:"Merke", a:"Machtergreifung 1933 in der **Deflation**"}]],
+ ["Denkschulen",[
+  {c:"Monetarismus, Neuklassik", t:"tab", a:["Friedman, Lucas|Markt regelt sich selbst"]},
+  {c:"Neuer Konsens", t:"tab", a:["kurz|keynesianisch, Konjunkturpolitik","lang|neoklassisch, Strukturpolitik"], h:"Krugman, Stiglitz, Mankiw"},
+  {c:"Postkeynesianismus, 3 Punkte", t:"list", a:["Unsicherheit","Macht und Konflikt","Instabilität"]}]],
+ ["Schule",[
+  {c:"Beutelsbach, 3 Grundsätze", t:"seq", a:["Überwältigungsverbot|nichts aufdrängen","Kontroversität|Streit zeigen","Schülerorientierung|eigene Lage"]},
+  {c:"Pluralismus, 3 Gründe", t:"set", a:["Wissen|kann falsch sein","Bildung|Beutelsbach","Krisen|seit 2007"]}]],
+ ["Aus der Mikro",[
+  {c:"Einstellen, solange", a:"Reallohn w/p ≤ **Grenzproduktivität**"},
+  {c:"[[Ricardo]]", a:"spezialisieren, was man **relativ** am günstigsten kann"},
+  {c:"Lebenszyklus", a:"Konsum folgt dem erwarteten **Lebenseinkommen**"}]],
+ ["Nicht verwechseln",[
+  {c:"Substitution<br>↔ Einkommen", t:"pair", a:["Lohn hoch: mehr arbeiten","Lohn hoch: weniger arbeiten"]},
+  {c:"Inflation ↔ Deflation", t:"pair", a:["Preise steigen","Preise sinken"]}]]
+];
+PAUK[2]=[
+ ["Grundbegriffe",[
+  {c:"Strom oder Bestand?", t:"tab", a:["Strom|pro Zeitraum|BIP, Konsum, Defizit","Bestand|zu einem Zeitpunkt|Schulden, Vermögen"]},
+  {c:"Identität", a:"gilt **immer**, sagt nichts über die Ursache"},
+  {c:"Real", a:"reales Wachstum ≈ nominales Wachstum − **Inflation**"},
+  {c:"Netto", a:"brutto − **Abschreibungen**"}]],
+ ["BIP, 3 Seiten",[
+  {c:"Formeln", k:1, t:"tab", a:["Entstehung|Y^A = (Y/H) · H","Verwendung|Y^N = C + I + G + (X − M)","Verteilung|Y = W + Π = Y_HH + Y_F + Y_St"]},
+  {c:"Produktivität", a:"Y/H, Output je **Arbeitsstunde**"},
+  {c:"Einkommen des Staates", a:"Y_St = T − Z (Steuern minus Transfers)"}]],
+ ["Salden",[
+  {c:"S = I", a:"Eine Gesellschaft spart nur, indem sie **investiert**"},
+  {c:"Salden-Identität", k:1, a:"Privat + Staat + Ausland = **0**"},
+  {c:"Ausführlich", k:1, a:"(Y_HH + Y_F − C − I) + (Y_St − G) + (M − X) = 0"},
+  {c:"Beispiel", a:"Privat +9 %, Staat −2 % ⇒ Leistungsbilanz **+7 %**"},
+  {c:"Geldvermögen", a:"Summe immer **null**: Guthaben hier, Schuld dort"}]],
+ ["Anwenden",[
+  {c:"Eurokrise", a:"Staatsschulden stiegen erst nach 2007: **Folge**, nicht Ursache"},
+  {c:"Generationen", a:"Vererbt werden Schulden **und** Vermögen, Konflikt innerhalb"},
+  {c:"Klima", a:"Entscheidend ist das **Budget**, nicht das Zieljahr"}]],
+ ["Nicht verwechseln",[
+  {c:"arbeitslos ↔ erwerbslos", t:"pair", a:["bei der Agentur gemeldet","sucht aktiv (ILO)"]},
+  {c:"Entkopplung<br>↔ Wachstumsrücknahme", t:"pair", a:["CO₂ je Euro senken","weniger produzieren"]}]]
+];
+PAUK[3]=[
+ ["BIP-Kritik",[
+  {c:"6 Schulen", k:1, t:"tab", a:["neoklassisch|Externalitäten fehlen, Monopolpreise","keynesianisch|ohne Geldausgabe: imputierte Mieten","marxistisch|Finanzsektor ist unproduktiv","feministisch|unbezahlte Sorgearbeit fehlt","ökologisch|Ökosystem fehlt","evolutionär|Statuskonsum bringt nichts"]}]],
+ ["Neoklassik",[
+  {c:"[[Say]]", a:"„Das **Angebot** schafft sich seine eigene Nachfrage.“"},
+  {c:"Zinsmechanismus", t:"seq", a:["mehr sparen|Zins sinkt","mehr investieren|lohnt sich","Ende|I = S"]},
+  {c:"Arbeitslosigkeit", a:"zu hohe **Löhne** → deregulieren"}]],
+ ["Keynes",[
+  {c:"Sparparadox", t:"seq", a:["alle sparen|Nachfrage sinkt","Einkommen fällt|Multiplikator","Ende|nicht mehr gespart, S = I"]},
+  {c:"Arbeitslosigkeit", a:"zu wenig **Nachfrage** auf dem Gütermarkt"},
+  {c:"Geld", a:"kann **gehortet** werden, Zukunft ist unsicher"},
+  {c:"Enkelkinder, 1930", a:"Prognose: **drei Stunden** Arbeit am Tag"}]],
+ ["Klassik, Marx",[
+  {c:"[[Marx]]", t:"tab", a:["Mehrwert|Wert über dem Lohn","Entfremdung|Produktionsmittel gehören anderen","Warenfetisch|Ware wirkt wie fremde Macht"]},
+  {c:"Formel", a:"I = Π = S, denn W = C"},
+  {c:"[[Ricardo]], Rente steigt", a:"Gewinne und Investitionen **sinken**"}]],
+ ["Nicht verwechseln",[
+  {c:"Verdrängen ↔ Mitziehen", t:"pair", a:["neoklassisch, ausgelastet","keynesianisch, Luft nach oben"]},
+  {c:"S → I ↔ I → S", t:"pair", a:["Neoklassik, über den Zins","Keynes, über Einkommen"]},
+  {c:"Bestimmt Y:<br>Neoklassik ↔ Keynes", t:"pair", a:["Arbeitsmarkt","Gütermarkt"]}]]
+];
+PAUK[4]=[
+ ["Bausteine",[
+  {c:"Konsumfunktion", a:"C = c₀ + c₁Y"},
+  {c:"2 Teile", t:"tab", a:["c₀|autonomer Konsum, ohne Einkommen","c₁|Konsumneigung, Anteil je Extra-Euro"]},
+  {c:"Investitionen", a:"exogen: **animal spirits**, die Stimmung der Unternehmen"}]],
+ ["Gleichgewicht",[
+  {c:"Herleitung", t:"seq", a:["ansetzen|Y = c₀ + c₁Y + I","umstellen|(1 − c₁) · Y = c₀ + I","teilen|Y* = 1/(1 − c₁) · (c₀ + I)"]},
+  {c:"Kreuz", t:"tab", a:["Nachfrage|flache Gerade Y^N","Angebot|45°-Linie Y^A = Y","Schnittpunkt|Y*"]}]],
+ ["Multiplikator",[
+  {c:"Warum?", a:"Jede Ausgabe ist **Einkommen** für andere"},
+  {c:"Beispiel c₁ = 0,8", a:"100 + 80 + 64 + … = **500**"},
+  {c:"Mit Akzelerator", a:"1/(1 − c₁ − **a**), also größer"}]],
+ ["Paradoxe",[
+  {c:"Sparparadox", a:"c₁ von 0,8 auf 0,5: Y* fällt von 100 auf 40, S **bleibt** 15"},
+  {c:"Kostenparadox", a:"höhere Löhne → mehr Nachfrage → Gewinne **können steigen**"}]],
+ ["Output-Lücke",[
+  {c:"Potenzial Y_POT", a:"Produktion bei **Vollbeschäftigung**"},
+  {c:"Lage", t:"tab", a:["Y* links|Unterbeschäftigung","Y* genau|Vollbeschäftigung","Y* rechts|Inflation"]}]],
+ ["Nicht verwechseln",[
+  {c:"negative ↔ positive Lücke", t:"pair", a:["Arbeitslosigkeit","Inflation"]},
+  {c:"Y* ↔ Vollbeschäftigung", t:"pair", a:["hängt an der Nachfrage","hängt an Arbeitskräften"]},
+  {c:"Konsum: Neokl. ↔ Keynes", t:"pair", a:["Lebenseinkommen","laufendes Einkommen"]}]]
+];
+PAUK[5]=[
+ ["Ziele",[
+  {c:"Magisches Viereck", t:"list", a:["Beschäftigung","stabile Preise","Außenhandel im Gleichgewicht","stetiges Wachstum"], h:"magisch: nie alle zugleich"}]],
+ ["Fiskalpolitik",[
+  {c:"Gleichgewicht mit Staat", k:1, a:"Y* = 1/(1 − c₁) · (c₀ − c₁T + I + G)"},
+  {c:"2 Multiplikatoren", k:1, t:"tab", a:["Ausgaben|1/(1 − c₁)|c₁ = 0,6: 2,5","Steuern|c₁/(1 − c₁)|c₁ = 0,6: 1,5"], h:"Differenz immer 1"},
+  {c:"Budgetsaldo", a:"BS = T − G; Transfers **senken T**"},
+  {c:"Automatisch oder diskretionär", t:"set", a:["automatisch|ohne Beschluss","diskretionär|beschlossen"]},
+  {c:"Steuern senken für", a:"untere Einkommen: hohe **Konsumneigung**"}]],
+ ["Schulden",[
+  {c:"Schuldenquote", k:1, a:"D = d/g, z. B. 3 % / 5 % = **60 %**"},
+  {c:"Sparen kann schaden", t:"seq", a:["Defizit sinkt|Staat spart","BIP sinkt stärker|Multiplikator","Quote steigt|Nenner schrumpft"]},
+  {c:"Schuldenbremse", a:"begrenzt das **strukturelle** Defizit: Bund 0,35 % des BIP"},
+  {c:"Ricardianische Äquivalenz", a:"Haushalte sparen für künftige Steuern, Multiplikator **≈ 0**"},
+  {c:"Hysterese", a:"lange Schwäche senkt das **Potenzial** dauerhaft"}]],
+ ["Geldpolitik",[
+  {c:"Hebel", k:1, a:"I = d − n · i; je größer **n**, desto wirksamer"},
+  {c:"2 Fallen", t:"tab", a:["Nominalzinsfalle|Zins ist null, real noch zu hoch","Investitionsfalle|n ≈ 0, Kurve senkrecht"], h:"Ausweg: Fiskalpolitik"}]],
+ ["Nicht verwechseln",[
+  {c:"antizyklisch ↔ prozyklisch", t:"pair", a:["gleicht aus","verstärkt"]},
+  {c:"Staatsquote ↔ G/BIP", t:"pair", a:["mit Transfers, Zinsen","nur Güter und Dienste"]},
+  {c:"strukturell<br>↔ konjunkturell", t:"pair", a:["bleibt auch bei<br>normaler Lage","durch den Abschwung"]}]]
+];
+PAUK[6]=[
+ ["Phillips-Kurve",[
+  {c:"Ursprung", t:"tab", a:["ursprünglich|weniger Arbeitslose, höhere Löhne","modifiziert|weniger Arbeitslose, mehr Inflation"]},
+  {c:"[[Schmidt]]", a:"„5 % Inflation sind mir lieber als 5 % Arbeitslosigkeit“"},
+  {c:"[[Friedman]]: lang vertikal", t:"seq", a:["Täuschung|Nominallohn gilt als Reallohn","Erwartung|Inflation wird eingerechnet","Verschiebung|Kurve wandert nach oben"]},
+  {c:"NAIRU", a:"Arbeitslosigkeit, bei der sich Inflation **nicht beschleunigt**"}]],
+ ["Lohn und Preis",[
+  {c:"2 Kurven", k:1, t:"tab", a:["Lohnsetzung|steigt|was Arbeitnehmer fordern","Preissetzung|waagerecht|was Firmen zahlen"], h:"Schnittpunkt: NAIRU"},
+  {c:"Y* > Y_POT", k:1, t:"seq", a:["über NAIRU|zu viel Beschäftigung","Lücke|Löhne und Preise schaukeln sich hoch","Inflation steigt|jede Periode"], h:"Reaktion: Zins rauf"}]],
+ ["Neuer Konsens",[
+  {c:"Frist", t:"tab", a:["kurz|Nachfrage zählt, Geldpolitik aktiv","lang|Arbeitsmarkt zählt, Y* = Y_POT"]},
+  {c:"3 Säulen", t:"set", a:["Angebot|flexibel","Fiskal|passiv","Geld|aktiv"]},
+  {c:"Zinsregel", a:"Inflation über Ziel: **Zins rauf**, darunter: runter"},
+  {c:"Angebotspolitik", t:"tab", a:["Lohnsetzung|nach rechts: weniger Schutz","Preissetzung|nach oben: Bildung, Wettbewerb"]},
+  {c:"Währungsunion", a:"Ein Zins für alle, darum nationale **Fiskalpolitik**"}]],
+ ["Nicht verwechseln",[
+  {c:"Synthese<br>↔ Neuer Konsens", t:"pair", a:["Samuelson, Hicks, ab 1945","Inflationsziel, vor 2007"]},
+  {c:"Stagflation ↔ Deflation", t:"pair", a:["Stillstand plus Inflation","sinkende Preise"]},
+  {c:"neokl. ↔ keynesianische<br>Arbeitslosigkeit", t:"pair", a:["Arbeitsmarkt:<br>Löhne zu hoch","Gütermarkt:<br>Nachfrage zu klein"]}]]
+];
+PAUK[7]=[
+ ["Wer und was",[
+  {c:"Begründer", a:"[[Robinson]], [[Kaldor]] in Cambridge, mit [[Kalecki]]"},
+  {c:"Vorwurf", a:"„**Bastard-Keynesianismus**“: Keynes nur für die kurze Frist"},
+  {c:"Functional Finance", a:"**Fiskalpolitik** führt, Schulden sind kein Hindernis"}]],
+ ["Hysterese",[
+  {c:"Definition", k:1, a:"Zustand bleibt, obwohl der **Auslöser** weg ist"},
+  {c:"Grafik", k:1, t:"tab", a:["Lohnsetzung|nach oben|kein Lohndruck durch Langzeitarbeitslose","Preissetzung|nach unten|weniger Produktivität"], h:"Beschäftigung und Potenzial sinken"},
+  {c:"Durch falsche Diagnose", t:"seq", a:["Abschwung|konjunkturell","Irrtum|gilt als strukturell","Sparpolitik|Austerität","Folge|wird wirklich strukturell"]},
+  {c:"Randwertproblem", a:"Schätzung folgt dem **aktuellen Rand**: Lücke wirkt klein"}]],
+ ["Inflation",[
+  {c:"Phillips-Kurve", a:"mit **waagerechtem** Abschnitt, keine eindeutige NAIRU"},
+  {c:"Einkommenspolitik", a:"Tarifpartner und Regierung **vermeiden** die Spirale"}]],
+ ["Verteilung",[
+  {c:"[[Kalecki]], Konsum", a:"C = a_W + a_Π + b_W · W + b_Π · Π, dabei **b_W > b_Π**"},
+  {c:"Kostenparadox", t:"seq", a:["Lohnanteil steigt|0,6 auf 0,7","Nachfrage steigt|Löhne werden ausgegeben","Gewinne steigen|571 auf 600"]}]],
+ ["Geldpolitik",[
+  {c:"Wichtiger als der Zins", t:"list", a:["animal spirits","soziale Normen","Institutionen","Verteilung"]},
+  {c:"Weitere Zweifel", t:"list", a:["Nominalzinsfalle","Investitionsfalle","Lücke nicht messbar"]}]],
+ ["Nicht verwechseln",[
+  {c:"Einkommenspolitik<br>↔ Deregulierung", t:"pair", a:["postkeynesianisch","Neuer Konsens"]},
+  {c:"konjunkturell ↔ strukturell", t:"pair", a:["vorübergehend","dauerhaft"]}]]
+];
+PAUK[8]=[
+ ["Spielarten",[
+  {c:"CME, koordiniert", t:"list", a:["Mitbestimmung","Korporatismus","großer Sozialstaat","konservative Geldpolitik"], h:"Deutschland, Skandinavien, Japan"},
+  {c:"LME, liberal", t:"list", a:["wenig Regeln","Shareholder Value","kleiner Sozialstaat","offensive Geldpolitik"], h:"USA, Vereinigtes Königreich"},
+  {c:"Warum so?", t:"tab", a:["CME|Export braucht niedrige Preise, Sozialstaat fängt auf","LME|kaum Absicherung, also Nachfrage stützen"]}]],
+ ["Wachstumsmodelle",[
+  {c:"Fordismus bis 1970er", t:"list", a:["Löhne tragen Nachfrage","Massenkonsum","regulierte Finanzmärkte","Fiskalpolitik nach Keynes"]},
+  {c:"Krise, 2 Deutungen", t:"tab", a:["Regimewechsel|von wage-led zu profit-led","Widerstand|Kapital gegen Gewerkschaften"]}]],
+ ["Gewinne",[
+  {c:"[[Kalecki]]", a:"Π_netto = C_Π + I − S_W + (G − T) + (X − M)"},
+  {c:"Richtung", t:"dir", a:["↑ Konsum aus Gewinnen, Investitionen","↑ Staatsdefizit, Nettoexporte","↓ Ersparnis aus Löhnen"]},
+  {c:"Gewinne ohne Investitionen", t:"tab", a:["USA|Ausschüttung, Schulden der Haushalte","Deutschland|Nettoexporte"]}]],
+ ["Ungleichheit",[
+  {c:"USA bis 2007", t:"seq", a:["Spitze|Anteil der Reichsten steigt","Mitte|hält Konsum mit Kredit","2007|private Schuldenkrise"]},
+  {c:"Deutschland", t:"seq", a:["Haushalte|Anteil am Einkommen sinkt","Binnennachfrage|bleibt schwach","Ausland|muss sich verschulden"]}]],
+ ["Nicht verwechseln",[
+  {c:"debt-led ↔ export-led", t:"pair", a:["Kredit, Defizite (USA)","Lohnzurückhaltung,<br>Überschüsse (Deutschland)"]},
+  {c:"wage-led ↔ profit-led", t:"pair", a:["Löhne treiben Wachstum","Gewinne treiben Wachstum"]}]]
+];
 
 /* ================= Auswahlkarten wie Lernkarten (übernommen aus BiWi II, 03.12.) =================
    Wirtschaft II hat keine Kreuzaufgaben: Die Makro-Klausur besteht aus Kurzfragen, Rechnen, Grafik und Essay.
@@ -4061,10 +4365,13 @@ function whoOptions(x){
   const pool=Object.keys(SCHOOLS).filter(k=>k!==x.s&&!(x.alt||[]).includes(k));
   return shuffle([x.s].concat(shuffle(pool).slice(0,3)));
 }
+/* Roter Faden: Denkschulen erst abfragen, wenn die Theorie ihres Kapitels gelesen ist */
+const SCHOOL_CH={nk:3,key:3,kl:3,mon:6,syn:6,nc:6,pk:7};
+const whoReady=()=>{ const S=kapSet(true); return WHO.filter(x=>S.has(SCHOOL_CH[x.s])); };
 function whoPick(n){
-  const st=state.who||{};
-  const w=WHO.map(x=>{ const h=st[x.id]; return !h?3 : h.last?1:4; });
-  const pool=WHO.slice(), out=[];
+  const st=state.who||{}, WP=whoReady();
+  const w=WP.map(x=>{ const h=st[x.id]; return !h?3 : h.last?1:4; });
+  const pool=WP.slice(), out=[];
   while(out.length<Math.min(n,pool.length)){ let r=Math.random()*w.reduce((a,b)=>a+b,0), i=0; for(;i<pool.length;i++){ r-=w[i]; if(r<=0) break; } i=Math.min(i,pool.length-1); out.push(pool.splice(i,1)[0]); w.splice(i,1); }
   return out;
 }
@@ -4157,11 +4464,19 @@ function renderDump(){
    Gemischtes Üben (Interleaving) und Abstände (Spacing) ohne eigene Planung. */
 let sess=null;
 const dayIndex=()=>Math.floor(dayStart()/864e5);
-/* Neue Karten (03.12., aus BiWi II): erst aus Kapiteln mit gelesener Lektion, sonst der Reihe nach; neue Karten zeigen sich
-   zuerst zum Kennenlernen (views.js), Lesen vorher ist nicht nötig. */
-function freshChapter(){ const has=n=>(CARDS[n]||[]).some(x=>!isSeen(x.id));
-  for(const ch of CHAPTERS){ const L=LESSONS[ch.n]||[]; if(L.some(x=>lessonState(x.id)) && has(ch.n)) return ch.n; }
-  for(const ch of CHAPTERS) if(has(ch.n)) return ch.n; return 0; }
+/* Roter Faden (28.12., aus BiWi II): Neue Karten kommen nur aus begonnenen Kapiteln (kapSet in views.js), nie still aus dem nächsten.
+   Ist ein Kapitel durch, beginnt das nächste mit Schritt „Kapitel x beginnt“, danach kommen dessen Karten. */
+function freshChapter(){ const S=kapSet(), c=CHAPTERS.find(ch=>S.has(ch.n)&&freshCards(ch.n).length); return c?c.n:0; }
+const examDaysLeft=()=>{ const T=examDateTs(); return T?Math.ceil((T-dayStart())/864e5):null; };
+/* Tempo bis zur Klausur: Ungesehenes auf die Tage verteilen, die letzten 10 Tage bleiben für Wiederholung */
+const paceN=(offen,min,max)=>{ const d=examDaysLeft(); return Math.min(max,Math.max(min,d==null||d<0?min:Math.ceil(offen/Math.max(1,d-10)))); };
+/* Nächste Lektion der Reihe nach; ein neues Kapitel erst, wenn alle Karten der begonnenen gesehen sind (oder heute dran sind) */
+function nextLesson(nFresh){ const S=kapSet();
+  for(const [p,ch] of CHAPTERS.entries()){ const L=LESSONS[ch.n]; if(!L) continue; const i=L.findIndex(x=>!lessonState(x.id)); if(i<0) continue;
+    const neu=!S.has(ch.n)||!L.some(x=>lessonState(x.id));
+    if(neu&&CHAPTERS.slice(0,p).filter(c=>S.has(c.n)).reduce((a,c)=>a+(CARDS[c.n]||[]).filter(x=>!isSeen(x.id)).length,0)>nFresh) return null;
+    return {n:ch.n, i, neu, t:L[i].t, left:L.length-i}; }
+  return null; }
 function graphForToday(){
   const ready=CHAPTERS.filter(ch=>(LESSONS[ch.n]||[]).length&&(LESSONS[ch.n]||[]).every(x=>lessonState(x.id))&&(GRAPHS[ch.n]||[]).length);
   const all=ready.flatMap(ch=>GRAPHS[ch.n].map((g,i)=>({n:ch.n,i,g,t:((state.graphs||{})[g.id]||{}).t||0})));
@@ -4175,20 +4490,23 @@ function planToday(){
   if(pr){ S.push({k:"exam", t:"Probeklausur", d:`laut Plan (${pr.lab}): alle drei Teile, 60 Minuten wie in der Klausur`, min:60});
     if(due.length) S.push({k:"cards", deck:due, t:"Karten", d:`${due.length} fällig`, min:Math.max(2,Math.round(due.length*.4))});
     return S; }
-  const n=due.length<25?freshChapter():0, fresh=n?allCards(n).filter(x=>!isSeen(x.id)).slice(0,5):[];
-  if(due.length||fresh.length) S.push({k:"cards", deck:due.concat(fresh), t:"Karten", d:[due.length?`${due.length} fällig`:"",fresh.length?`${fresh.length} neu`:""].filter(Boolean).join(", "), min:Math.max(2,Math.round((due.length+fresh.length)*.4))});
+  const offen=CHAPTERS.reduce((a,c)=>a+(CARDS[c.n]||[]).filter(x=>!isSeen(x.id)).length,0), n=freshChapter(), fresh=n?freshCards(n).slice(0,paceN(offen,5,12)):[];
+  due.sort((a,b)=>cardChapter(a.id)-cardChapter(b.id));   /* Wiederholung nach Kapiteln geordnet, danach Neues */
+  if(due.length||fresh.length) S.push({k:"cards", deck:due.concat(fresh), t:"Karten", d:[due.length?`${due.length} fällig`:"",fresh.length?`${fresh.length} neu aus Kapitel ${n}`:""].filter(Boolean).join(", "), min:Math.max(2,Math.round((due.length+fresh.length)*.4))});
   const mx=mixPlan(); if(mx.length) S.push({k:"mix", list:mx, t:"Fragen", d:`${mx.length} Fragen gemischt: Verständnis und Wer sagt das?`, min:Math.max(3,Math.round(mx.length*.6))});
   const rot=["calc","dump","calc","kurz","calc","graph"][dayIndex()%6], gr=graphForToday(), dp=pickDump();
-  if(rot==="calc") S.push({k:"calc", t:"Rechenaufgabe", d:"wie Teil II, bevorzugt was dir schwerfällt", min:5});
+  const Sk=kapSet(true), hatR=CHAPTERS.some(c=>Sk.has(c.n)&&(CALC[c.n]||[]).length), hatK=KURZ.some(x=>Sk.has(KURZ_CH[x.id]));   /* erst nach der Theorie */
+  if(rot==="calc"&&hatR) S.push({k:"calc", t:"Rechenaufgabe", d:"wie Teil II, bevorzugt was dir schwerfällt", min:5});
   else if(rot==="dump"&&dp) S.push({k:"dump", n:dp.n, t:"Alles aufschreiben", d:`5 Minuten aus dem Gedächtnis: Kapitel ${dp.n}`, min:7});
   else if(rot==="graph"&&gr) S.push({k:"graph", n:gr.n, i:gr.i, t:"Grafik zeichnen", d:gr.g.t, min:4});
-  else S.push({k:"kurz", t:"Kurzfrage", d:"wie Teil I der Klausur", min:4});
-  const nx=nextStep(); if(/Theorie/.test(nx.label)) S.push({k:"lesson", t:"Neu lernen", d:nx.title, min:5, go:nx.go});
+  else if(hatK) S.push({k:"kurz", t:"Kurzfrage", d:"wie Teil I der Klausur", min:4});
+  const nl=nextLesson(fresh.length); if(nl){ const L0=CHAPTERS.reduce((a,c)=>a+(LESSONS[c.n]||[]).filter(x=>!lessonState(x.id)).length,0), z=Math.min(nl.left,paceN(L0,1,3));
+    S.push({k:"lesson", t:nl.neu?`Kapitel ${nl.n} beginnt`:"Neu lernen", d:`${nl.neu?"":`Kapitel ${nl.n} · `}${nl.t}${z>1?` · am besten ${z} Lektionen`:""}`, min:5*z, go:()=>openLesson(nl.n,nl.i)}); }
   return S;
 }
 /* Fragenmix: fällige Verständnisfragen und „Wer sagt das?“, verzahnt (Interleaving) */
 function mixPlan(){
-  const q=qDue().slice(0,5).map(x=>({t:"q",q:x})), w=whoPick(3).map(x=>({t:"w",x,o:whoOptions(x)}));
+  const q=qDue().slice(0,5).sort((a,b)=>a.n-b.n).map(x=>({t:"q",q:x})), w=whoPick(3).map(x=>({t:"w",x,o:whoOptions(x)}));
   const out=[], parts=[q,w]; while(parts.some(p=>p.length)) for(const p of parts) if(p.length) out.push(p.shift());
   return out;
 }
@@ -4418,10 +4736,12 @@ const KURZ=[
 
 /* ---------- Kurzfragen üben ---------- */
 function kurzScore(id){ return (state.kurz||{})[id]; }
-function pickKurz(){ const w=KURZ.map(x=>{ const s=kurzScore(x.id); return !s?4:(s.p<3?3:1); }); let r=Math.random()*w.reduce((a,b)=>a+b,0), i=0; for(;i<KURZ.length;i++){ r-=w[i]; if(r<=0) break; } return KURZ[Math.min(i,KURZ.length-1)]; }
+/* Kapitel, in dem die Antwort steht (roter Faden: gemischt nur aus Kapiteln, deren Theorie gelesen ist) */
+const KURZ_CH={k01:2,k02:2,k03:3,k04:3,k05:3,k06:3,k07:3,k08:5,k09:5,k10:3,k11:4,k12:7,k13:5,k14:5,k15:5,k16:5,k17:3,k18:6,k19:5,k20:1,k21:8,k22:2};
+function pickKurz(){ const Sk=kapSet(true), KP0=KURZ.filter(x=>Sk.has(KURZ_CH[x.id])), KP=KP0.length?KP0:KURZ; const w=KP.map(x=>{ const s=kurzScore(x.id); return !s?4:(s.p<3?3:1); }); let r=Math.random()*w.reduce((a,b)=>a+b,0), i=0; for(;i<KP.length;i++){ r-=w[i]; if(r<=0) break; } return KP[Math.min(i,KP.length-1)]; }
 function openKurz(){ cur.kz=pickKurz(); cur.kzph="schreiben"; cur.kzc={}; cur.kzt=""; go("kurz"); }
 function renderKurz(){
-  const x=cur.kz, done=Object.keys(state.kurz||{}).length;
+  const x=cur.kz, done=Object.keys(state.kurz||{}).length, R=cur.kzph==="bewerten"?ckRun(x,cur.kzt):null, an=R&&R.n>=3;
   $("#app").innerHTML=`${backTo("Üben")}
     <p class="eyebrow">Teil I · Kurzfrage · 3 Punkte · ${done} von ${KURZ.length} bearbeitet</p>
     <div class="block"><p style="margin:0"><b>${x.q}</b></p><p class="small muted" style="margin:8px 0 0">In der Klausur hast du etwa 3 Minuten. Antworte in zwei bis vier Sätzen.</p></div>
@@ -4429,19 +4749,22 @@ function renderKurz(){
       <label class="small muted" for="kt">Deine Antwort</label>
       <textarea id="kt" style="margin-top:6px;min-height:8rem">${esc(cur.kzt)}</textarea>
       <div class="row" style="margin-top:10px"><button class="btn" id="kd">Antwort prüfen</button></div>`:`
-      <div class="block"><h3>Erwartungshorizont (je 1 Punkt)</h3>${x.k.map((k,j)=>`<label class="check"><input type="checkbox" id="q${j}" ${cur.kzc[j]?"checked":""}><span>${k}</span></label>`).join("")}
+      <div class="block"><h3>Erwartungshorizont (je 1 Punkt)</h3>${an?`<p class="small muted">Erkanntes ist schon abgehakt. Prüf selbst, ob es auch fachlich stimmt.</p>`:""}${x.k.map((k,j)=>`<label class="check"><input type="checkbox" id="q${j}" ${cur.kzc[j]?"checked":""}><span>${k}${an?ckNote(R.it[j]):""}</span></label>`).join("")}
         <div class="row"><button class="btn" id="ks">Speichern und weiter</button><button class="btn ghost" id="kn">Ohne Speichern weiter</button></div></div>
       ${cur.kzt?`<div class="block"><h3>Deine Antwort</h3><p style="white-space:pre-wrap;margin:0">${esc(cur.kzt)}</p></div>`:""}
       <div class="block lesson card-like"><h3>Musterlösung</h3><div class="ml">${richText(x.m)}</div></div>`}
     </div>`;
   bindCrumb(()=>go("practice"));
-  if($("#kd")) $("#kd").onclick=()=>{ cur.kzt=$("#kt").value; cur.kzph="bewerten"; renderKurz(); window.scrollTo(0,0); };
+  if($("#kd")) $("#kd").onclick=()=>{ cur.kzt=$("#kt").value; cur.kzph="bewerten"; cur.kzc=ckPre(x,cur.kzt); renderKurz(); window.scrollTo(0,0); };
   document.querySelectorAll(".check input").forEach(c=>c.onchange=()=>{ cur.kzc[+c.id.slice(1)]=c.checked; });
   if($("#ks")) $("#ks").onclick=()=>{ state.kurz=state.kurz||{}; const p=x.k.filter((_,j)=>cur.kzc[j]).length; state.kurz[x.id]={p,t:Date.now()}; logDay(); save(); toast(`${p} von 3 Punkten gespeichert`); sess?sessNext(true):openKurz(); };
   if($("#kn")) $("#kn").onclick=()=>sess?sessNext(false):openKurz();
 }
 
 /* ---------- Probeklausur ---------- */
+/* Vorab-Check (check.js): Erkanntes in Kurzfragen und Essay ist beim Bewerten schon abgehakt, änderbar */
+function preGrade(e){ e.teil1.slice(0,3).forEach((t,i)=>{ const x=KURZ.find(y=>y.id===t.id); if(x) Object.keys(ckPre(x,t.ans||"")).forEach(j=>e.grade["t"+i+"_"+j]=true); });
+  const E=EXAM_ESSAYS().find(x=>x.id===e.essay); if(E) Object.keys(ckPre(E,e.essayTxt||"")).forEach(j=>e.grade["e_"+j]=true); }
 const EXAM_GRAPHS=["g6a","g7a","g4a","g2"];
 const EXAM_ESSAYS=()=>Object.values(ESSAYS).flat().filter(e=>e.pts===24);
 function findGraph(id){ return Object.values(GRAPHS).flat().find(g=>g.id===id); }
@@ -4506,7 +4829,7 @@ function renderExam(){
   $(".hl").oninput=ev=>{ e.komb.herl=ev.target.value; examSave(); };
   $(".es").oninput=ev=>{ e.essayTxt=ev.target.value; examSave(); };
   const s=drawSurface($("#xc"),examStrokes); $("#xu").onclick=()=>s.undo(); $("#xx").onclick=()=>s.clear();
-  $("#xsub").onclick=()=>{ if(!cur.xArm){ cur.xArm=true; $("#xsub").textContent="Wirklich abgeben"; return; } cur.xArm=false; e.phase="grade"; e.used=Date.now()-e.start; save(); renderExam(); window.scrollTo(0,0); };
+  $("#xsub").onclick=()=>{ if(!cur.xArm){ cur.xArm=true; $("#xsub").textContent="Wirklich abgeben"; return; } cur.xArm=false; e.phase="grade"; e.used=Date.now()-e.start; preGrade(e); save(); renderExam(); window.scrollTo(0,0); };
   $("#xq").onclick=()=>{ if(!cur.xQuit){ cur.xQuit=true; $("#xq").textContent="Wirklich abbrechen"; return; } cur.xQuit=false; state.examRun=null; save(); renderExam(); };
   examTimer=setInterval(()=>{ const c=$("#clock"); if(!c||view!=="exam"){ clearInterval(examTimer); return; } const l=examLeft(); c.textContent=mmss(l); if(l<=0){ c.textContent="Zeit um"; c.style.color="var(--bad)"; } },1000);
 }
@@ -4561,6 +4884,64 @@ function renderExamGrade(){
   $("#xsave").onclick=()=>{ const p=upd(); state.exams=state.exams||[]; state.exams.push({t:Date.now(),pts:p[0]+p[1]+p[2],parts:p,min:e.min}); state.examRun=null; examStrokes=[]; logDay(); save(); toast("Ergebnis gespeichert"); if(sess){ sessNext(true); return; } renderExam(); window.scrollTo(0,0); };
   $("#xnew").onclick=()=>{ if(!cur.xDel){ cur.xDel=true; $("#xnew").textContent="Wirklich verwerfen"; return; } cur.xDel=false; state.examRun=null; examStrokes=[]; save(); renderExam(); };
 }
+
+/* ================= Vorab-Check für offene Texte (28.12., Politik I und Wirtschaft II) =================
+   Läuft ohne KI im Gerät: Je Punkt des Erwartungshorizonts sucht die App die Schlüsselwörter, die auch das Muster an dieser Stelle nutzt
+   (seltene Wörter zählen mehr, Wortendungen sind egal), und hakt gut gedeckte Punkte vor. Das ist eine Prognose: Sie erkennt Begriffe, nicht,
+   ob ein Satz fachlich stimmt. Alle Haken bleiben änderbar. Aufgabe x = {q, k:[…], m: Text oder Absätze}. Test: python3 tools/check-test.py */
+const CK_STOP=new Set("aber alle allem allen aller alles als also am an ander andere anderen anderer auch auf aus bei beide beiden beim bin bis bleibt da dabei dafür dagegen daher damit dann daran darauf daraus darf darin darüber das dass davon dazu dem den denen denn dennoch der deren des deshalb dessen die dies diese diesem diesen dieser dieses doch dort durch eben ein eine einem einen einer eines einige er erst es etwa etwas für ganz gar gegen genau gibt gut haben hat hatte hier hinter ich ihr ihre ihrem ihren ihrer ihres im immer in indem ins ist ja je jede jedem jeden jeder jedes jedoch kann kaum kein keine keinen keiner können könnte lassen lässt mal man mehr mehrere mehrerer mein meine mindestens mit muss müssen nach neben nicht nichts noch nur ob oder ohne sehr sein seine seinem seinen seiner seit sich sie sind so sogar solche soll sollen sollte sondern sonst sowie statt über um und uns unter viel viele vielen vom von vor war waren was weg weil weiter weitere welche welcher wenig wenn wer werden wie wieder will wird wo wurde wurden zu zum zur zwar zwei zwischen drei vier fünf eins zwei beispiel beispiele beispielen genannt nennt erklärt erläutert dargestellt korrekt richtig benannt begründet begründete begründeter eigene eigener eigenes position fazit einleitung punkt punkte merkmale mindestens knapp klar aufgabe frage aussage etwa jeweils wichtig form formen erste ersten zweite zweiten dritte weitere wirklich insgesamt außerdem zugleich schließlich and the of".split(" "));
+const ckNorm=s=>String(s||"").replace(/<[^>]+>/g," ").toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss");
+const CK_STOPN=new Set([...CK_STOP].map(ckNorm));
+const ckStem=w=>{ let s=w; if(s.length>5) s=s.replace(/(ungen|heiten|keiten|innen)$/,m=>m.slice(0,-2)).replace(/(ern|em|en|er|es|e|s|n)$/,""); return s; };
+const ckRaw=t=>String(t||"").replace(/<[^>]+>/g," ").match(/[\p{L}\d][\p{L}\d&-]*/gu)||[];
+/* Wörter eines Textes: Stamm → Wort, wie es dort steht */
+function ckWords(t){ const M=new Map(); for(const w of ckRaw(t)) for(const p of w.includes("-")?[w,...w.split("-")]:[w]){ const n=ckNorm(p).replace(/-/g,""); if(n.length<3&&!/^\d/.test(n)&&p!==p.toUpperCase()) continue; if(CK_STOPN.has(n)||n.length<2) continue; const s=ckStem(n); if(!M.has(s)) M.set(s,p); } return M; }
+/* Findet einen Stamm im Text, auch in Zusammensetzungen und mit anderer Endung */
+function ckHas(S,s){ if(S.has(s)) return true; if(s.length<5) return false; const kern=s.slice(0,Math.max(5,Math.ceil(s.length*.75))); for(const x of S.keys()) if(x.length>=5&&(x.startsWith(kern)||(s.length>=6&&x.includes(s))||(x.length>=6&&s.includes(x)))) return true; return false; }
+let CK_DF=null;
+/* Wie selten ist ein Wort? Gezählt über alle Aufgaben der App */
+function ckIdf(s){ if(!CK_DF){ CK_DF=new Map(); const D=ckAll(); for(const x of D) for(const w of ckWords([x.q,...x.k,...[].concat(x.m)].join(" ")).keys()) CK_DF.set(w,(CK_DF.get(w)||0)+1); CK_DF.n=D.length; } return Math.log((CK_DF.n+1)/((CK_DF.get(s)||0)+.5)); }
+const ckParas=x=>(Array.isArray(x.m)?x.m:String(x.m).split(/\n+/)).filter(p=>p.trim());
+/* Schlüsselwörter je Punkt: aus dem Punkt selbst und aus dem Absatz des Musters, der am besten dazu passt */
+const CK_KEY=new Map();
+function ckKeys(x){ if(CK_KEY.has(x)) return CK_KEY.get(x);
+  const Q=ckWords(x.q), P=ckParas(x).map(ckWords), M=ckWords(ckParas(x).join(" ")), pw=(s)=>ckHas(Q,s)?.35:1;
+  const own=x.k.map(k=>[...ckWords(k)].filter(([s])=>ckHas(M,s)).map(([s,w])=>({s,w,g:ckIdf(s)*pw(s)})));
+  const out=x.k.map((k,j)=>{ const K=own[j]; if(P.length<2) return K;
+    let b=0, bs=-1; P.forEach((p,i)=>{ const v=K.reduce((a,t)=>a+(ckHas(p,t.s)?t.g:0),0); if(v>bs){ bs=v; b=i; } });
+    const have=new Set(K.map(t=>t.s)), fremd=[...P[b]].filter(([s,w])=>!have.has(s)&&!ckHas(Q,s)&&(/^[A-ZÄÖÜ]/.test(w)||s.length>8)).map(([s,w])=>({s,w,g:ckIdf(s)*.4,x:true})).sort((a,c)=>c.g-a.g).slice(0,12);
+    return K.length<3?K.concat(fremd):K; });
+  CK_KEY.set(x,out); return out; }
+const CK_FAZIT=/\b(insgesamt|fazit|zusammenfassend|abschließend|im ergebnis|daher|deshalb|folglich|letztlich|alles in allem|meiner (ansicht|meinung)|aus meiner sicht|unterm strich|überzeug|halte ich|spricht mehr|\bich\b|\beher\b|\bsomit\b|\balso\b|\bbleibt\b|\bam ende\b|\bbesser\b|leitfrage)/i;
+const CK_GEGEN=/(\bjedoch\b|\ballerdings\b|\bdagegen\b|\bandererseits\b|\bzwar\b|\beinwand|\beinwände|\bkritik|\bdennoch\b|\btrotzdem\b|\bhingegen\b|\bgleichwohl\b|\bdem steht|\bgegen (diese|die|eine|den|das))/i;
+const CK_BSP=/(\bbeispiel|\bzum beispiel\b|\betwa\b|\bz\. ?b\.|\bso (hat|zeigt|wurde)|\b(19|20)\d\d\b)/i;
+/* Ergebnis je Punkt: r 2 = gut gedeckt, 1 = teilweise, 0 = nicht gefunden; found und miss zum Anzeigen */
+function ckRun(x,text){
+  const T=ckWords(text), abs=String(text||"").split(/\n+/).filter(p=>p.trim()), n=ckRaw(text).length;
+  const satz=String(text||"").match(/[^.!?\n]+[.!?]*/g)||[], anf=satz.slice(0,Math.max(3,Math.ceil(satz.length*.2))).join(" "), ende=satz.slice(-Math.max(2,Math.ceil(satz.length*.22))).join(" ");
+  const it=x.k.map((k,j)=>{
+    if(/^(begründetes |eigenes |abgewogenes )?(fazit|schluss|urteil|abschließend)|fazit mit|eigene (position|stellungnahme)/i.test(k)&&x.k.length>3){ const ok=n>60&&CK_FAZIT.test(ende); return {r:ok?2:0,found:[],miss:[],hint:ok?"Schluss mit Urteil erkannt":"kein deutlicher Schluss erkannt"}; }
+    if(/einleitung|problemstellung/i.test(k)&&x.k.length>3){ const Q=[...ckWords(x.q).keys()].filter(s=>ckIdf(s)>.8), h=Q.filter(s=>ckHas(ckWords(anf),s)).length, ok=n>60&&h>=Math.min(2,Q.length); return {r:ok?2:0,found:[],miss:[],hint:ok?"Einstieg greift die Frage auf":"Einstieg greift die Frage nicht auf"}; }
+    const K=ckKeys(x)[j]; if(!K.length) return {r:0,found:[],miss:[],hint:"kann die App nicht prüfen"};
+    const F=K.filter(t=>ckHas(T,t.s)), sum=K.reduce((a,t)=>a+t.g,0), v=sum?F.reduce((a,t)=>a+t.g,0)/sum:0, echt=F.filter(t=>t.g>.6).length;
+    /* Wenig Eigenes im Punkt („Mindestens zwei Kritikpunkte“): abgehakt wird nur bei sehr vielen Fachwörtern der passenden Musterstelle, sonst nur Fundstellen */
+    if(K.some(t=>t.x)){ const h=F.length; return {r:h>=6&&F.some(t=>!t.x&&t.g>.6)?2:h>=3?1:0, found:F.sort((a,b)=>b.g-a.g).map(t=>t.w).slice(0,4), miss:[]}; }
+    const mark=l=>l.filter(t=>!t.x).sort((a,b)=>b.g-a.g).map(t=>t.w);
+    return {r:v>=.62&&(echt>=2||K.length<3)?2:v>=.34&&echt?1:0, v, found:mark(F).slice(0,4), miss:mark(K.filter(t=>!F.includes(t))).slice(0,3)}; });
+  return {n,abs:abs.length,it,fazit:CK_FAZIT.test(ende),gegen:CK_GEGEN.test(text),bsp:CK_BSP.test(text)};
+}
+/* Haken vorbelegen (nur gut gedeckte Punkte) */
+const ckPre=(x,text)=>{ const c={}; if(ckRaw(text).length<8) return c; ckRun(x,text).it.forEach((i,j)=>{ if(i.r===2) c[j]=true; }); return c; };
+const ckNote=i=>{ const f=i.found.length?`gefunden: ${i.found.map(esc).join(", ")}`:"", m=i.miss.length?`fehlt: ${i.miss.map(esc).join(", ")}`:""; return `<small class="cknote ck${i.r}">${i.hint||[f,i.r<2?m:""].filter(Boolean).join(" · ")||"nichts Passendes gefunden"}</small>`; };
+/* Kopf über dem Erwartungshorizont. soll = Wortzahl der Prüfung (0 = keine Vorgabe); lang = Essay mit Aufbau */
+function ckHead(R,soll,lang){
+  if(R.n<8) return "";
+  const z=(ok,t)=>`<li class="${ok?"ok":""}">${t}</li>`, g=R.it.filter(i=>i.r===2).length, h=R.it.filter(i=>i.r===1).length;
+  return `<div class="block ckbox"><h3>Vorab-Check</h3><p style="margin:0">${g} von ${R.it.length} Punkten erkannt${h?`, ${h} teilweise`:""}.</p>
+    ${lang?`<ul class="ckl">${soll?z(R.n>=soll*.8&&R.n<=soll*1.4,`${R.n} Wörter, Ziel etwa ${soll}`):z(R.n>=250,`${R.n} Wörter`)}${z(R.abs>=4,R.abs===1?"1 Absatz, besser je Gedanke einer":`${R.abs} Absätze`)}${z(R.gegen,R.gegen?"Gegenargument erkannt":"kein Gegenargument erkannt")}${z(R.bsp,R.bsp?"Beispiel erkannt":"kein Beispiel erkannt")}${z(R.fazit,R.fazit?"Urteil am Schluss":"kein Urteil am Schluss erkannt")}</ul>`:""}
+    <p class="small muted" style="margin:8px 0 0">Die App sucht Schlüsselwörter und hakt Erkanntes vor. Ob ein Satz fachlich stimmt, prüfst du selbst oder Claude.</p></div>`;
+}
+const ckAll=()=>[...KURZ,...Object.values(ESSAYS).flat()];
 
 /* ================= Aufgabe ================= */
 function startTask(t,mix){
@@ -4825,7 +5206,7 @@ window.addEventListener("scroll",abbrClose,{passive:true});
 })();
 initToken();
 render();
-syncFromRemote().then(changed=>{ if(changed&&!["task","essay","graph","lesson","cards"].includes(view)) render(); });
+syncFromRemote().then(changed=>{ if(["schluessel","abgelaufen"].includes(syncStatus)) toast("Geräte-Abgleich klappt nicht. Mehr dazu unter Statistik."); if(changed&&!["task","essay","graph","lesson","cards"].includes(view)) render(); });
 
 /* Offline-Modus: App-Dateien im Gerät zwischenspeichern (sw.js). Der Lernstand liegt sowieso im Gerät. */
 if("serviceWorker" in navigator){ window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js").catch(()=>{})); }
@@ -4836,7 +5217,7 @@ if("serviceWorker" in navigator){ window.addEventListener("load", ()=>navigator.
    Beim Start lädt die App eine neue Version sofort. Beim Zurückkehren nur, wenn gerade nichts läuft;
    mitten in Karten, Aufgaben oder Probeklausur erscheint stattdessen ein Hinweis zum Antippen. Der Lernstand liegt im Gerät und wird vorher abgeglichen. */
 (function(){
-  var V="fd170525d327", BUSY=["task","exam","essay","graph","kurz","lesson","cards","kreuz","recall","who","outline"];
+  var V="efca142c2602", BUSY=["task","exam","essay","graph","kurz","lesson","cards","kreuz","recall","who","outline"];
   function busy(){ try{ return BUSY.indexOf(view)>=0; }catch(e){ return false; } }
   function syncing(){ try{ return !!(pushTimer||pushing); }catch(e){ return false; } }
   function reload(t){ try{ sessionStorage.setItem("upd-"+t,"1"); }catch(e){} location.replace(location.pathname+"?v="+t+location.hash); }

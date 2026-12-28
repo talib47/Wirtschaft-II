@@ -12,7 +12,7 @@
 })();
 initToken();
 render();
-syncFromRemote().then(changed=>{ if(changed&&!["task","essay","graph","lesson","cards"].includes(view)) render(); });
+syncFromRemote().then(changed=>{ if(["schluessel","abgelaufen"].includes(syncStatus)) toast("Geräte-Abgleich klappt nicht. Mehr dazu unter Statistik."); if(changed&&!["task","essay","graph","lesson","cards"].includes(view)) render(); });
 
 /* Offline-Modus: App-Dateien im Gerät zwischenspeichern (sw.js). Der Lernstand liegt sowieso im Gerät. */
 if("serviceWorker" in navigator){ window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js").catch(()=>{})); }

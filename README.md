@@ -34,6 +34,8 @@ python3 build.py      # erzeugt index.html neu
 | `gfx2.js` | SVG-Grafiken |
 | `exam.js` | Kurzfragen und Probeklausur mit Timer und Selbstbewertung |
 | `task.js`, `start.js` | Rechenaufgaben wie Karten mit eigener Zahlentastatur (aus BiWi II), Start, Zoom, Token aus dem Link |
+| `export.js`, `pauk.js`, `tools/pdf.py` | „Theorie mitnehmen“: Paukzettel, „Ausführlich“ und Auftrag für NotebookLM. Nach jedem `build.py` ausführen: `python3 tools/pdf.py` |
+| `check.js` | Vorab-Check für Kurzfragen und Essays nach Schlüsselwörtern, Test: `python3 tools/check-test.py` |
 
 ## Geräte-Abgleich
 

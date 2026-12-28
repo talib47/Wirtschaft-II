@@ -26,10 +26,12 @@ const KURZ=[
 
 /* ---------- Kurzfragen üben ---------- */
 function kurzScore(id){ return (state.kurz||{})[id]; }
-function pickKurz(){ const w=KURZ.map(x=>{ const s=kurzScore(x.id); return !s?4:(s.p<3?3:1); }); let r=Math.random()*w.reduce((a,b)=>a+b,0), i=0; for(;i<KURZ.length;i++){ r-=w[i]; if(r<=0) break; } return KURZ[Math.min(i,KURZ.length-1)]; }
+/* Kapitel, in dem die Antwort steht (roter Faden: gemischt nur aus Kapiteln, deren Theorie gelesen ist) */
+const KURZ_CH={k01:2,k02:2,k03:3,k04:3,k05:3,k06:3,k07:3,k08:5,k09:5,k10:3,k11:4,k12:7,k13:5,k14:5,k15:5,k16:5,k17:3,k18:6,k19:5,k20:1,k21:8,k22:2};
+function pickKurz(){ const Sk=kapSet(true), KP0=KURZ.filter(x=>Sk.has(KURZ_CH[x.id])), KP=KP0.length?KP0:KURZ; const w=KP.map(x=>{ const s=kurzScore(x.id); return !s?4:(s.p<3?3:1); }); let r=Math.random()*w.reduce((a,b)=>a+b,0), i=0; for(;i<KP.length;i++){ r-=w[i]; if(r<=0) break; } return KP[Math.min(i,KP.length-1)]; }
 function openKurz(){ cur.kz=pickKurz(); cur.kzph="schreiben"; cur.kzc={}; cur.kzt=""; go("kurz"); }
 function renderKurz(){
-  const x=cur.kz, done=Object.keys(state.kurz||{}).length;
+  const x=cur.kz, done=Object.keys(state.kurz||{}).length, R=cur.kzph==="bewerten"?ckRun(x,cur.kzt):null, an=R&&R.n>=3;
   $("#app").innerHTML=`${backTo("Üben")}
     <p class="eyebrow">Teil I · Kurzfrage · 3 Punkte · ${done} von ${KURZ.length} bearbeitet</p>
     <div class="block"><p style="margin:0"><b>${x.q}</b></p><p class="small muted" style="margin:8px 0 0">In der Klausur hast du etwa 3 Minuten. Antworte in zwei bis vier Sätzen.</p></div>
@@ -37,19 +39,22 @@ function renderKurz(){
       <label class="small muted" for="kt">Deine Antwort</label>
       <textarea id="kt" style="margin-top:6px;min-height:8rem">${esc(cur.kzt)}</textarea>
       <div class="row" style="margin-top:10px"><button class="btn" id="kd">Antwort prüfen</button></div>`:`
-      <div class="block"><h3>Erwartungshorizont (je 1 Punkt)</h3>${x.k.map((k,j)=>`<label class="check"><input type="checkbox" id="q${j}" ${cur.kzc[j]?"checked":""}><span>${k}</span></label>`).join("")}
+      <div class="block"><h3>Erwartungshorizont (je 1 Punkt)</h3>${an?`<p class="small muted">Erkanntes ist schon abgehakt. Prüf selbst, ob es auch fachlich stimmt.</p>`:""}${x.k.map((k,j)=>`<label class="check"><input type="checkbox" id="q${j}" ${cur.kzc[j]?"checked":""}><span>${k}${an?ckNote(R.it[j]):""}</span></label>`).join("")}
         <div class="row"><button class="btn" id="ks">Speichern und weiter</button><button class="btn ghost" id="kn">Ohne Speichern weiter</button></div></div>
       ${cur.kzt?`<div class="block"><h3>Deine Antwort</h3><p style="white-space:pre-wrap;margin:0">${esc(cur.kzt)}</p></div>`:""}
       <div class="block lesson card-like"><h3>Musterlösung</h3><div class="ml">${richText(x.m)}</div></div>`}
     </div>`;
   bindCrumb(()=>go("practice"));
-  if($("#kd")) $("#kd").onclick=()=>{ cur.kzt=$("#kt").value; cur.kzph="bewerten"; renderKurz(); window.scrollTo(0,0); };
+  if($("#kd")) $("#kd").onclick=()=>{ cur.kzt=$("#kt").value; cur.kzph="bewerten"; cur.kzc=ckPre(x,cur.kzt); renderKurz(); window.scrollTo(0,0); };
   document.querySelectorAll(".check input").forEach(c=>c.onchange=()=>{ cur.kzc[+c.id.slice(1)]=c.checked; });
   if($("#ks")) $("#ks").onclick=()=>{ state.kurz=state.kurz||{}; const p=x.k.filter((_,j)=>cur.kzc[j]).length; state.kurz[x.id]={p,t:Date.now()}; logDay(); save(); toast(`${p} von 3 Punkten gespeichert`); sess?sessNext(true):openKurz(); };
   if($("#kn")) $("#kn").onclick=()=>sess?sessNext(false):openKurz();
 }
 
 /* ---------- Probeklausur ---------- */
+/* Vorab-Check (check.js): Erkanntes in Kurzfragen und Essay ist beim Bewerten schon abgehakt, änderbar */
+function preGrade(e){ e.teil1.slice(0,3).forEach((t,i)=>{ const x=KURZ.find(y=>y.id===t.id); if(x) Object.keys(ckPre(x,t.ans||"")).forEach(j=>e.grade["t"+i+"_"+j]=true); });
+  const E=EXAM_ESSAYS().find(x=>x.id===e.essay); if(E) Object.keys(ckPre(E,e.essayTxt||"")).forEach(j=>e.grade["e_"+j]=true); }
 const EXAM_GRAPHS=["g6a","g7a","g4a","g2"];
 const EXAM_ESSAYS=()=>Object.values(ESSAYS).flat().filter(e=>e.pts===24);
 function findGraph(id){ return Object.values(GRAPHS).flat().find(g=>g.id===id); }
@@ -114,7 +119,7 @@ function renderExam(){
   $(".hl").oninput=ev=>{ e.komb.herl=ev.target.value; examSave(); };
   $(".es").oninput=ev=>{ e.essayTxt=ev.target.value; examSave(); };
   const s=drawSurface($("#xc"),examStrokes); $("#xu").onclick=()=>s.undo(); $("#xx").onclick=()=>s.clear();
-  $("#xsub").onclick=()=>{ if(!cur.xArm){ cur.xArm=true; $("#xsub").textContent="Wirklich abgeben"; return; } cur.xArm=false; e.phase="grade"; e.used=Date.now()-e.start; save(); renderExam(); window.scrollTo(0,0); };
+  $("#xsub").onclick=()=>{ if(!cur.xArm){ cur.xArm=true; $("#xsub").textContent="Wirklich abgeben"; return; } cur.xArm=false; e.phase="grade"; e.used=Date.now()-e.start; preGrade(e); save(); renderExam(); window.scrollTo(0,0); };
   $("#xq").onclick=()=>{ if(!cur.xQuit){ cur.xQuit=true; $("#xq").textContent="Wirklich abbrechen"; return; } cur.xQuit=false; state.examRun=null; save(); renderExam(); };
   examTimer=setInterval(()=>{ const c=$("#clock"); if(!c||view!=="exam"){ clearInterval(examTimer); return; } const l=examLeft(); c.textContent=mmss(l); if(l<=0){ c.textContent="Zeit um"; c.style.color="var(--bad)"; } },1000);
 }

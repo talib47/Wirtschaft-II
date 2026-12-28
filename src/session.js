@@ -7,11 +7,19 @@
    Gemischtes Üben (Interleaving) und Abstände (Spacing) ohne eigene Planung. */
 let sess=null;
 const dayIndex=()=>Math.floor(dayStart()/864e5);
-/* Neue Karten (03.12., aus BiWi II): erst aus Kapiteln mit gelesener Lektion, sonst der Reihe nach; neue Karten zeigen sich
-   zuerst zum Kennenlernen (views.js), Lesen vorher ist nicht nötig. */
-function freshChapter(){ const has=n=>(CARDS[n]||[]).some(x=>!isSeen(x.id));
-  for(const ch of CHAPTERS){ const L=LESSONS[ch.n]||[]; if(L.some(x=>lessonState(x.id)) && has(ch.n)) return ch.n; }
-  for(const ch of CHAPTERS) if(has(ch.n)) return ch.n; return 0; }
+/* Roter Faden (28.12., aus BiWi II): Neue Karten kommen nur aus begonnenen Kapiteln (kapSet in views.js), nie still aus dem nächsten.
+   Ist ein Kapitel durch, beginnt das nächste mit Schritt „Kapitel x beginnt“, danach kommen dessen Karten. */
+function freshChapter(){ const S=kapSet(), c=CHAPTERS.find(ch=>S.has(ch.n)&&freshCards(ch.n).length); return c?c.n:0; }
+const examDaysLeft=()=>{ const T=examDateTs(); return T?Math.ceil((T-dayStart())/864e5):null; };
+/* Tempo bis zur Klausur: Ungesehenes auf die Tage verteilen, die letzten 10 Tage bleiben für Wiederholung */
+const paceN=(offen,min,max)=>{ const d=examDaysLeft(); return Math.min(max,Math.max(min,d==null||d<0?min:Math.ceil(offen/Math.max(1,d-10)))); };
+/* Nächste Lektion der Reihe nach; ein neues Kapitel erst, wenn alle Karten der begonnenen gesehen sind (oder heute dran sind) */
+function nextLesson(nFresh){ const S=kapSet();
+  for(const [p,ch] of CHAPTERS.entries()){ const L=LESSONS[ch.n]; if(!L) continue; const i=L.findIndex(x=>!lessonState(x.id)); if(i<0) continue;
+    const neu=!S.has(ch.n)||!L.some(x=>lessonState(x.id));
+    if(neu&&CHAPTERS.slice(0,p).filter(c=>S.has(c.n)).reduce((a,c)=>a+(CARDS[c.n]||[]).filter(x=>!isSeen(x.id)).length,0)>nFresh) return null;
+    return {n:ch.n, i, neu, t:L[i].t, left:L.length-i}; }
+  return null; }
 function graphForToday(){
   const ready=CHAPTERS.filter(ch=>(LESSONS[ch.n]||[]).length&&(LESSONS[ch.n]||[]).every(x=>lessonState(x.id))&&(GRAPHS[ch.n]||[]).length);
   const all=ready.flatMap(ch=>GRAPHS[ch.n].map((g,i)=>({n:ch.n,i,g,t:((state.graphs||{})[g.id]||{}).t||0})));
@@ -25,20 +33,23 @@ function planToday(){
   if(pr){ S.push({k:"exam", t:"Probeklausur", d:`laut Plan (${pr.lab}): alle drei Teile, 60 Minuten wie in der Klausur`, min:60});
     if(due.length) S.push({k:"cards", deck:due, t:"Karten", d:`${due.length} fällig`, min:Math.max(2,Math.round(due.length*.4))});
     return S; }
-  const n=due.length<25?freshChapter():0, fresh=n?allCards(n).filter(x=>!isSeen(x.id)).slice(0,5):[];
-  if(due.length||fresh.length) S.push({k:"cards", deck:due.concat(fresh), t:"Karten", d:[due.length?`${due.length} fällig`:"",fresh.length?`${fresh.length} neu`:""].filter(Boolean).join(", "), min:Math.max(2,Math.round((due.length+fresh.length)*.4))});
+  const offen=CHAPTERS.reduce((a,c)=>a+(CARDS[c.n]||[]).filter(x=>!isSeen(x.id)).length,0), n=freshChapter(), fresh=n?freshCards(n).slice(0,paceN(offen,5,12)):[];
+  due.sort((a,b)=>cardChapter(a.id)-cardChapter(b.id));   /* Wiederholung nach Kapiteln geordnet, danach Neues */
+  if(due.length||fresh.length) S.push({k:"cards", deck:due.concat(fresh), t:"Karten", d:[due.length?`${due.length} fällig`:"",fresh.length?`${fresh.length} neu aus Kapitel ${n}`:""].filter(Boolean).join(", "), min:Math.max(2,Math.round((due.length+fresh.length)*.4))});
   const mx=mixPlan(); if(mx.length) S.push({k:"mix", list:mx, t:"Fragen", d:`${mx.length} Fragen gemischt: Verständnis und Wer sagt das?`, min:Math.max(3,Math.round(mx.length*.6))});
   const rot=["calc","dump","calc","kurz","calc","graph"][dayIndex()%6], gr=graphForToday(), dp=pickDump();
-  if(rot==="calc") S.push({k:"calc", t:"Rechenaufgabe", d:"wie Teil II, bevorzugt was dir schwerfällt", min:5});
+  const Sk=kapSet(true), hatR=CHAPTERS.some(c=>Sk.has(c.n)&&(CALC[c.n]||[]).length), hatK=KURZ.some(x=>Sk.has(KURZ_CH[x.id]));   /* erst nach der Theorie */
+  if(rot==="calc"&&hatR) S.push({k:"calc", t:"Rechenaufgabe", d:"wie Teil II, bevorzugt was dir schwerfällt", min:5});
   else if(rot==="dump"&&dp) S.push({k:"dump", n:dp.n, t:"Alles aufschreiben", d:`5 Minuten aus dem Gedächtnis: Kapitel ${dp.n}`, min:7});
   else if(rot==="graph"&&gr) S.push({k:"graph", n:gr.n, i:gr.i, t:"Grafik zeichnen", d:gr.g.t, min:4});
-  else S.push({k:"kurz", t:"Kurzfrage", d:"wie Teil I der Klausur", min:4});
-  const nx=nextStep(); if(/Theorie/.test(nx.label)) S.push({k:"lesson", t:"Neu lernen", d:nx.title, min:5, go:nx.go});
+  else if(hatK) S.push({k:"kurz", t:"Kurzfrage", d:"wie Teil I der Klausur", min:4});
+  const nl=nextLesson(fresh.length); if(nl){ const L0=CHAPTERS.reduce((a,c)=>a+(LESSONS[c.n]||[]).filter(x=>!lessonState(x.id)).length,0), z=Math.min(nl.left,paceN(L0,1,3));
+    S.push({k:"lesson", t:nl.neu?`Kapitel ${nl.n} beginnt`:"Neu lernen", d:`${nl.neu?"":`Kapitel ${nl.n} · `}${nl.t}${z>1?` · am besten ${z} Lektionen`:""}`, min:5*z, go:()=>openLesson(nl.n,nl.i)}); }
   return S;
 }
 /* Fragenmix: fällige Verständnisfragen und „Wer sagt das?“, verzahnt (Interleaving) */
 function mixPlan(){
-  const q=qDue().slice(0,5).map(x=>({t:"q",q:x})), w=whoPick(3).map(x=>({t:"w",x,o:whoOptions(x)}));
+  const q=qDue().slice(0,5).sort((a,b)=>a.n-b.n).map(x=>({t:"q",q:x})), w=whoPick(3).map(x=>({t:"w",x,o:whoOptions(x)}));
   const out=[], parts=[q,w]; while(parts.some(p=>p.length)) for(const p of parts) if(p.length) out.push(p.shift());
   return out;
 }

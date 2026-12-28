@@ -38,10 +38,13 @@ function whoOptions(x){
   const pool=Object.keys(SCHOOLS).filter(k=>k!==x.s&&!(x.alt||[]).includes(k));
   return shuffle([x.s].concat(shuffle(pool).slice(0,3)));
 }
+/* Roter Faden: Denkschulen erst abfragen, wenn die Theorie ihres Kapitels gelesen ist */
+const SCHOOL_CH={nk:3,key:3,kl:3,mon:6,syn:6,nc:6,pk:7};
+const whoReady=()=>{ const S=kapSet(true); return WHO.filter(x=>S.has(SCHOOL_CH[x.s])); };
 function whoPick(n){
-  const st=state.who||{};
-  const w=WHO.map(x=>{ const h=st[x.id]; return !h?3 : h.last?1:4; });
-  const pool=WHO.slice(), out=[];
+  const st=state.who||{}, WP=whoReady();
+  const w=WP.map(x=>{ const h=st[x.id]; return !h?3 : h.last?1:4; });
+  const pool=WP.slice(), out=[];
   while(out.length<Math.min(n,pool.length)){ let r=Math.random()*w.reduce((a,b)=>a+b,0), i=0; for(;i<pool.length;i++){ r-=w[i]; if(r<=0) break; } i=Math.min(i,pool.length-1); out.push(pool.splice(i,1)[0]); w.splice(i,1); }
   return out;
 }
