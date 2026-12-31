@@ -7,7 +7,7 @@ function axes(xl,yl){ return ln(50,260,384,260,"ax")+tri(390,260,"right","arrowh
 const GFX={
   g1:{base:()=>axes("Y<tspan baseline-shift='super' font-size='9'>A</tspan>, Y<tspan baseline-shift='super' font-size='9'>VT</tspan>","Y<tspan baseline-shift='super' font-size='9'>N</tspan>")
       +ln(50,260,285,25,"base")+tx(86,250,"45°: Y<tspan baseline-shift='super' font-size='9'>A</tspan> = Y","bt","start",12)
-      +ln(50,200,380,35,"base")+tx(352,58,"Y<tspan baseline-shift='super' font-size='9'>N</tspan>","bt")+tx(2,204,"c₀+I+G","","start",11)
+      +ln(50,200,380,35,"base")+tx(356,68,"Y<tspan baseline-shift='super' font-size='9'>N</tspan>","bt")+tx(2,204,"c₀+I+G","","start",11)
       +ln(170,140,170,260,"ax dash")+dot(170,140)+tx(160,134,"A","bt","end")+tx(170,278,"Y*","bt","middle"),
       sol:()=>ln(50,160,330,20,"sol")+tx(300,52,"Y<tspan baseline-shift='super' font-size='9'>N</tspan>′","st")+tx(2,164,"c₀+I+G′","st","start",11)
       +ln(64,197,64,168,"sol thin")+tri(64,161,"up","sarrow")+tx(70,180,"ΔG","st")
@@ -16,7 +16,7 @@ const GFX={
   g2:{base:()=>axes("Y","i")+ln(100,40,330,230,"base")+tx(334,232,"Y<tspan baseline-shift='super' font-size='9'>N</tspan> = Y<tspan baseline-shift='super' font-size='9'>A</tspan>","bt")
       +ln(220,24,220,260,"ax dash")+tx(220,278,"Y<tspan baseline-shift='sub' font-size='9'>POT</tspan>","bt","middle")
       +ln(50,139,380,139,"base")+tx(42,143,"i₀","bt","end")+dot(220,139)+tx(228,132,"A","bt"),
-      sol:()=>ln(50,48,270,230,"sol")+tx(80,88,"Y<tspan baseline-shift='super' font-size='9'>N</tspan>′","st","end")
+      sol:()=>ln(50,48,270,230,"sol")+tx(74,94,"Y<tspan baseline-shift='super' font-size='9'>N</tspan>′","st","end")
       +dot(160,139,"sdot")+tx(152,158,"B","st","end")
       +ln(160,248,220,248,"sol thin")+ln(160,242,160,254,"sol thin")+ln(220,242,220,254,"sol thin")+tx(190,242,"Lücke","st","middle",11)
       +ln(50,189,380,189,"sol")+tx(42,193,"i₁","st","end")+dot(220,189,"sdot")+tx(212,208,"C","st","end")
@@ -98,7 +98,6 @@ function renderHome(){
     <h1>Lernpfad</h1>
     ${countdownBlock()}
     ${uploadsBlock()}
-    <p class="muted">Alles für die Klausur in einer App: Theorie lesen, Kurzfragen abfragen, rechnen, Grafiken zeichnen, Essays schreiben.</p>
     ${todayBlock()}
     ${leistBlock()}
     ${homeReview()}
@@ -147,16 +146,16 @@ function renderChapter(){
     <p class="eyebrow">Kapitel ${n} · ${p.total} % geschafft</p>
     <h1>${ch.title}</h1>
     <div class="block"><div class="modes">
-      <button class="mode" id="mL"><span class="t">Theorie</span><span class="n">${nl}/${L.length}</span><span class="d">${L.length} kurze Lektionen mit Verständnisfragen. Hier fängst du an.</span></button>
-      ${K.length?`<button class="mode" id="mK"><span class="t">Karten</span><span class="n">${dueCards(n).length} fällig · ${K.filter(x=>!isSeen(x.id)).length} neu</span><span class="d">Kurzfragen für Teil I. Gewusste Karten kommen nach 1, 3, 7, 16 und 35 Tagen wieder.</span></button>`:""}
+      <button class="mode" id="mL"><span class="t">Theorie</span><span class="n">${nl}/${L.length}</span><span class="d">Kurz lesen, zwei Fragen beantworten.</span></button>
+      ${K.length?`<button class="mode" id="mK"><span class="t">Karten</span><span class="n">${dueCards(n).length} fällig · ${K.filter(x=>!isSeen(x.id)).length} neu</span><span class="d">Kurzfragen für Teil I.</span></button>`:""}
       ${SYMBOL_GROUPS.some(g=>[].concat(g.kap).includes(n))?`<button class="mode" id="mS"><span class="t">Symbole</span><span class="n">${SYMBOL_GROUPS.filter(g=>[].concat(g.kap).includes(n)).reduce((k,g)=>k+g.items.length,0)} Zeichen</span><span class="d">Erst die Zeichen sicher kennen, dann rechnet es sich leichter.</span></button>`:""}
-      ${C.length?`<button class="mode" id="mC"><span class="t">Rechnen</span><span class="n">${nc}/${C.length} frei</span><span class="d">Teil II mit immer neuen Zahlen: erst vorgerechnet, dann geführt, dann frei.</span></button>`:""}
-      ${G.length?`<button class="mode" id="mG"><span class="t">Grafiken</span><span class="n">${ng}/${G.length}</span><span class="d">Mit dem Stift zeichnen, dann die Musterlösung darüberlegen.</span></button>`:""}
-      ${nl?`<button class="mode" id="mD"><span class="t">Alles aufschreiben</span><span class="n">${(state.dump||{})[n]?state.dump[n].p+"/"+state.dump[n].max:"neu"}</span><span class="d">5 Minuten aus dem Gedächtnis aufschreiben, was du zu diesem Kapitel weißt. Danach mit den Kernpunkten abgleichen.</span></button>`:""}
-      ${E.length?`<button class="mode" id="mE"><span class="t">Essay</span><span class="n">${ne}/${E.length}</span><span class="d">Teil III im Klausurformat mit Erwartungshorizont.</span></button>`:""}
+      ${C.length?`<button class="mode" id="mC"><span class="t">Rechnen</span><span class="n">${nc}/${C.length} frei</span><span class="d">Vorgerechnet, geführt, dann frei.</span></button>`:""}
+      ${G.length?`<button class="mode" id="mG"><span class="t">Grafiken</span><span class="n">${ng}/${G.length}</span><span class="d">Zeichnen, dann vergleichen.</span></button>`:""}
+      ${nl?`<button class="mode" id="mD"><span class="t">Alles aufschreiben</span><span class="n">${(state.dump||{})[n]?state.dump[n].p+"/"+state.dump[n].max:"neu"}</span><span class="d">5 Minuten aus dem Gedächtnis, dann abgleichen.</span></button>`:""}
+      ${E.length?`<button class="mode" id="mE"><span class="t">Essay</span><span class="n">${ne}/${E.length}</span><span class="d">Teil III mit Erwartungshorizont.</span></button>`:""}
     </div></div>
-    <div class="block"><h3>Lektionen</h3><p class="small muted" style="margin:0 0 6px">${tagOf("")} brauchst du für die Klausur. ${tagOf("1-1")} einmal lesen und abhaken.</p><div class="tlist">${L.map((x,i)=>{ const s=lessonState(x.id);
-      return `<button class="titem" data-i="${i}"><span class="t">${i+1}. ${x.t} ${tagOf(x.id)}</span>${isUnclear(x.id)?`<span class="chip unk">unklar</span>`:`<span class="chip ${s?(s.ok?"l3":"l2"):""}">${s?(s.ok?"sicher":"wiederholen"):"offen"}</span>`}</button>`;}).join("")}</div></div>
+    <div class="block"><h3>Lektionen</h3><div class="tlist">${L.map((x,i)=>{ const s=lessonState(x.id);
+      return `<button class="titem" data-i="${i}"><span class="t">${i+1}. ${x.t}${HINTERGRUND.has(x.id)?' <span class="tag bg">Hintergrund</span>':""}</span>${isUnclear(x.id)?`<span class="chip unk">unklar</span>`:`<span class="chip ${s?(s.ok?"l3":"l2"):""}">${s?(s.ok?"sicher":"wiederholen"):"offen"}</span>`}</button>`;}).join("")}</div></div>
     <div class="block"><h3>Theorie mitnehmen</h3>${exportList(n)}</div>`;
   bindCrumb(()=>go("home")); bindExport(n);
   $("#mL").onclick=()=>openLesson(n,Math.max(0,L.findIndex(x=>!lessonState(x.id))));
@@ -171,23 +170,26 @@ function renderChapter(){
 
 /* ================= Lektion ================= */
 function openLesson(n,i){ cur.ch=n; cur.li=i; cur.ans={}; cur.shown={}; go("lesson"); }
+/* Merksätze und Beispiele in der Lektion farbig (31.12.) */
+function enhanceLesson(root){ root.querySelectorAll(".merk").forEach(m=>{ const b=m.querySelector(":scope>b:first-child"), t=b?b.textContent.trim():""; if(/^Beispiel/.test(t)) m.classList.add("bspk"); else if(/^(Das bleibt hängen|Kernsatz|Merksatz|Kurz gesagt)$/.test(t)) m.classList.add("kern"); }); }
 function renderLesson(){
   const n=cur.ch, L=LESSONS[n], x=L[cur.li];
   const html=nb(x.html).replace(/\{\{fig:(\w+)\}\}/g,(_,id)=>figSVG(id,true));
   const allAns=x.check.every((_,j)=>cur.ans[j]!==undefined);
   $("#app").innerHTML=`${backTo("Kapitel "+n)}
-    <p class="eyebrow">Kapitel ${n} · Lektion ${cur.li+1} von ${L.length} ${tagOf(x.id)}</p>
+    <p class="eyebrow">Kapitel ${n} · Lektion ${cur.li+1} von ${L.length}${HINTERGRUND.has(x.id)?' · <span class="tag bg">Hintergrund, einmal lesen genügt</span>':""}</p>
     <article class="block lesson"><h1>${x.t}</h1>${html}</article>
-    <div class="block unc">${isUnclear(x.id)
-      ?`<span class="small" style="flex:1;min-width:12rem"><b>Als unklar markiert.</b> Den Prompt kannst du in Claude einfügen.</span><button class="btn ghost small" id="uncCopy">Prompt nochmal kopieren</button><button class="btn small" id="uncOk">Jetzt verstanden</button>`
-      :`<span class="small muted" style="flex:1;min-width:12rem">Etwas unklar? Markiert die Lektion und kopiert einen fertigen Prompt für Claude.</span><button class="btn ghost small" id="uncSet">Verstehe ich nicht</button>`}<div id="uncBox" style="width:100%"></div></div>
     ${wipoccBox(x.id)}
     <div class="block"><h3>Kurz prüfen</h3>${x.check.map((c,j)=>qBlock(c,j,cur.ans[j],(cur.shown||{})[j],j===0)).join("")}
     </div>
+    <div class="block unc">${isUnclear(x.id)
+      ?`<span class="small" style="flex:1;min-width:12rem"><b>Als unklar markiert.</b> Den Prompt kannst du in Claude einfügen.</span><button class="btn ghost small" id="uncCopy">Prompt nochmal kopieren</button><button class="btn small" id="uncOk">Jetzt verstanden</button>`
+      :`<button class="qlink" id="uncSet">Verstehe ich nicht, Frage für Claude kopieren</button>`}<div id="uncBox" style="width:100%"></div></div>
     <div class="lnav">
       ${cur.li>0?`<button class="btn ghost" id="prev">← Vorherige</button>`:"<span></span>"}
       ${allAns&&sess&&sess.steps[sess.i]&&sess.steps[sess.i].k==="lesson"?sessBtn():allAns?(cur.li<L.length-1?`<button class="btn" id="next">Nächste Lektion →</button>`:`<button class="btn" id="fin">Kapitel-Übersicht</button>`):`<span class="small muted">Beantworte die Fragen, dann geht es weiter.</span>`}
     </div>`;
+  enhanceLesson($("article.lesson"));
   bindCrumb(()=>go("chapter"));
   const keep=f=>{ const y=window.scrollY; f(); renderLesson(); window.scrollTo(0,y); };
   document.querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>keep(()=>{ cur.shown=cur.shown||{}; cur.shown[+b.dataset.show]=true; }));
@@ -207,16 +209,14 @@ function renderLesson(){
 }
 /* Klausurkern oder Hintergrund (laut Altklausuren 2024 und Aufgabenblättern) */
 const HINTERGRUND=new Set(["1-1","1-3","1-4","1-5","2-7","2-8","2-9","2-10","3-6","6-1","7-1","8-1","8-2","8-3","8-4"]);
-const tagOf=id=>HINTERGRUND.has(id)?'<span class="tag bg">Hintergrund</span>':'<span class="tag core">Klausurkern</span>';
 function logDay(){ const k=today(); state.days[k]=(state.days[k]||0)+1; }
 
-/* Rückmeldung zu Verständnisfragen: warum falsch, was richtig ist */
+/* Rückmeldung (31.12.): richtig = nur die Erklärung; falsch = warum die eigene Wahl nicht passt, dann leise die Erklärung. Die Lösung ist in der Auswahl grün. */
 function feedback(c,a){
-  const right=`<b>Richtig</b><span>${inl(c.o[c.a])}</span>`;
-  if(a===c.a) return `<div class="fb good"><p class="fh">Richtig.</p><p style="margin:0">${inl(c.ex)}</p></div>`;
-  if(a===-1) return `<div class="fb idk"><p class="fh">Kein Problem, die Frage kommt später noch einmal.</p><div class="dlist">${right}<b>Warum</b><span>${inl(c.ex)}</span></div></div>`;
+  if(a===c.a) return `<div class="fb good"><p class="fh">Richtig</p><p>${inl(c.ex)}</p></div>`;
+  if(a===-1) return `<div class="fb idk"><p class="fh">Kommt morgen noch einmal</p><p>${inl(c.ex)}</p></div>`;
   const why=c.w&&c.w[a];
-  return `<div class="fb bad"><p class="fh">Nicht ganz.</p><div class="dlist">${why?`<b>Warum nicht</b><span>${inl(why)}</span>`:""}${right}<b>${why?"Der Unterschied":"Warum"}</b><span>${inl(c.ex)}</span></div></div>`;
+  return `<div class="fb bad"><p class="fh">Nicht ganz</p>${why?`<p>${inl(why)}</p>`:""}<p${why?' class="leise"':""}>${inl(c.ex)}</p></div>`;
 }
 
 /* „Verstehe ich nicht“: Markierung und fertiger Prompt für Claude */
@@ -254,8 +254,28 @@ function bindReview(){ document.querySelectorAll(".rv").forEach(b=>b.onclick=()=
 /* Beispiele heben sich von Aufzählungen ab (aus BiWi II, 23.11.): eigener Absatz mit Etikett und goldener Linie.
    „Beispiel Ricardo: …“ (Name der Quelle) steht so in den Unterlagen, „Beispiel: …“ ohne Zusatz hat Claude ergänzt. */
 const lvlDots=b=>`<span class="lvl" role="img" aria-label="Sitzt ${b} von 5" title="Sitzt ${b} von 5">${[1,2,3,4,5].map(k=>`<i class="${k<=b?"on":""}"></i>`).join("")}</span>`;
-const EXRE=/^(Beispiele?|Bsp\.|z\. ?B\.)(\s+[^:]{1,24})?:?\s+/i;
-function exHTML(l){ const m=l.match(EXRE), lab=(m[1]+(m[2]||"")).replace(/^Bsp\.$/i,"Beispiel").replace(/^z\. ?B\.$/i,"Beispiel"); return `<div class="cb-ex"><span class="exl">${inl(lab)}</span><span>${inl(l.slice(m[0].length))}</span></div>`; }
+/* Beispiele heben sich von Aufzählungen ab: eigener Absatz mit Etikett, damit „drei Merkmale + Beispiel“ nicht wie vier Merkmale wirkt */
+const EXRE=/^(Beispiele?|Bsp\.|z\. ?B\.|Merke)(\s+[^:]{1,24})?:?\s+/i;
+function exHTML(l){ const m=l.match(EXRE), lab=(m[1]+(m[2]||"")).replace(/^Bsp\.$/i,"Beispiel").replace(/^z\. ?B\.$/i,"Beispiel"); return `<div class="cb-ex${m[1]==="Merke"?" mk":""}"><span class="exl">${inl(lab)}</span><span>${inl(l.slice(m[0].length))}</span></div>`; }
+/* Kartenrückseite (31.12.): ein Satz ist eine Definition und steht groß, zwei Begriffe stehen nebeneinander, Listen bleiben Listen,
+   ein Bild ersetzt die Liste, die es zeigt. Darunter höchstens ein Beispiel (grün). */
+/* Nur ein „Begriff: Erklärung“ ist ein Satz, keine Liste */
+function einSatz(d){ d.querySelectorAll(".dlist").forEach(l=>{ if(l.children.length!==2) return; const p=document.createElement("p"); if(l===d.firstElementChild) p.className="def"; p.innerHTML=l.children[0].innerHTML+": "+l.children[1].innerHTML; l.replaceWith(p); }); return d; }
+function cardBack(c){ const up=s=>s.replace(/^(\**)([a-zäöü])/,(m,a,b)=>a+b.toUpperCase()), punkt=s=>/[.!?“]$/.test(s)?s:s+".";
+  /* Zeichen: Bedeutung als Definition, Formel, ein Beispiel, darunter leise Verwendung und Verwechslung */
+  if(/(^|\n)Bedeutung: /.test(c.b)){ const Z=String(c.b).split("\n"), g=k=>{ const l=Z.find(z=>z.startsWith(k+": ")); return l?l.slice(k.length+2):""; }, eq=Z.filter(z=>z.startsWith("$ ")).map(z=>`<div class="eq">${fx(z.slice(2))}</div>`).join(""), nv=(k,t)=>t?`<p class="nv"><b>${k}</b> ${inl(t)}</p>`:"";
+    return `${g("Bedeutung")?`<p class="def">${inl(punkt(up(g("Bedeutung"))))}</p>`:""}${eq}${g("Beispiel")?exHTML("Beispiel: "+g("Beispiel")):""}${nv("Achtung",g("Achtung"))}${nv("Wofür",g("Wofür"))}${nv("Kommt vor",g("Kommt vor"))}`; }
+  /* Eine Aussage ist eine Definition, auch wenn ein Doppelpunkt darin steht */
+  const L=String(c.b||"").split("\n").map(s=>s.trim()).filter(Boolean), ex=L.filter(l=>EXRE.test(l)), S=L.filter(l=>!EXRE.test(l));
+  if(!c.rich&&S.length===1&&!/^[-•|$]|^\d+[.)] /.test(S[0])&&!(typeof CARD_FIG!=="undefined"&&CARD_FIG[c.id])) return `<p class="def">${inl(S[0])}</p>${ex.map(exHTML).join("")}`;
+  const d=document.createElement("div"); d.innerHTML=richText(c.b); const id=typeof CARD_FIG!=="undefined"&&CARD_FIG[c.id];
+  if(id){ [...d.children].forEach(x=>{ if(!x.matches(".cb-ex,p")) x.remove(); }); d.insertAdjacentHTML("afterbegin",fig(id,true)); }
+  const K=[...d.children].filter(x=>!x.matches(".cb-ex,.fg"));
+  if(K.length===1&&K[0].tagName==="P") K[0].className="def";
+  else if(K[0]&&K[0].tagName==="P") K[0].classList.add("def");
+  einSatz(d);
+  d.querySelectorAll(".dlist").forEach(l=>{ const E=[...l.children], len=t=>Math.max(...E.filter(e=>(e.tagName==="B")===t).map(e=>e.textContent.length)); if(len(true)>20&&len(false)<46) l.classList.add("weit"); if(l.children.length!==4) return; const [a,b,x,y]=l.children; const p=document.createElement("div"); p.className="paar"; [[a,b],[x,y]].forEach(z=>{ const t=document.createElement("div"); t.append(...z); p.append(t); }); l.replaceWith(p); });
+  return d.innerHTML; }
 const deckLabel=n=>DECK_NAME[n]?"Symbole":n?"Kapitel "+n:"Üben";
 const deckBack=n=>DECK_NAME[n]?go("sym"):n?go("chapter"):go("practice");
 function allCards(n){ return n? (CARDS[n]||[]) : Object.values(CARDS).flat(); }
@@ -309,7 +329,7 @@ function showLessonSheet(ref){ const x=LESSONS[ref.n][ref.i]; const el=document.
   el.innerHTML=`<div class="sheetin lsheet"><div class="row between"><p class="eyebrow">aus der Lektion</p><button class="btn ghost lclose" aria-label="Schließen">Schließen</button></div><article class="lesson"><h2>${x.t}</h2>${h}</article></div>`;
   const close=()=>{ el.remove(); document.removeEventListener("keydown",esc,true); }; const esc=e=>{ if(e.key==="Escape"){ e.stopPropagation(); close(); } };
   el.onclick=e=>{ if(e.target===el||e.target.closest(".lclose")) close(); }; el.onpointerdown=e=>e.stopPropagation();
-  document.addEventListener("keydown",esc,true); document.body.appendChild(el); el.querySelector(".lclose").focus(); }
+  enhanceLesson(el.querySelector("article.lesson")); document.addEventListener("keydown",esc,true); document.body.appendChild(el); el.querySelector(".lclose").focus({preventScroll:true}); }
 function renderCards(){
   const D=cur.deck, n=cur.cardCh;
   if(cur.ci>=D.length){
@@ -318,20 +338,19 @@ function renderCards(){
     const when=nextDue? Math.round((dayStart(nextDue)-dayStart())/864e5) : null;
     $("#app").innerHTML=`${backTo(deckLabel(n))}<h1>${D.length?(left?"Runde geschafft":"Für heute erledigt"):"Nichts fällig"}</h1>
       <div class="block">${D.length?`<p>${cur.right} sicher, ${cur.unsure||0} nicht sicher.</p>`:""}
-      <p class="small muted">${left?`Noch ${left} Karten fällig oder neu.`:`Alle Karten${n?" dieses Kapitels":""} sind auf dem Stand. ${when!=null?`Die nächsten werden ${when<=0?"heute":when===1?"morgen":"in "+when+" Tagen"} fällig.`:""}`} Sichere Karten kommen nach etwa 1, 3, 7, 16 und 35 Tagen wieder, vor der Prüfung in kürzeren Abständen. Nicht sichere kommen am Ende der Runde noch einmal und morgen wieder.</p>
+      <p class="small muted">${left?`Noch ${left} Karten fällig oder neu.`:`Alle Karten${n?" dieses Kapitels":""} sind auf dem Stand. ${when!=null?`Die nächsten werden ${when<=0?"heute":when===1?"morgen":"in "+when+" Tagen"} fällig.`:""}`}</p>
       <div class="row">${sess?sessBtn():`${left?`<button class="btn" id="again">Weiter</button>`:""}<button class="btn ghost" id="free">Freiwillig weiterüben</button><button class="btn ghost" id="out">Fertig</button>`}</div></div>`;
     bindCrumb(()=>deckBack(n)); if($("#again")) $("#again").onclick=()=>openCards(n); if($("#free")) $("#free").onclick=()=>openCards(n,true); if($("#out")) $("#out").onclick=()=>deckBack(n); return;
   }
   const c=D[cur.ci], b=cardBox(c.id);
-  const ctx=CARD_CTX[c.id]||chapterOfCard(c.id);
+  const wo=!n?(m=>m?"Kapitel "+m[1]:"")(String(c.id).match(/^c(\d+)-/)):"";
   const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
   $("#app").innerHTML=`
-    <div class="row between ctop"><p class="eyebrow" style="margin:0">${(k=>`${k.lab} ${k.i+1} von ${k.n}`)(cardCount())}${cur.free?" · freiwillig":isIntro(c)?` <span class="lvnew">neu · kennenlernen</span>`:isSeen(c.id)?lvlDots(b):(cur.introDone||{})[c.id]?"":` <span class="lvnew">neu</span>`}</p><span class="crt">${cur.hist.length?`<button class="cundo" id="cprev" aria-label="Eine Karte zurück" title="Eine Karte zurück"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>Zurück</span></button>`:""}</span></div>
+    <div class="row between ctop"><p class="eyebrow" style="margin:0">${(k=>[`${k.lab} ${k.i+1} von ${k.n}`,wo].filter(Boolean).join(" · "))(cardCount())}${cur.free?" · freiwillig":isIntro(c)?` <span class="lvnew">neu · kennenlernen</span>`:isSeen(c.id)?lvlDots(b):(cur.introDone||{})[c.id]?"":` <span class="lvnew">neu</span>`}</p><span class="crt">${cur.hist.length?`<button class="cundo" id="cprev" aria-label="Eine Karte zurück" title="Eine Karte zurück"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>Zurück</span></button>`:""}</span></div>
     <div class="swipewrap">
     <div class="block card${cur.enter?" enter":""}" id="theCard" style="margin-top:8px" role="button" tabindex="0" aria-label="Karte umdrehen"><i class="tint" aria-hidden="true"></i>
-      ${ctx?`<p class="cctx">${inl(ctx)}</p>`:""}
       ${n==="sym"?`<div class="front symf">${fx(symMain(c.f))}${symIn(c.f)?`<span class="symin">in ${fx(symIn(c.f))}</span>`:""}</div>`:`<div class="front">${inl(c.f)}${c.erg?` <span class="erg">Ergänzung</span>`:""}</div>`}
-      ${cur.flip?`${cur.typed.trim()?`<div class="typed"><span class="small muted">Deine Antwort</span><p>${esc(cur.typed)}</p></div>`:""}<div class="back">${richText(c.b)}</div>${cardInfoHTML(c.id)}${isIntro(c)&&lessonFor(c)?`<button class="more" id="cmore">Mehr dazu in der Lektion</button>`:""}`:""}</div></div>
+      ${cur.flip?`${cur.typed.trim()?`<div class="typed"><span class="small muted">Deine Antwort</span><p>${esc(cur.typed)}</p></div>`:""}<div class="back">${cardBack(c)}</div>${cardInfoHTML(c.id)}${isIntro(c)&&lessonFor(c)?`<button class="more" id="cmore">Mehr dazu in der Lektion</button>`:""}`:""}</div></div>
     ${cur.flip&&isIntro(c)?`<div class="grade one"><button class="btn" id="yes">Weiter<span class="arr"> →</span></button></div>`:cur.flip?`<div class="grade"><button class="btn ghost" id="mid"><span class="arr">← </span>Nicht sicher</button><button class="btn" id="yes">Sicher<span class="arr"> →</span></button></div>`
       :`${cur.tyOpen||cur.typed?`<textarea id="cty" class="cty" rows="1" placeholder="Deine Antwort …" aria-label="Antwort tippen">${esc(cur.typed)}</textarea>`:""}
       <div class="row fliprow"><button class="btn" id="flip" style="flex:1">Antwort zeigen</button></div>`}`;
@@ -475,17 +494,17 @@ function renderEssay(){
 function renderPractice(){
   const ready=[...kapSet()];
   $("#app").innerHTML=`<p class="eyebrow">Wiederholen</p><h1>Üben</h1>
-    <p class="muted">${ready.length>1?`Gemischt aus den Kapiteln, die du begonnen hast (${ready.join(", ")}).`:"Weitere Kapitel kommen dazu, sobald du sie beginnst."} Gemischt heißt: Du musst jedes Mal erst erkennen, worum es geht. Das trainiert genau das Unterscheiden ähnlicher Begriffe, das die Prüfung verlangt.</p>
+    <p class="muted">${ready.length>1?`Gemischt aus den Kapiteln, die du begonnen hast (${ready.join(", ")}).`:"Weitere Kapitel kommen dazu, sobald du sie beginnst."}</p>
     <div class="block"><div class="modes">
-      <button class="mode" id="pK"><span class="t">Fällige Karten</span><span class="n">${dueCards(0).length} fällig</span><span class="d">Alle Karten aus allen Kapiteln, die heute dran sind. Neue Karten lernst du im jeweiligen Kapitel.</span></button>
-      <button class="mode" id="pR"><span class="t">Verständnisfragen</span><span class="n">${qDue().length} fällig</span><span class="d">Die Fragen aus den Lektionen kommen mit wachsendem Abstand wieder. Erst selbst überlegen, dann die Auswahl.</span></button>
-      <button class="mode" id="pW"><span class="t">Wer sagt das?</span><span class="d">Aussagen den Denkschulen zuordnen. Das Gerüst für den Essay in Teil III.</span></button>
-      <button class="mode" id="pS"><span class="t">Symbole und Formeln</span><span class="n">${dueCards("sym").length+dueCards("symr").length} fällig</span><span class="d">Was bedeuten Y, Π, G oder X − M? Mit Mini-Beispielen und Lexikon zum Nachschlagen.</span></button>
-      <button class="mode" id="pC"><span class="t">Rechnen gemischt</span><span class="d">Wechselnde Aufgabentypen, bevorzugt was dir schwerfällt.</span></button>
+      <button class="mode" id="pK"><span class="t">Fällige Karten</span><span class="n">${dueCards(0).length} fällig</span><span class="d">Alles, was heute dran ist.</span></button>
+      <button class="mode" id="pR"><span class="t">Verständnisfragen</span><span class="n">${qDue().length} fällig</span><span class="d">Fragen aus den Lektionen.</span></button>
+      <button class="mode" id="pW"><span class="t">Wer sagt das?</span><span class="d">Aussage lesen, Denkschule erkennen.</span></button>
+      <button class="mode" id="pS"><span class="t">Symbole und Formeln</span><span class="n">${dueCards("sym").length+dueCards("symr").length} fällig</span><span class="d">Y, Π, G, X − M, mit Lexikon.</span></button>
+      <button class="mode" id="pC"><span class="t">Rechnen gemischt</span><span class="d">Vor allem, was dir schwerfällt.</span></button>
       <button class="mode" id="pL"><span class="t">Alle Rechenaufgaben</span><span class="d">Einzelne Typen gezielt üben.</span></button>
-      <button class="mode" id="pKz"><span class="t">Kurzfragen schreiben</span><span class="n">${Object.keys(state.kurz||{}).length}/${KURZ.length}</span><span class="d">Teil I wie in der Klausur: kurze Antwort schreiben, mit dem Erwartungshorizont vergleichen.</span></button>
-      <button class="mode" id="pD"><span class="t">Alles aufschreiben</span><span class="n">${Object.keys(state.dump||{}).length}/${CHAPTERS.length}</span><span class="d">5 Minuten freies Abrufen zu einem Kapitel, dann Abgleich mit den Kernpunkten. Training für den Essay in Teil III.</span></button>
-      <button class="mode" id="pX"><span class="t">Probeklausur</span><span class="n">${state.examRun?"läuft":(state.exams||[]).length+"×"}</span><span class="d">Alle drei Teile mit Timer, jedes Mal neu zusammengestellt.</span></button>
+      <button class="mode" id="pKz"><span class="t">Kurzfragen schreiben</span><span class="n">${Object.keys(state.kurz||{}).length}/${KURZ.length}</span><span class="d">Kurz antworten wie in Teil I.</span></button>
+      <button class="mode" id="pD"><span class="t">Alles aufschreiben</span><span class="n">${Object.keys(state.dump||{}).length}/${CHAPTERS.length}</span><span class="d">5 Minuten aus dem Gedächtnis, dann abgleichen.</span></button>
+      <button class="mode" id="pX"><span class="t">Probeklausur</span><span class="n">${state.examRun?"läuft":(state.exams||[]).length+"×"}</span><span class="d">Alle drei Teile mit Timer.</span></button>
     </div></div>`;
   $("#pK").onclick=()=>openCards(0);
   $("#pS").onclick=()=>go("sym");
@@ -578,3 +597,24 @@ function buzz(){ const cd=$("#theCard"); if(!cd||cd.classList.contains("buzz")) 
   document.addEventListener("click",e=>{ if(window.__noClick&&Date.now()-window.__noClick<400){ e.stopPropagation(); e.preventDefault(); } },true);
 })();
 
+/* ================= Ebene Zeilen (31.12.) =================
+   Nach jedem Zeichnen, vor dem Anzeigen: Abkürzungen kleben an ihrer Zahl (nbx), und Listen, in denen ein Begriff nicht ganz in
+   seine Spalte passt, stellen den Begriff über die Erklärung (.stapel), statt das Wort zu trennen. */
+function ebnen(root){ const gross=document.documentElement.classList.contains("gross");
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n; while(n=w.nextNode()){ const v=n.nodeValue; if(v.length>3&&/[\d.\u00ad-]/.test(v)&&!n.parentElement.closest("textarea,script")){ const z=nbx(gross?v:v.replace(/\u00ad/g,"")); if(z!==v) n.nodeValue=z; } }
+  if(gross) return;
+  const zu=e=>e&&e.clientWidth>0&&e.scrollWidth>e.clientWidth+1;
+  root.querySelectorAll(".dlist,.klist,.paar,.mrows>div").forEach(l=>{ if(l.classList.contains("stapel")) return;
+    const T=l.matches(".mrows>div")?[l.firstElementChild]:l.matches(".paar")?[...l.querySelectorAll("b,span")]:[...l.children].filter(e=>e.tagName==="B");
+    if(T.some(zu)||l.matches(".mrows>div")&&[...l.children].some(zu)) (l.matches(".mrows>div")?[...l.parentElement.children]:[l]).forEach(e=>e.classList.add("stapel")); });
+  /* Tabellen: erst freie Spaltenbreite, dann bei zwei Spalten untereinander, erst zuletzt trennen */
+  root.querySelectorAll("table.kvq").forEach(t=>{ if(t.dataset.eb||!t.clientWidth) return; t.dataset.eb=1; const C=()=>[...t.querySelectorAll("td,th")].some(zu)||zu(t.parentElement);
+    if(!C()) return; t.classList.add("frei"); if(!C()) return; t.classList.remove("frei");
+    if([...t.rows].every(r=>r.cells.length<=2)&&!t.querySelector("th")) t.classList.add("stapel"); if(C()) t.classList.add("brich"); });
+  /* Gegenüberstellung breiter als ihr Platz: erst enger setzen, dann je Zeile untereinander */
+  root.querySelectorAll("table.cmp").forEach(t=>{ if(t.dataset.eb||!t.clientWidth) return; t.dataset.eb=1; const C=()=>t.offsetWidth>t.parentElement.clientWidth+1||zu(t.parentElement)||[...t.querySelectorAll("td,th")].some(zu);
+    if(!C()) return; t.classList.add("eng"); if(!C()) return; t.classList.remove("eng","tight"); t.classList.add("gestapelt"); });
+  root.querySelectorAll("h1,h2,h3").forEach(e=>{ if(zu(e)) e.classList.add("schmal"); });
+  root.querySelectorAll("h1,h2,h3,.front,.dlist>*,.klist>*,.mrows span,p,li").forEach(e=>{ if(zu(e)) e.classList.add("brich"); }); }
+new MutationObserver(M=>{ if(M.some(m=>m.addedNodes.length)) document.querySelectorAll("#app,.sheet").forEach(ebnen); }).observe(document.body,{childList:true,subtree:true});
+document.addEventListener("toggle",e=>{ if(e.target.open) ebnen(e.target); },true);

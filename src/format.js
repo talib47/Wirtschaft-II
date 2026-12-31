@@ -8,7 +8,9 @@
 const nb=s=>String(s).replace(/(\d) (%|€|Prozentpunkte|Punkte|P\.|Tage|Minuten)/g,"$1&nbsp;$2");
 const subsup=s=>s.replace(/([A-Za-zΠ*])\^([A-Za-z]+)/g,"$1<sup>$2</sup>").replace(/([A-Za-zΠ])_([A-Za-zΠ]{1,8})/g,"$1<sub>$2</sub>");
 const quietParens=s=>s.replace(/\(([^()]{2,})\)/g,(m,x)=>/^[A-Za-zÄÖÜäöüß„]/.test(x)&&/[A-Za-zÄÖÜäöüß]{3,}/.test(x)&&!/[=+−·<>\/]/.test(x)?`<span class="pz">(${x})</span>`:m);
-const inl=s=>quietParens(subsup(nb(String(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>"))));
+/* Kurze Abkürzungen kleben an ihrer Zahl, Zahl und Einheit bleiben zusammen (wie in fig.js der anderen Apps) */
+const nbx=s=>String(s).replace(/\b(S\.|Art\.|Abs\.|Kap\.|Nr\.|Abschnitt|Abschnitte|Kapitel|Folie|Folien|Tabelle|Sitzung|Block|Lektion|Phase|Stufe|Typ) (\d)/g,"$1\u00a0$2").replace(/\b(z|d|u|i|o)\. ?(B|h|a|d|R|Ä)\./g,"$1.\u00a0$2.").replace(/(\d) (%|f\.|ff\.|Mio\.|Mrd\.|Euro)/g,"$1\u00a0$2").replace(/(\d)[–-](?=\d)/g,"$1\u2060–\u2060").replace(/\b([A-ZÄÖÜ]{1,3})-(?=[A-Za-zÄÖÜäöü])/g,"$1-\u2060");
+const inl=s=>quietParens(subsup(nb(nbx(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>"))));
 const fx=s=>subsup(nb(s));
 const TERM=/^([^:=⇒]{1,42}): (.+)$/;
 function cmp(rows){

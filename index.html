@@ -197,6 +197,8 @@ nav button[aria-current="page"]{background:var(--accent-soft);color:var(--ink)}
 .gbox svg,.gbox canvas{position:absolute;inset:0;width:100%;height:100%}
 .gbox canvas{touch-action:none}
 .gbox .solsvg{pointer-events:none}
+/* Beschriftung mit Saum, damit keine Linie durch die Schrift läuft */
+.fig text,.gbox svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round} .gbox svg text{stroke:var(--surface)}
 .fig{width:100%;max-width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg);margin:8px 0 12px}
 svg .ax{stroke:var(--muted);stroke-width:1.6;fill:none}
 svg .base{stroke:var(--ink);stroke-width:2.4;fill:none}
@@ -787,6 +789,220 @@ body.fbon .etop{top:calc(52px + env(safe-area-inset-top,0px))}
 .leist .lt span{font-size:.8125rem;line-height:1.4;color:var(--muted)} .leist .chip{align-self:start;margin-top:4px;white-space:nowrap}
 .leist .chip.l2,.leist .chip:not(.l3):not(.unk){color:var(--accent);background:var(--tint)}
 @media (max-width:26rem){ .leist li{grid-template-columns:3.25rem minmax(0,1fr)} .leist .chip{grid-column:2;justify-self:start;margin-top:8px} }
+/* ===================== Ruhige Ansicht (31.12.2026, in allen Apps gleich) =====================
+   Regeln stehen in CLAUDE.md unter Lernprinzip 11. Was nur eine App braucht, steht in deren eigener CSS. */
+
+/* ---------- Farben mit fester Bedeutung: Bild und Beispiel ---------- */
+:root{--c2:#2C5F92;--c3:#1D7169;--c4:#8A5E0E;--c5:#6B4A8C;--kn:#6E6E78;--ki:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c2:#92BEE8;--c3:#74CBBF;--c4:#E0B565;--c5:#C5A8E4;--kn:#A2A2AD;--ki:#17171A}}
+:root[data-theme="dark"]{--c2:#92BEE8;--c3:#74CBBF;--c4:#E0B565;--c5:#C5A8E4;--kn:#A2A2AD;--ki:#17171A}
+
+/* ---------- Zeilenumbruch: Wörter bleiben ganz. Nur bei sehr großer Schrift (über 130 %) darf getrennt werden ---------- */
+html:not(.gross) #app :is(p,li,td,th,h1,h2,h3,b,span,button,.front,.klist>b,.klist>span,.titem .t,.titem .d,.srow>span,.partlist>*,.kv td),
+html:not(.gross) .sheet :is(p,li,td,th,h2,h3,b,span){-webkit-hyphens:manual;hyphens:manual}
+#app p,#app li,#app td,#app .dlist>span,.sheet p,.sheet li{text-wrap:pretty}
+.kvq td,.kvq th{overflow-wrap:break-word}
+
+/* ---------- Lektion: eine Spalte in Lesebreite, klare Stufen, viel Luft ---------- */
+.lesson{padding:26px 26px 28px}
+.lesson>h1{margin-bottom:18px;text-wrap:balance}
+.lesson p,.lesson li{line-height:1.62;max-width:38rem}
+.lesson>p{margin:0 0 1em}
+.lesson h3{font-size:1.25rem;margin:32px 0 10px;text-wrap:balance}
+.lesson ul,.lesson ol{padding-left:1.15em;margin:0 0 1.1em}
+.lesson li{margin:.5em 0;padding-left:.2em}
+.lesson li::marker{color:color-mix(in srgb,var(--accent) 70%,transparent)}
+.lesson .quote{margin:20px 0;font-size:1.1875rem}
+.lesson .quote cite{display:block;margin-top:6px;font:500 .8125rem/1.4 var(--sans);color:var(--muted)}
+@media (max-width:560px){.lesson{padding:20px 18px 22px}}
+
+/* Listen „Begriff und Erklärung“: Erklärungen beginnen überall an derselben Kante. Schmal oder zu langes Wort (.stapel): Begriff darüber */
+.dlist,.klist{grid-template-columns:minmax(0,11.5rem) minmax(0,1fr);column-gap:20px}
+.dlist>b,.dlist>span,.klist>b,.klist>span{padding:11px 0;line-height:1.5}
+.dlist>b,.klist>b{padding-right:0;text-wrap:balance}
+.mrows>div{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);column-gap:20px;padding:11px 0;align-items:baseline}
+.mrows .ml{font-size:1rem;text-wrap:balance}
+.stapel.dlist,.stapel.klist,.mrows>.stapel{grid-template-columns:minmax(0,1fr)}
+.stapel.dlist>b,.stapel.klist>b{padding-bottom:0}
+.stapel.dlist>span,.stapel.klist>span{border-top:0!important;padding-top:2px}
+@media (max-width:560px){
+  .dlist,.klist,.mrows>div{grid-template-columns:minmax(0,1fr)}
+  .dlist>b,.klist>b{padding-bottom:0}
+  .dlist>span,.klist>span{border-top:0!important;padding-top:2px}
+}
+/* Tabellen mit Kopfzeile */
+.cmp{font-size:1rem;margin:14px 0 20px}
+.cmp th,.cmp td{padding:11px 16px 11px 0;line-height:1.45}
+.cmp thead th{font-size:.875rem;letter-spacing:0}
+
+/* Kästen: der Merksatz trägt Farbe, Vertiefung ist zugeklappt */
+.merk,.bsp{padding:16px 20px;margin:20px 0;border-radius:18px}
+.lesson .merk>b:first-child,.lesson .bsp .bh{font-size:.875rem;margin-bottom:6px}
+.merk .mrows>div:first-child{padding-top:4px}
+.merk .mrows>div{border-top-color:color-mix(in srgb,var(--accent) 14%,transparent)}
+.merk.kern{background:var(--accent-soft);font:500 1.1875rem/1.45 var(--serif)}
+.merk.kern>b:first-child{font-family:var(--sans)}
+.merk.bspk,.bsp{background:var(--good-soft)}
+.merk.bspk>b:first-child,.bsp .bh,.lesson .bsp .bh{color:var(--good)}
+.tief{margin:0;border-top:1px solid var(--line)}
+.tief:last-of-type{border-bottom:1px solid var(--line)}
+.lesson .tief{margin:0}
+:not(.tief)+.tief{margin-top:24px}
+.tief+:not(.tief){margin-top:24px}
+.tief>summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 2px;cursor:pointer;list-style:none;font-weight:600;-webkit-tap-highlight-color:transparent}
+.tief>summary::-webkit-details-marker{display:none}
+.tief>summary .tt{flex:1;min-width:0}
+.tief>summary .ta{flex:none;font-size:.75rem;font-weight:600;color:var(--muted)}
+.tief>summary::after{content:"";flex:none;width:8px;height:8px;margin:0 6px 4px 0;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+.tief[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
+.tief>div{padding:2px 0 16px}
+.tief>div>:last-child{margin-bottom:0}
+/* Herkunft leise als Zeile statt als Etikett mitten im Satz */
+.lesson>p>.lit:first-child,.lesson>.lit{display:block;width:max-content;max-width:100%;background:none;padding:0;margin:0 0 10px;font-size:.8125rem;font-weight:500;color:var(--muted);white-space:normal}
+
+/* Kurz prüfen und „unklar“: eine Frage je Kachel, ohne wiederholte Hinweise */
+.qb+.qb{border-top:1px solid var(--line);padding-top:20px}
+.qb>p:first-child b{font:500 1.1875rem/1.35 var(--serif);letter-spacing:-.005em}
+.qb .row{margin-top:12px}
+.qb .fb{margin-top:14px}
+.unc{background:none;padding:4px 2px}
+
+/* ---------- Lernkarte: vorne eine Frage, hinten eine Definition und ein Beispiel ---------- */
+.card{padding:28px 30px 28px}
+.card .front{font-size:1.625rem;line-height:1.28;text-wrap:balance;max-width:34rem}
+.card .cctx{font-size:.875rem}
+.card .back{border-top:1px solid var(--line);padding-top:18px;font-size:1.0625rem;line-height:1.55;max-width:36rem}
+.card .back p{margin:0 0 .6em}
+.card .back .def{font-size:1.1875rem;line-height:1.5;margin:0}
+.card .back .def b{font-weight:650;color:var(--accent)}
+.card .back ul,.card .back ol{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.card .back li{margin:0;padding-left:1.15rem;position:relative}
+.card .back ul>li::before{content:"";position:absolute;left:1px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.card .back ol{counter-reset:k}
+.card .back ol>li{counter-increment:k;padding-left:2.125rem}
+.card .back ol>li::before{content:counter(k);position:absolute;left:0;top:.05em;width:1.4375rem;height:1.4375rem;border-radius:50%;background:var(--tint);color:var(--accent);font:650 .8125rem/1.4375rem var(--sans);text-align:center;font-variant-numeric:tabular-nums}
+.card .back li>b{font-weight:650}
+.card .back .dlist{margin:0;grid-template-columns:minmax(0,10.5rem) minmax(0,1fr)}
+.card .back .dlist>b:first-child,.card .back .dlist>b:first-child+span{padding-top:0}
+.card .back .dlist>:nth-last-child(-n+2){padding-bottom:0}
+@media (max-width:560px){
+  .card{padding:22px 20px}
+  .card .front{font-size:1.4375rem}
+  .card .back .dlist{grid-template-columns:minmax(0,1fr)}
+  .card .back .dlist>b:nth-last-child(2){padding-bottom:0}
+}
+/* Zwei Begriffe im Vergleich: nebeneinander, jede Seite eine eigene Farbe */
+.paar{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.paar>div{border-radius:16px;padding:14px 16px;background:color-mix(in srgb,var(--p) 10%,var(--surface));min-width:0}
+.paar>div:nth-child(1){--p:var(--accent)} .paar>div:nth-child(2){--p:var(--c2)}
+.paar>div>b{display:block;color:var(--p);font-weight:650;margin-bottom:4px;text-wrap:balance}
+.paar b{overflow-wrap:normal}.paar>div>span b{font-weight:650}.paar>div>span{display:block;line-height:1.45}
+.stapel.paar{grid-template-columns:1fr}
+@media (max-width:480px){.paar{grid-template-columns:1fr}}
+/* Beispiel immer grün, in Lektion und Karte gleich */
+.cb-ex{margin:18px 0 0;padding:12px 16px 13px;border-left:0;border-radius:14px;background:var(--good-soft);gap:3px}
+.cb-ex .exl{font-size:.8125rem;color:var(--good)}
+.card .cinfo{margin-top:16px;font-size:.875rem}
+.card .more{margin-top:8px;font-size:.9375rem}
+.card .fg{margin:0}
+
+/* ---------- Urteil: richtig heißt nur Häkchen und Erklärung, die Lösung steht nur bei einem Fehler ---------- */
+.kzv{border-top:1px solid var(--line);padding-top:16px;align-items:center;gap:12px}
+.kzv.lang{align-items:flex-start}
+.kzv b{font-size:1.125rem}
+.kzv .ls{margin-top:6px;font-size:1.0625rem;color:var(--ink)}
+.kzwhy{color:var(--ink);line-height:1.55}
+.kzwhy p{margin:0 0 .6em}.kzwhy p:last-child{margin:0}
+.kzwhy .leise{color:var(--muted)}
+.qc .front{text-wrap:balance}
+.fb{border-left:0;padding:0}
+.fb .fh{font-size:1rem}
+.fb p{margin:0}
+
+/* ---------- Abbildungen (fig.js) ---------- */
+.fg{margin:22px 0;padding:0}
+.fg svg{display:block;width:100%;max-width:31rem;height:auto;margin:0 auto;overflow:visible}
+.fg svg svg.fic{overflow:visible;fill:none;stroke:var(--k);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.fg .k0{--k:var(--kn)}.fg .k1{--k:var(--accent)}.fg .k2{--k:var(--c2)}.fg .k3{--k:var(--c3)}.fg .k4{--k:var(--c4)}.fg .k5{--k:var(--c5)}.fg .kx{--k:var(--ink)}
+.fg svg text{font-family:var(--sans);fill:var(--ink);letter-spacing:-.005em}
+.fg svg text.hi{font-weight:620}.fg svg text.lo{font-weight:430}.fg svg text.lo.mu{fill:var(--muted)}
+.fg svg text.wh{fill:var(--ki);font-weight:620}
+.fg .bg{fill:color-mix(in srgb,var(--k) 8%,var(--surface))}.fg .bg.b2{fill:color-mix(in srgb,var(--k) 15%,var(--surface))}.fg .so{fill:var(--k)}
+.fg .n>.sh{fill:color-mix(in srgb,var(--k) 15%,var(--surface));transition:fill .18s}
+.fg .n.kx>.sh{fill:transparent}
+.fg .n.s>.sh{fill:var(--k)}
+.fg .n.s text{fill:var(--ki)!important}.fg .n.s svg.fic{stroke:var(--ki)}
+.fg .n.off{opacity:.45}
+.fg .n.mu2>.sh{fill:color-mix(in srgb,var(--k) 20%,transparent)}
+.fg .n[data-i]{cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+.fg .n[data-i]:focus-visible>.sh{stroke:var(--k);stroke-width:3}
+.fg .n.on>.sh{stroke:var(--k);stroke-width:2.5}.fg .n.s.on>.sh{stroke:color-mix(in srgb,var(--k) 45%,var(--surface));stroke-width:4}.fg .n.kx.on>.sh{fill:color-mix(in srgb,var(--ink) 8%,transparent);stroke:none}
+.fg .n .q{display:none;font:600 20px var(--serif);fill:var(--k)}
+.fg.cov .n:not(.open)>.tx{visibility:hidden}.fg.cov .n:not(.open)>.q{display:block}.fg.cov .n{cursor:pointer}
+.fg.cov .n.kx:not(.open)>.sh{fill:color-mix(in srgb,var(--ink) 6%,transparent)}
+.fg .ln{fill:none;stroke:var(--k);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .ln.d{stroke-dasharray:2 5}
+.fg .hd{fill:var(--k)}
+.fg .cv{fill:none;stroke:var(--k);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}.fg .cv.th{stroke-width:3.2}
+.fg .gr{stroke:var(--line);stroke-width:1;fill:none}
+.fg .pt{fill:var(--k);stroke:var(--surface);stroke-width:2.5}
+.fg .leer{fill:var(--surface);stroke:color-mix(in srgb,var(--k) 55%,transparent);stroke-width:1.6}
+.fg .hof{fill:var(--surface)}
+.fg .hit{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-dasharray:4 4}
+.fg stop.g1{stop-color:var(--accent)}.fg stop.g3{stop-color:var(--c3)}.fg stop.g4{stop-color:var(--c4)}
+.fg .fgt{display:flex;align-items:flex-start;gap:14px;max-width:31rem;margin:12px auto 0}
+.fg .fgi{flex:1;margin:0;min-height:2.9em;font-size:.875rem;line-height:1.45;color:var(--muted);text-wrap:pretty}
+.fg .fgi.on{color:var(--ink);font-size:1rem}
+.fg .fgi i{font-style:normal;color:var(--good)}
+.fg .fgb{flex:none;min-height:36px;margin-top:-6px;padding:7px 13px;border:0;border-radius:11px;background:var(--fill);color:var(--ink);font:600 .8125rem var(--sans);cursor:pointer}
+.fg .fgb[aria-pressed="true"]{background:var(--tint);color:var(--accent)}
+.fgk .n{pointer-events:none}
+.cb-ex.mk{background:var(--accent-soft)}.cb-ex.mk .exl{color:var(--accent)}
+.fgk svg{max-height:46vh}
+.abschn .dh{margin:18px 0 2px;font-weight:600;font-size:.875rem;color:var(--muted)}
+.abschn>.dh:first-child{margin-top:8px}
+.qlink{background:none;border:0;padding:10px 4px;min-height:44px;color:var(--accent);font:600 .9375rem var(--sans);cursor:pointer}
+.unc .qlink{color:var(--muted);font-weight:500;padding-left:0}
+.fb p+p{margin-top:.5em}.fb .leise{color:var(--muted)}
+.card .back .lang{font-size:.9375rem;color:var(--muted);margin:0 0 .35em}
+.card .back .nv{margin:14px 0 0;font-size:.9375rem;color:var(--muted)}.card .back .nv b{color:var(--ink);font-weight:600;margin-right:.25em}
+html.gross .paar b,html.gross .ls,html.gross .leise,html.gross .cmp th,html.gross .cmp td{overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}
+html.gross .kzv>*{min-width:0}
+.paar>div>span::first-letter,.card .back .def::first-letter{text-transform:uppercase}
+@media (min-width:481px){.card .back .dlist.weit{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.card.qc .front{font-size:1.4375rem}.card.qc.cmp .front{font-size:1.1875rem}
+.card .qlink,.card .more{padding-left:0;margin-left:0}
+@media (max-width:480px){.card.qc .front{font-size:1.3125rem}.card.qc.cmp .front{font-size:1.125rem}}
+/* Nie mitten im Wort umbrechen: ebnen() in views.js sucht eine passende Anordnung, erst danach wird getrennt (.brich) */
+html:not(.gross) #app :is(h1,h2,h3,.front,.kvq td,.kvq th,.dlist>b,.dlist>span,.klist>b,.klist>span,.mrows .ml,.partlist>*,.srow>span):not(.brich){overflow-wrap:normal}
+#app .lesson .kvq.frei{table-layout:auto}
+#app .kvq.stapel tr,#app .kvq.stapel td{display:block;width:auto}#app .kvq.stapel td+td{border-top:0;padding-top:0}
+#app .brich,#app .kvq.brich :is(td,th){overflow-wrap:anywhere!important;-webkit-hyphens:auto!important;hyphens:auto!important}
+.quelle{margin:0 0 10px}
+#app :is(h1,h2,h3).schmal{font-size:clamp(1.0625rem,5.6vw,1.375rem)}
+/* Handy: Tabellen untereinander, die Spaltenüberschrift steht klein über jedem Wert, auch über dem ersten */
+@media (max-width:480px){
+  .cmp:not(.tight) td{display:block!important;padding-top:4px}
+  .cmp:not(.tight) td::before,.cmp:not(.tight) tbody th[data-l]::before{display:block;content:attr(data-l);color:var(--muted);font:500 .8125rem/1.35 var(--sans);padding:0}
+  .unc .qlink{text-align:left}
+}
+.qb .btn.small{min-height:44px}
+.fgb{position:relative}.fgb::after{content:"";position:absolute;inset:-6px -8px}
+.lexwarn{color:var(--muted)}.lexwarn::before{content:"Achtung: ";color:var(--ink)}
+/* Formeln auf der Karte: eine ruhige Zeile, groß genug zum Lesen */
+.card .back .eq{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--fill);font-size:1rem}
+.card .back .def+.eq{margin-top:12px}.card .back .eq+.eq{margin-top:-4px}
+/* Wo der Text selbst Fettes enthält, ist die erste Spalte nicht zusätzlich fett */
+.cmp tbody th:has(b){font-weight:400}
+.tief>div>p:first-child{margin-top:0}
+/* Gegenüberstellung mit vielen Spalten (setzt ebnen): enger, sonst je Zeile untereinander */
+.cmp.eng{font-size:.9375rem}.cmp.eng th,.cmp.eng td{padding-right:9px}
+.cmp.gestapelt thead{display:none}
+.cmp.gestapelt,.cmp.gestapelt :is(tbody,tr,th,td){display:block;width:100%}
+.cmp.gestapelt tr{border-top:1px solid var(--line);padding:8px 0}.cmp.gestapelt tr:first-child{border-top:0}
+.cmp.gestapelt tbody :is(th,td){border:0;padding:3px 0}
+.cmp.gestapelt td::before,.cmp.gestapelt tbody th[data-l]::before{display:block;content:attr(data-l);color:var(--muted);font:500 .8125rem/1.35 var(--sans)}
+.card .back>.def+:is(p,ul,ol,.dlist,.klist,.eq,.paar){margin-top:12px}
+.card .back>.eq+:is(p,.dlist,.klist){margin-top:12px}
 </style>
 <style>:root{padding-top:env(safe-area-inset-top,0px)}.lvl{display:inline-flex;gap:3px;margin-left:8px;vertical-align:middle;position:relative;top:-1px}
 .lvl i{width:6px;height:6px;border-radius:50%;background:color-mix(in srgb,var(--muted) 28%,transparent)}
@@ -994,7 +1210,7 @@ function judge(step,raw){
       known:false = nur bekannt, dass das Hochgeladene dazugehört.
    2. Erledigt-Liste (APP.todos je Hälfte), abgehakt in state.todo[id] = Zeitstempel.
    3. Motivationssatz unter der Wochenübersicht.
-   4. Claude-Brücke: letzte Logbuch-Einträge dieser App aus CLAUDE.md (build.py ersetzt [{"d": "2026-12-28", "a": "alle", "w": "Letzter Abgleich aller Apps: Politik I und Wirtschaft II bekommen Paukzettel (27 Blätter), „Ausführlich“ als PDF je Sitzung und als Sammeldatei, Auftrag für NotebookLM, roten Faden mit Tempo bis zur Prüfung, Geräte-Abgleich, der zusammenführt, und den neuen Vorab-Check für offene Texte (`check.js`, ohne KI, Prognose nach Schlüsselwörtern; eigene Muster werden zu 90 bzw. 94 % erkannt, fremde zu 1 bis 2 %); Politik I dazu Abkürzungen zum Antippen, Diktieren in Firefox und Statistik je Hälfte; BiWi II dazu „Alles aufschreiben“; in allen Apps kein seitlicher Überlauf mehr bei 180 % Schrift. Verdrehte Aussagen nicht in Wirtschaft II, weil die Klausur keine Wahr/Falsch-Aussagen hat. IDs und Lernstände unverändert", "y": "Talib: alle Apps sollen können, was BiWi II kann, danach will er nur noch lernen; damit sind die wartenden Muster freigegeben"}, {"d": "2026-12-28", "a": "alle", "w": "Countdown (Muster BiWi II) und „Prüfungen und Nachweise“ (Muster Politik I) in alle Apps übernommen; Code gemeinsam in `status.js` (W&G I: wortgleich in der `index.html`), CSS in `design.css`, Daten je App in `APP.count` und `APP.leist`; doppelte Punkte aus den Erledigt-Listen entfernt, Quiz-Stand in Ökonomisches Denken als Kalenderblätter", "y": "Talib hat beide Muster freigegeben"}, {"d": "2026-12-28", "a": "alle", "w": "Prüfungstermine aus HISinOne eingetragen (Politik-Vorlesung 04.02. 15–16 Uhr statt 14 Uhr, Sozialstruktur 11.02. 10:30, Makro 12.02. 12:30 mit 2. Termin 18.03., BiWi II 17.02. zwischen 10:00 und 18:30), Stichtag 31.01. abgelöst, Anmeldungen und Bibliotheksschein fest abgehakt, Probeklausuren Makro auf Sonntage gelegt", "y": "Talib hat die Belegungen aus HISinOne geschickt und den Bibliotheksschein in Moodle abgegeben"}, {"d": "2026-12-26", "a": "BiWi II, Wirtschaft II", "w": "Rechenaufgabe, Stufe Geführt: „Prüfen“ ohne Zahl sagt jetzt „Noch keine Zahl eingegeben“ (am Laptop mit Hinweis, dass man einfach lostippt); roter Rahmen verschwindet beim Tippen (`leer` in `task.js`); Kartenschatten liegt nicht mehr auf dem Knopf", "y": "Talib: roter Rahmen ohne Erklärung, unklar, was falsch ist"}, {"d": "2026-12-03", "a": "Wirtschaft II", "w": "„Übernehmen“: Auswahlkarten (`qcRender` in `src/kreuz.js`, nur der Kartenteil, Makro hat keine Kreuzaufgaben) für Verständnisfragen und Wer sagt das?; Tageseinheit mit höchstens vier Schritten (Karten fällig und neu, Fragen gemischt `mixPlan`, Schritt 3 reihum Rechnen jeden zweiten Tag, Alles aufschreiben, Kurzfrage, Grafik; Neu lernen), ehrlich (`sessNext(done)`, auch Kurzfrage, Grafik und Probeklausur zählen erst nach dem Speichern), sparsam (Plantag 21/14/7 Tage vorher: Probeklausur plus fällige Karten, höchstens 3 Tage überfällig, `probeDue`); Rechenaufgaben wie Karten (`task.js` aus BiWi II, Zahlentastatur mit Minus, Schmierzettel weg, Probeklausur mit normaler Tastatur); Abkürzungen zum Antippen (`src/glossary.js`, 14 Kürzel); Alles aufschreiben je Kapitel (`src/dump.js` aus Politik I, ohne Diktieren, unter Üben, im Kapitel und in der Tageseinheit); Prüfskripte in `tools/pruefen/` (Inhalt, Oberfläche, Tageseinheit, Lernplan: etwa 47 Min je Abend bis zum Stichtag); Kap. 2–8 nach Lernprinzip 10: 35 Karten überarbeitet (Anzahl vorne, Leitwort-Zeilen, doppelte Liste in c5-02 weg), 3 geteilt (neu c3-23 evolutionär-institutionelle BIP-Kritik, c3-24 Warenfetisch, c7-14 drei weitere Zweifel an der Geldpolitik), 13 neue Beispielzeilen; Altklausur-Muster: 30 Verständnisfragen umgeschrieben, richtige Antwort jetzt bei 3 von 82 die längste (statt 33; die drei sind Namen, Zahlen und Zeiträume); Oberfläche: Platte „Heute“ hell etwas dunkler (Kontrast 4,35 → AA), Statistik bei 180 % Schrift ohne Überlauf", "y": "Talib: „Übernehmen“"}, {"d": "2026-12-03", "a": "Wirtschaft II", "w": "Muster „Übernehmen aus BiWi II“ vom 23.11. freigegeben (Karten-Bedienung, ruhige Ansicht und Beispielzeilen gelten jetzt als ✓); Lernstand als Punkte `lvlDots` statt „Stufe x von 5“, Etikett „neu“ bzw. „neu", "y": "kennenlernen“ wie in BiWi II; der Rest (Kap. 2–8 nach Lernprinzip 10, Auswahlkarten, Abkürzungen, Tageseinheit, Altklausur-Muster, Rechenaufgaben) folgt mit „Übernehmen“ in einem Chat im Projekt Wirtschaft II, weil Skript und Altklausuren dort liegen · Talib: „ok mach“"}]).
+   4. Claude-Brücke: letzte Logbuch-Einträge dieser App aus CLAUDE.md (build.py ersetzt [{"d": "2026-12-31", "a": "Wirtschaft II", "w": "Dasselbe Muster übernommen: 28 Karten mit Leitwort-Zeilen als Definition plus Beispiel neu geschrieben, Zeichenkarten ruhiger, Rückmeldung ohne Doppeltes, keine Umbrüche mitten im Wort, Beschriftungen in den Klausurgrafiken von den Linien gerückt; Rechnen, Kurzfragen, Essays und Lektionen unverändert", "y": "Talib: nur, wenn es wenig kostet; die übrigen 122 Karten hatten schon die richtige Form"}, {"d": "2026-12-28", "a": "alle", "w": "Letzter Abgleich aller Apps: Politik I und Wirtschaft II bekommen Paukzettel (27 Blätter), „Ausführlich“ als PDF je Sitzung und als Sammeldatei, Auftrag für NotebookLM, roten Faden mit Tempo bis zur Prüfung, Geräte-Abgleich, der zusammenführt, und den neuen Vorab-Check für offene Texte (`check.js`, ohne KI, Prognose nach Schlüsselwörtern; eigene Muster werden zu 90 bzw. 94 % erkannt, fremde zu 1 bis 2 %); Politik I dazu Abkürzungen zum Antippen, Diktieren in Firefox und Statistik je Hälfte; BiWi II dazu „Alles aufschreiben“; in allen Apps kein seitlicher Überlauf mehr bei 180 % Schrift. Verdrehte Aussagen nicht in Wirtschaft II, weil die Klausur keine Wahr/Falsch-Aussagen hat. IDs und Lernstände unverändert", "y": "Talib: alle Apps sollen können, was BiWi II kann, danach will er nur noch lernen; damit sind die wartenden Muster freigegeben"}, {"d": "2026-12-28", "a": "alle", "w": "Countdown (Muster BiWi II) und „Prüfungen und Nachweise“ (Muster Politik I) in alle Apps übernommen; Code gemeinsam in `status.js` (W&G I: wortgleich in der `index.html`), CSS in `design.css`, Daten je App in `APP.count` und `APP.leist`; doppelte Punkte aus den Erledigt-Listen entfernt, Quiz-Stand in Ökonomisches Denken als Kalenderblätter", "y": "Talib hat beide Muster freigegeben"}, {"d": "2026-12-28", "a": "alle", "w": "Prüfungstermine aus HISinOne eingetragen (Politik-Vorlesung 04.02. 15–16 Uhr statt 14 Uhr, Sozialstruktur 11.02. 10:30, Makro 12.02. 12:30 mit 2. Termin 18.03., BiWi II 17.02. zwischen 10:00 und 18:30), Stichtag 31.01. abgelöst, Anmeldungen und Bibliotheksschein fest abgehakt, Probeklausuren Makro auf Sonntage gelegt", "y": "Talib hat die Belegungen aus HISinOne geschickt und den Bibliotheksschein in Moodle abgegeben"}, {"d": "2026-12-26", "a": "BiWi II, Wirtschaft II", "w": "Rechenaufgabe, Stufe Geführt: „Prüfen“ ohne Zahl sagt jetzt „Noch keine Zahl eingegeben“ (am Laptop mit Hinweis, dass man einfach lostippt); roter Rahmen verschwindet beim Tippen (`leer` in `task.js`); Kartenschatten liegt nicht mehr auf dem Knopf", "y": "Talib: roter Rahmen ohne Erklärung, unklar, was falsch ist"}, {"d": "2026-12-03", "a": "Wirtschaft II", "w": "„Übernehmen“: Auswahlkarten (`qcRender` in `src/kreuz.js`, nur der Kartenteil, Makro hat keine Kreuzaufgaben) für Verständnisfragen und Wer sagt das?; Tageseinheit mit höchstens vier Schritten (Karten fällig und neu, Fragen gemischt `mixPlan`, Schritt 3 reihum Rechnen jeden zweiten Tag, Alles aufschreiben, Kurzfrage, Grafik; Neu lernen), ehrlich (`sessNext(done)`, auch Kurzfrage, Grafik und Probeklausur zählen erst nach dem Speichern), sparsam (Plantag 21/14/7 Tage vorher: Probeklausur plus fällige Karten, höchstens 3 Tage überfällig, `probeDue`); Rechenaufgaben wie Karten (`task.js` aus BiWi II, Zahlentastatur mit Minus, Schmierzettel weg, Probeklausur mit normaler Tastatur); Abkürzungen zum Antippen (`src/glossary.js`, 14 Kürzel); Alles aufschreiben je Kapitel (`src/dump.js` aus Politik I, ohne Diktieren, unter Üben, im Kapitel und in der Tageseinheit); Prüfskripte in `tools/pruefen/` (Inhalt, Oberfläche, Tageseinheit, Lernplan: etwa 47 Min je Abend bis zum Stichtag); Kap. 2–8 nach Lernprinzip 10: 35 Karten überarbeitet (Anzahl vorne, Leitwort-Zeilen, doppelte Liste in c5-02 weg), 3 geteilt (neu c3-23 evolutionär-institutionelle BIP-Kritik, c3-24 Warenfetisch, c7-14 drei weitere Zweifel an der Geldpolitik), 13 neue Beispielzeilen; Altklausur-Muster: 30 Verständnisfragen umgeschrieben, richtige Antwort jetzt bei 3 von 82 die längste (statt 33; die drei sind Namen, Zahlen und Zeiträume); Oberfläche: Platte „Heute“ hell etwas dunkler (Kontrast 4,35 → AA), Statistik bei 180 % Schrift ohne Überlauf", "y": "Talib: „Übernehmen“"}]).
    5. Abstände vor der Prüfung (spaceDays), siehe unten.
    6. Symbole der Tableiste (NAV_ICONS), Gestaltung in design.css.
    7. Lernmodus ohne Ablenkung (focusBar): Ansichten aus APP.focus.views und die ganze Tageseinheit blenden Tableiste und „Aa“ aus.
@@ -1155,7 +1371,7 @@ document.addEventListener("keydown",e=>{ if(e.key!=="Escape"||!document.body.cla
   const a=document.activeElement; if(a&&/^(TEXTAREA|INPUT|SELECT)$/.test(a.tagName)) return; const x=document.getElementById("fx"); if(x){ e.preventDefault(); x.click(); } });
 
 /* Claude-Brücke: was zuletzt an dieser App geändert wurde und warum (aus CLAUDE.md, beim Bauen übernommen) */
-const BRUECKE=[{"d": "2026-12-28", "a": "alle", "w": "Letzter Abgleich aller Apps: Politik I und Wirtschaft II bekommen Paukzettel (27 Blätter), „Ausführlich“ als PDF je Sitzung und als Sammeldatei, Auftrag für NotebookLM, roten Faden mit Tempo bis zur Prüfung, Geräte-Abgleich, der zusammenführt, und den neuen Vorab-Check für offene Texte (`check.js`, ohne KI, Prognose nach Schlüsselwörtern; eigene Muster werden zu 90 bzw. 94 % erkannt, fremde zu 1 bis 2 %); Politik I dazu Abkürzungen zum Antippen, Diktieren in Firefox und Statistik je Hälfte; BiWi II dazu „Alles aufschreiben“; in allen Apps kein seitlicher Überlauf mehr bei 180 % Schrift. Verdrehte Aussagen nicht in Wirtschaft II, weil die Klausur keine Wahr/Falsch-Aussagen hat. IDs und Lernstände unverändert", "y": "Talib: alle Apps sollen können, was BiWi II kann, danach will er nur noch lernen; damit sind die wartenden Muster freigegeben"}, {"d": "2026-12-28", "a": "alle", "w": "Countdown (Muster BiWi II) und „Prüfungen und Nachweise“ (Muster Politik I) in alle Apps übernommen; Code gemeinsam in `status.js` (W&G I: wortgleich in der `index.html`), CSS in `design.css`, Daten je App in `APP.count` und `APP.leist`; doppelte Punkte aus den Erledigt-Listen entfernt, Quiz-Stand in Ökonomisches Denken als Kalenderblätter", "y": "Talib hat beide Muster freigegeben"}, {"d": "2026-12-28", "a": "alle", "w": "Prüfungstermine aus HISinOne eingetragen (Politik-Vorlesung 04.02. 15–16 Uhr statt 14 Uhr, Sozialstruktur 11.02. 10:30, Makro 12.02. 12:30 mit 2. Termin 18.03., BiWi II 17.02. zwischen 10:00 und 18:30), Stichtag 31.01. abgelöst, Anmeldungen und Bibliotheksschein fest abgehakt, Probeklausuren Makro auf Sonntage gelegt", "y": "Talib hat die Belegungen aus HISinOne geschickt und den Bibliotheksschein in Moodle abgegeben"}, {"d": "2026-12-26", "a": "BiWi II, Wirtschaft II", "w": "Rechenaufgabe, Stufe Geführt: „Prüfen“ ohne Zahl sagt jetzt „Noch keine Zahl eingegeben“ (am Laptop mit Hinweis, dass man einfach lostippt); roter Rahmen verschwindet beim Tippen (`leer` in `task.js`); Kartenschatten liegt nicht mehr auf dem Knopf", "y": "Talib: roter Rahmen ohne Erklärung, unklar, was falsch ist"}, {"d": "2026-12-03", "a": "Wirtschaft II", "w": "„Übernehmen“: Auswahlkarten (`qcRender` in `src/kreuz.js`, nur der Kartenteil, Makro hat keine Kreuzaufgaben) für Verständnisfragen und Wer sagt das?; Tageseinheit mit höchstens vier Schritten (Karten fällig und neu, Fragen gemischt `mixPlan`, Schritt 3 reihum Rechnen jeden zweiten Tag, Alles aufschreiben, Kurzfrage, Grafik; Neu lernen), ehrlich (`sessNext(done)`, auch Kurzfrage, Grafik und Probeklausur zählen erst nach dem Speichern), sparsam (Plantag 21/14/7 Tage vorher: Probeklausur plus fällige Karten, höchstens 3 Tage überfällig, `probeDue`); Rechenaufgaben wie Karten (`task.js` aus BiWi II, Zahlentastatur mit Minus, Schmierzettel weg, Probeklausur mit normaler Tastatur); Abkürzungen zum Antippen (`src/glossary.js`, 14 Kürzel); Alles aufschreiben je Kapitel (`src/dump.js` aus Politik I, ohne Diktieren, unter Üben, im Kapitel und in der Tageseinheit); Prüfskripte in `tools/pruefen/` (Inhalt, Oberfläche, Tageseinheit, Lernplan: etwa 47 Min je Abend bis zum Stichtag); Kap. 2–8 nach Lernprinzip 10: 35 Karten überarbeitet (Anzahl vorne, Leitwort-Zeilen, doppelte Liste in c5-02 weg), 3 geteilt (neu c3-23 evolutionär-institutionelle BIP-Kritik, c3-24 Warenfetisch, c7-14 drei weitere Zweifel an der Geldpolitik), 13 neue Beispielzeilen; Altklausur-Muster: 30 Verständnisfragen umgeschrieben, richtige Antwort jetzt bei 3 von 82 die längste (statt 33; die drei sind Namen, Zahlen und Zeiträume); Oberfläche: Platte „Heute“ hell etwas dunkler (Kontrast 4,35 → AA), Statistik bei 180 % Schrift ohne Überlauf", "y": "Talib: „Übernehmen“"}, {"d": "2026-12-03", "a": "Wirtschaft II", "w": "Muster „Übernehmen aus BiWi II“ vom 23.11. freigegeben (Karten-Bedienung, ruhige Ansicht und Beispielzeilen gelten jetzt als ✓); Lernstand als Punkte `lvlDots` statt „Stufe x von 5“, Etikett „neu“ bzw. „neu", "y": "kennenlernen“ wie in BiWi II; der Rest (Kap. 2–8 nach Lernprinzip 10, Auswahlkarten, Abkürzungen, Tageseinheit, Altklausur-Muster, Rechenaufgaben) folgt mit „Übernehmen“ in einem Chat im Projekt Wirtschaft II, weil Skript und Altklausuren dort liegen · Talib: „ok mach“"}];
+const BRUECKE=[{"d": "2026-12-31", "a": "Wirtschaft II", "w": "Dasselbe Muster übernommen: 28 Karten mit Leitwort-Zeilen als Definition plus Beispiel neu geschrieben, Zeichenkarten ruhiger, Rückmeldung ohne Doppeltes, keine Umbrüche mitten im Wort, Beschriftungen in den Klausurgrafiken von den Linien gerückt; Rechnen, Kurzfragen, Essays und Lektionen unverändert", "y": "Talib: nur, wenn es wenig kostet; die übrigen 122 Karten hatten schon die richtige Form"}, {"d": "2026-12-28", "a": "alle", "w": "Letzter Abgleich aller Apps: Politik I und Wirtschaft II bekommen Paukzettel (27 Blätter), „Ausführlich“ als PDF je Sitzung und als Sammeldatei, Auftrag für NotebookLM, roten Faden mit Tempo bis zur Prüfung, Geräte-Abgleich, der zusammenführt, und den neuen Vorab-Check für offene Texte (`check.js`, ohne KI, Prognose nach Schlüsselwörtern; eigene Muster werden zu 90 bzw. 94 % erkannt, fremde zu 1 bis 2 %); Politik I dazu Abkürzungen zum Antippen, Diktieren in Firefox und Statistik je Hälfte; BiWi II dazu „Alles aufschreiben“; in allen Apps kein seitlicher Überlauf mehr bei 180 % Schrift. Verdrehte Aussagen nicht in Wirtschaft II, weil die Klausur keine Wahr/Falsch-Aussagen hat. IDs und Lernstände unverändert", "y": "Talib: alle Apps sollen können, was BiWi II kann, danach will er nur noch lernen; damit sind die wartenden Muster freigegeben"}, {"d": "2026-12-28", "a": "alle", "w": "Countdown (Muster BiWi II) und „Prüfungen und Nachweise“ (Muster Politik I) in alle Apps übernommen; Code gemeinsam in `status.js` (W&G I: wortgleich in der `index.html`), CSS in `design.css`, Daten je App in `APP.count` und `APP.leist`; doppelte Punkte aus den Erledigt-Listen entfernt, Quiz-Stand in Ökonomisches Denken als Kalenderblätter", "y": "Talib hat beide Muster freigegeben"}, {"d": "2026-12-28", "a": "alle", "w": "Prüfungstermine aus HISinOne eingetragen (Politik-Vorlesung 04.02. 15–16 Uhr statt 14 Uhr, Sozialstruktur 11.02. 10:30, Makro 12.02. 12:30 mit 2. Termin 18.03., BiWi II 17.02. zwischen 10:00 und 18:30), Stichtag 31.01. abgelöst, Anmeldungen und Bibliotheksschein fest abgehakt, Probeklausuren Makro auf Sonntage gelegt", "y": "Talib hat die Belegungen aus HISinOne geschickt und den Bibliotheksschein in Moodle abgegeben"}, {"d": "2026-12-26", "a": "BiWi II, Wirtschaft II", "w": "Rechenaufgabe, Stufe Geführt: „Prüfen“ ohne Zahl sagt jetzt „Noch keine Zahl eingegeben“ (am Laptop mit Hinweis, dass man einfach lostippt); roter Rahmen verschwindet beim Tippen (`leer` in `task.js`); Kartenschatten liegt nicht mehr auf dem Knopf", "y": "Talib: roter Rahmen ohne Erklärung, unklar, was falsch ist"}, {"d": "2026-12-03", "a": "Wirtschaft II", "w": "„Übernehmen“: Auswahlkarten (`qcRender` in `src/kreuz.js`, nur der Kartenteil, Makro hat keine Kreuzaufgaben) für Verständnisfragen und Wer sagt das?; Tageseinheit mit höchstens vier Schritten (Karten fällig und neu, Fragen gemischt `mixPlan`, Schritt 3 reihum Rechnen jeden zweiten Tag, Alles aufschreiben, Kurzfrage, Grafik; Neu lernen), ehrlich (`sessNext(done)`, auch Kurzfrage, Grafik und Probeklausur zählen erst nach dem Speichern), sparsam (Plantag 21/14/7 Tage vorher: Probeklausur plus fällige Karten, höchstens 3 Tage überfällig, `probeDue`); Rechenaufgaben wie Karten (`task.js` aus BiWi II, Zahlentastatur mit Minus, Schmierzettel weg, Probeklausur mit normaler Tastatur); Abkürzungen zum Antippen (`src/glossary.js`, 14 Kürzel); Alles aufschreiben je Kapitel (`src/dump.js` aus Politik I, ohne Diktieren, unter Üben, im Kapitel und in der Tageseinheit); Prüfskripte in `tools/pruefen/` (Inhalt, Oberfläche, Tageseinheit, Lernplan: etwa 47 Min je Abend bis zum Stichtag); Kap. 2–8 nach Lernprinzip 10: 35 Karten überarbeitet (Anzahl vorne, Leitwort-Zeilen, doppelte Liste in c5-02 weg), 3 geteilt (neu c3-23 evolutionär-institutionelle BIP-Kritik, c3-24 Warenfetisch, c7-14 drei weitere Zweifel an der Geldpolitik), 13 neue Beispielzeilen; Altklausur-Muster: 30 Verständnisfragen umgeschrieben, richtige Antwort jetzt bei 3 von 82 die längste (statt 33; die drei sind Namen, Zahlen und Zeiträume); Oberfläche: Platte „Heute“ hell etwas dunkler (Kontrast 4,35 → AA), Statistik bei 180 % Schrift ohne Überlauf", "y": "Talib: „Übernehmen“"}];
 function bridgeBlock(){
   if(!BRUECKE.length) return "";
   const f=s=>{ const [y,m,d]=s.split("-"); return +d+"."+(+m)+"."; };
@@ -1189,7 +1405,9 @@ function spaceDays(d,T){
 const nb=s=>String(s).replace(/(\d) (%|€|Prozentpunkte|Punkte|P\.|Tage|Minuten)/g,"$1&nbsp;$2");
 const subsup=s=>s.replace(/([A-Za-zΠ*])\^([A-Za-z]+)/g,"$1<sup>$2</sup>").replace(/([A-Za-zΠ])_([A-Za-zΠ]{1,8})/g,"$1<sub>$2</sub>");
 const quietParens=s=>s.replace(/\(([^()]{2,})\)/g,(m,x)=>/^[A-Za-zÄÖÜäöüß„]/.test(x)&&/[A-Za-zÄÖÜäöüß]{3,}/.test(x)&&!/[=+−·<>\/]/.test(x)?`<span class="pz">(${x})</span>`:m);
-const inl=s=>quietParens(subsup(nb(String(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>"))));
+/* Kurze Abkürzungen kleben an ihrer Zahl, Zahl und Einheit bleiben zusammen (wie in fig.js der anderen Apps) */
+const nbx=s=>String(s).replace(/\b(S\.|Art\.|Abs\.|Kap\.|Nr\.|Abschnitt|Abschnitte|Kapitel|Folie|Folien|Tabelle|Sitzung|Block|Lektion|Phase|Stufe|Typ) (\d)/g,"$1\u00a0$2").replace(/\b(z|d|u|i|o)\. ?(B|h|a|d|R|Ä)\./g,"$1.\u00a0$2.").replace(/(\d) (%|f\.|ff\.|Mio\.|Mrd\.|Euro)/g,"$1\u00a0$2").replace(/(\d)[–-](?=\d)/g,"$1\u2060–\u2060").replace(/\b([A-ZÄÖÜ]{1,3})-(?=[A-Za-zÄÖÜäöü])/g,"$1-\u2060");
+const inl=s=>quietParens(subsup(nb(nbx(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>"))));
 const fx=s=>subsup(nb(s));
 const TERM=/^([^:=⇒]{1,42}): (.+)$/;
 function cmp(rows){
@@ -1741,7 +1959,7 @@ const CARDS={5:[
  {id:"c5-03", f:"Antizyklische vs. prozyklische Fiskalpolitik", b:"| | Antizyklisch | Prozyklisch\n| Wirkung | gleicht Schwankungen aus | verstärkt den Konjunkturverlauf\n| Im Abschwung | expansiv: mehr ausgeben, Steuern senken | z. B. Ausgaben kürzen\n| Im Boom | restriktiv: weniger ausgeben, Steuern erhöhen | zusätzlich anheizen"},
  {id:"c5-04", f:"Budgetsaldo im Modell", b:"$ BS = T − G\nT: Einnahmen aus Steuern und Abgaben\nG: Staatsausgaben für Güter und Dienstleistungen\nPositiv: Überschuss\nNegativ: Defizit"},
  {id:"c5-05", f:"Wo werden Transfers wie Arbeitslosengeld im Modell verbucht?", b:"Als **geringere Einnahmen T**, nicht als höheres G.\nG ist nur die staatliche Nachfrage nach Konsum- und Investitionsgütern.\nBeispiel: Steigt das Bürgergeld, sinkt im Modell T, G bleibt gleich. Baut der Staat eine Schule, steigt G."},
- {id:"c5-06", f:"Automatischer Stabilisator: Definition und Beispiel", b:"Was: Einnahmen oder Ausgaben, die **ohne Beschluss** mit der Konjunktur (dem Auf und Ab der Wirtschaft) schwanken und sie dämpfen\nBeispiele: Bürgergeld bzw. Arbeitslosenunterstützung, Steuereinnahmen\nFolge: Im Abschwung steigt das Defizit von selbst, im Aufschwung sinkt es."},
+ {id:"c5-06", f:"Was ist ein automatischer Stabilisator?", b:"Einnahmen oder Ausgaben, die **ohne Beschluss** mit der Konjunktur (dem Auf und Ab der Wirtschaft) schwanken und sie **dämpfen**. Im Abschwung steigt das Defizit von selbst, im Aufschwung sinkt es.\nBeispiele: Bürgergeld bzw. Arbeitslosenunterstützung, Steuereinnahmen"},
  {id:"c5-07", f:"Diskretionäre Fiskalpolitik", b:"**Fallweise** politisch beschlossene Maßnahmen.\nBeispiele: ein Konjunkturprogramm, die Energiepreispauschale\nGegenstück: automatische Stabilisatoren, die ohne Beschluss wirken"},
  {id:"c5-08", f:"Warum ist die Staatsquote deutlich höher als G/BIP?", b:"Die Staatsquote umfasst **vier** Ausgabenarten, G ist nur eine davon:\n- Güter und Dienstleistungen (das ist G)\n- Transfers (z. B. Renten)\n- Subventionen (Zuschüsse an Firmen)\n- Zinsen"},
  {id:"c5-09", f:"Staatsausgabenmultiplikator: Formel und Bedeutung", b:"$ ΔY = 1/(1 − c₁) · ΔG\nBedeutung: Um so viel steigt Y*, wenn G um 1 steigt.\nGrößer als 1, weil zusätzliches Einkommen teilweise wieder konsumiert wird.\nBeispiel: c₁ = 0,8 ⇒ Multiplikator 5"},
@@ -1757,9 +1975,9 @@ const CARDS={5:[
  {id:"c5-19", f:"Investitionsfalle", b:"Die Investitionen reagieren wegen **pessimistischer Erwartungen** nicht auf den Zins.\nIm i/Y-Diagramm ist die Nachfragekurve **senkrecht**: Eine niedrigere Zinslinie ändert den Output nicht.\nAusweg: nur Fiskalpolitik"},
  {id:"c5-20", f:"Warum können nicht alle Länder Exportüberschüsse erzielen?", b:"Die Nettoexporte der Welt summieren sich **immer zu null**: Der Überschuss des einen ist das Defizit des anderen.\nStreben alle Überschüsse an, entsteht ein weltweiter Nachfragemangel mit Arbeitslosigkeit."},
  {id:"c5-21", f:"Verdrängung vs. Mitziehen (Crowding-out vs. Crowding-in)", b:"| | Verdrängung | Mitziehen\n| Sicht | neoklassisch | keynesianisch\n| Kapazitäten | voll ausgelastet | unterausgelastet (Maschinen und Arbeitskräfte stehen teilweise still)\n| Wirkung von Staatsausgaben | verdrängen private Ausgaben | ziehen über den Multiplikator private Ausgaben mit"},
- {id:"c5-22", f:"Ricardianische Äquivalenz (Neuklassik)", b:"1. Der Staat gibt mehr aus und finanziert das mit Krediten.\n2. Rationale Haushalte erwarten dafür künftige Steuererhöhungen.\n3. Sie sparen schon heute mehr, der Konsum sinkt.\nFolge: Der Multiplikator sinkt, im Extremfall auf null."},
- {id:"c5-23", f:"Schuldenbremse: was ist begrenzt?", b:"Begrenzt: das **strukturelle** Defizit des Bundes auf 0,35 % des BIP (das Defizit, das auch bei normaler Konjunktur bliebe)\nErlaubt: **konjunkturelle** Defizite (durch einen Abschwung entstanden)\nProblem: Das Potenzial und damit die Output-Lücke sind nicht beobachtbar. Die Einordnung hängt von Schätzungen ab."},
- {id:"c5-24", f:"Hysterese: was und zwei Gründe", b:"Was: Eine anhaltende Konjunkturschwäche senkt das **Produktionspotenzial dauerhaft**.\nGrund 1: Langzeitarbeitslose verlieren Qualifikationen.\nGrund 2: Unternehmen stellen Investitionen zurück.\nFolge: Aus einem konjunkturellen wird ein strukturelles Problem."},
+ {id:"c5-22", f:"Ricardianische Äquivalenz: Warum verpufft das Konjunkturprogramm? (Neuklassik)", b:"1. Der Staat gibt mehr aus und finanziert das mit **Krediten**.\n2. Rationale Haushalte erwarten dafür künftige **Steuererhöhungen**.\n3. Sie **sparen** schon heute mehr, der Konsum sinkt.\nMerke: Der **Multiplikator sinkt**, im Extremfall auf null."},
+ {id:"c5-23", f:"Schuldenbremse: Was ist begrenzt, was erlaubt?", b:"Begrenzt: das **strukturelle** Defizit des Bundes auf 0,35 % des BIP (das Defizit, das auch bei normaler Konjunktur bliebe)\nErlaubt: **konjunkturelle** Defizite (durch einen Abschwung entstanden)\nMerke: Das Potenzial und damit die Output-Lücke sind **nicht beobachtbar**. Die Einordnung hängt von Schätzungen ab."},
+ {id:"c5-24", f:"Was ist Hysterese, und welche zwei Gründe hat sie?", b:"Eine anhaltende Konjunkturschwäche senkt das **Produktionspotenzial dauerhaft**. Aus einem konjunkturellen wird ein strukturelles Problem.\n1. Langzeitarbeitslose **verlieren Qualifikationen**.\n2. Unternehmen **stellen Investitionen zurück**."},
  {id:"c5-25", f:"Grenzen der Geldpolitik und wie man sie auflöst", b:"Nominalzinsfalle: Der Zins ist schon bei null, real aber noch zu hoch.\nInvestitionsfalle: Die Investitionen reagieren nicht auf den Zins.\nAuflösung: **expansive Fiskalpolitik**, sie verschiebt die Nachfragekurve nach rechts."}
 ]};
 
@@ -2262,11 +2480,11 @@ CARDS[1]=[
 ];
 CARDS[2]=[
  {id:"c2-01", f:"Nenne zwei Strom- und eine Bestandsgröße.", b:"Ströme (pro Zeitraum): BIP, Konsum, Investitionen, Exporte, Löhne, Haushaltsdefizit\nBestände (zu einem Zeitpunkt): Staatsverschuldung, Vermögen der Haushalte, Kapitalstock (Maschinen, Gebäude, Infrastruktur)"},
- {id:"c2-02", f:"Was sind volkswirtschaftliche Identitäten?", b:"Was: Gleichungen, die **immer gelten**, unabhängig von der Theorie\nGrenze: Sie sagen nichts über Kausalität (was was verursacht).\nIdentität: z. B. Y = C + I + G + (X − M)\nVerhaltensgleichung (ergänzt die Theorie): z. B. die Konsumfunktion C = c₀ + c₁Y"},
+ {id:"c2-02", f:"Was sind volkswirtschaftliche Identitäten?", b:"Gleichungen, die **immer gelten**, unabhängig von der Theorie. Sie sagen nichts über **Kausalität** (was was verursacht).\nBeispiel: Y = C + I + G + (X − M) ist eine Identität. Die Konsumfunktion C = c₀ + c₁Y ist dagegen eine Verhaltensgleichung und ergänzt die Theorie."},
  {id:"c2-03", f:"Die drei Definitionen von Y", b:"Y^A: Angebot, der Marktwert der im Inland produzierten Güter\nY^N: Nachfrage nach im Inland produzierten Gütern\nY^VT: Verteilung, das Bruttonationaleinkommen aller Inländer:innen"},
  {id:"c2-04", f:"Reales vs. nominales BIP", b:"Nominal: zu laufenden Preisen\nReal: in Preisen eines Basisjahres (die Inflation ist herausgerechnet)\n$ reales Wachstum ≈ nominales Wachstum − Inflation\nBeispiel: Die Mensa verkauft gleich viele Essen, aber jedes kostet 10 % mehr: Umsatz nominal +10 %, real ±0."},
  {id:"c2-05", f:"Brutto vs. netto", b:"$ netto = brutto − Abschreibungen\nAbschreibungen: Wertverlust von Maschinen und Gebäuden durch Alterung\nDie Vorlesung nutzt das Bruttokonzept."},
- {id:"c2-06", f:"Drei Gründe, warum der Vergleich realer BIPs über lange Zeit schwierig ist", b:"- Preise, Mengen und Qualität ändern sich.\n- Neue Produkte kommen hinzu, alte verschwinden.\n- Die Digitalisierung erschwert die Messung (z. B. beim Smartphone).\nFolge: Je nach Methode ergeben sich stark unterschiedliche Wachstumsraten, im Beispiel der Vorlesung 0,35 % oder 4,6 % pro Jahr."},
+ {id:"c2-06", f:"Drei Gründe, warum der Vergleich realer BIPs über lange Zeit schwierig ist", b:"1. Preise, Mengen und **Qualität** ändern sich.\n2. **Neue Produkte** kommen hinzu, alte verschwinden.\n3. Die **Digitalisierung** erschwert die Messung (z. B. beim Smartphone).\nBeispiel der Vorlesung: Je nach Methode wächst die Wirtschaft 0,35 % oder 4,6 % pro Jahr."},
  {id:"c2-07", f:"Entstehungsseite", b:"$ Y^A = (Y/H) · H\nY/H: Produktivität, also Output je Arbeitsstunde\nH: gearbeitete Stunden"},
  {id:"c2-08", f:"Verwendungsseite", b:"$ Y^N = C + I + G + (X − M)\nC: privater Konsum\nI: private Investitionen\nG: Staatsausgaben für Güter und Dienstleistungen\nX − M: Nettoexporte (Exporte minus Importe)"},
  {id:"c2-09", f:"Verteilungsseite: funktional und sektoral", b:"Funktional (nach Einkommensart):\n$ Y = W + Π\nSektoral (nach Sektoren):\n$ Y = Y_HH + Y_F + Y_St\nW: Löhne\nΠ: Gewinne"},
@@ -2285,30 +2503,30 @@ CARDS[2]=[
  {id:"c2-22", f:"Entkopplung vs. Wachstumsrücknahme (Decoupling vs. Degrowth)", b:"$ CO₂ = (CO₂/Y) · Y\n| | Entkopplung | Wachstumsrücknahme\n| Hebel | CO₂-Intensität (Emissionen je Euro BIP) senken | weniger produzieren\n| Wachstum | bleibt möglich | wird bewusst begrenzt, z. B. durch Arbeitszeitverkürzung"}
 ];
 CARDS[3]=[
- {id:"c3-01", f:"BIP-Kritik: neoklassisch", b:"Ziel: Das BIP soll Wohlfahrt (das Wohlergehen der Menschen) messen.\nProblem: Externalitäten fehlen. Beispiel: Die Reparatur von Umweltschäden erhöht das BIP.\nProblem: Monopolpreise (überhöhte Preise mangels Konkurrenz) überschätzen die Wohlfahrt."},
- {id:"c3-02", f:"BIP-Kritik: keynesianisch", b:"Ziel: Das BIP soll die beschäftigungswirksame Nachfrage messen (Ausgaben, für die tatsächlich gearbeitet wird).\nProblem: Es enthält Komponenten ohne echte Geldausgaben.\n- imputierte Mieten für selbst genutztes Wohneigentum\n- impliziter Konsum von Finanzdienstleistungen (der Zinsverzicht beim Girokonto zählt als Kauf von Bankdienstleistungen)"},
- {id:"c3-03", f:"BIP-Kritik: klassisch/marxistisch", b:"Ziel: Das BIP soll die Verteilung zwischen Klassen zeigen.\nProblem: Der Finanzsektor ist unproduktiv, er verschiebt nur Werte.\nProblem: Kapitaleinkommen (z. B. Zinsen, Dividenden) sind leistungslose Renten, keine Faktoreinkommen (Bezahlung für einen Beitrag zur Produktion)."},
- {id:"c3-04", f:"BIP-Kritik: feministisch", b:"Ziel: Das BIP soll die gesamte ökonomische Arbeit erfassen.\nProblem: Unbezahlte Sorgearbeit fehlt, ihre Produktivität ist kaum messbar.\nBeispiel: Eigentümer:innen zahlen sich fiktive Miete, aber niemand bekommt Lohn für Kinderbetreuung."},
- {id:"c3-05", f:"BIP-Kritik: ökologisch", b:"Problem: Die Einbettung ins Ökosystem fehlt.\nProblem: Luxuskonsum zählt wie Grundbedarf."},
- {id:"c3-23", f:"BIP-Kritik: evolutionär-institutionell", b:"Problem: Positionaler Konsum (Statussymbole wie Luxusuhren) erhöht im Aggregat die Wohlfahrt nicht.\nBeispiel: Teure Markenschuhe bringen auf dem Schulhof nur Status, solange nicht alle sie haben."},
- {id:"c3-06", f:"Saysches Gesetz", b:"„Das Angebot schafft sich seine eigene Nachfrage.“\n- Konsum ist direkt Nachfrage.\n- Ersparnis wird über den Zins zu Investitionen.\nFolge: Ein allgemeiner Nachfragemangel ist ausgeschlossen."},
+ {id:"c3-01", f:"Neoklassische BIP-Kritik: Was misst das BIP falsch?", b:"Es soll die **Wohlfahrt** messen (das Wohlergehen der Menschen). Aber **Externalitäten** fehlen, und **Monopolpreise** (überhöht mangels Konkurrenz) lassen die Wohlfahrt zu groß aussehen.\nBeispiel: Die Reparatur von Umweltschäden erhöht das BIP."},
+ {id:"c3-02", f:"Keynesianische BIP-Kritik: Was misst das BIP falsch?", b:"Es soll die **beschäftigungswirksame Nachfrage** messen, also Ausgaben, für die tatsächlich gearbeitet wird. Es enthält aber Teile **ohne echte Geldausgaben**:\n- **imputierte Mieten** für selbst genutztes Wohneigentum\n- **impliziter Konsum** von Finanzdienstleistungen (der Zinsverzicht beim Girokonto zählt als Kauf von Bankdienstleistungen)"},
+ {id:"c3-03", f:"Klassisch-marxistische BIP-Kritik: Was misst das BIP falsch?", b:"Es soll die **Verteilung zwischen Klassen** zeigen. Aber der **Finanzsektor** ist unproduktiv, er verschiebt nur Werte. Und Kapitaleinkommen sind **leistungslose Renten**, keine Faktoreinkommen (Bezahlung für einen Beitrag zur Produktion).\nBeispiel: Zinsen und Dividenden"},
+ {id:"c3-04", f:"Feministische BIP-Kritik: Was fehlt im BIP?", b:"Die **unbezahlte Sorgearbeit**. Das BIP soll die gesamte ökonomische Arbeit erfassen, aber die Produktivität von Sorgearbeit ist kaum messbar.\nBeispiel: Eigentümer:innen zahlen sich fiktive Miete, aber niemand bekommt Lohn für Kinderbetreuung."},
+ {id:"c3-05", f:"Ökologische BIP-Kritik: Was fehlt im BIP?", b:"Die **Einbettung ins Ökosystem**. Außerdem zählt **Luxuskonsum** wie Grundbedarf."},
+ {id:"c3-23", f:"Evolutionär-institutionelle BIP-Kritik: Was stört am Konsum im BIP?", b:"**Positionaler Konsum** (Statussymbole wie Luxusuhren) erhöht im Aggregat die Wohlfahrt **nicht**.\nBeispiel: Teure Markenschuhe bringen auf dem Schulhof nur Status, solange nicht alle sie haben."},
+ {id:"c3-06", f:"Was besagt das Saysche Gesetz?", b:"„Das **Angebot** schafft sich seine eigene **Nachfrage**.“ Konsum ist direkt Nachfrage, Ersparnis wird über den **Zins** zu Investitionen. Ein allgemeiner **Nachfragemangel** ist deshalb ausgeschlossen."},
  {id:"c3-07", f:"Wie verhindert der Zinsmechanismus in der Neoklassik einen Nachfragemangel?", b:"1. Mehr Ersparnis senkt den Zins.\n2. Mehr Investitionen werden rentabel (lohnen sich).\n3. Das geht weiter, bis I = S.\nJedes Einkommen wird so direkt oder indirekt nachfragewirksam."},
  {id:"c3-08", f:"Hierarchie der Märkte: Neoklassik vs. Keynes", b:"| | Neoklassik | Keynes\n| Bestimmt Y | Arbeitsmarkt | Gütermarkt\n| Finanzmarkt | koordiniert Sparen und Investieren | koordiniert nicht\n| Übrige Märkte | Gütermarkt passiv | Arbeitsmarkt folgt dem Gütermarkt"},
- {id:"c3-09", f:"Neoklassische Sicht auf Arbeitslosigkeit", b:"Ursache: zu hohe Löhne auf dem Arbeitsmarkt, etwa durch Mindestlohn, Gewerkschaften oder Sozialleistungen\nLösung: Deregulierung (Abbau von Regeln wie Mindestlohn oder Kündigungsschutz)"},
- {id:"c3-10", f:"Verdrängung (Crowding-out)", b:"Sicht: neoklassisch. Die Produktion Y ist durch Arbeitskräfte und Technik begrenzt (angebotsseitig vorgegeben).\nFolge: Höhere Staatsausgaben **verdrängen** privaten Konsum oder private Investitionen.\nMechanismus: Der Staat beansprucht Ersparnis, der Zins steigt."},
- {id:"c3-11", f:"Mitziehen (Crowding-in)", b:"Sicht: keynesianisch. Die Kapazitäten sind unterausgelastet (Maschinen und Arbeitskräfte stehen teilweise still).\nFolge: Staatsausgaben **ziehen** über den Multiplikator privaten Konsum und private Investitionen **mit**.\nBeispiel der Vorlesung: Staat +5, BIP +10, also Multiplikator 2"},
+ {id:"c3-09", f:"Neoklassik: Woher kommt Arbeitslosigkeit, und was hilft?", b:"Aus **zu hohen Löhnen** auf dem Arbeitsmarkt, etwa durch Mindestlohn, Gewerkschaften oder Sozialleistungen. Die Lösung heißt **Deregulierung** (Abbau von Regeln wie Mindestlohn oder Kündigungsschutz)."},
+ {id:"c3-10", f:"Was ist Verdrängung (Crowding-out)?", b:"Höhere Staatsausgaben **verdrängen** privaten Konsum oder private Investitionen: Der Staat beansprucht Ersparnis, der **Zins steigt**. Das ist die neoklassische Sicht, denn dort ist die Produktion Y durch Arbeitskräfte und Technik begrenzt (angebotsseitig vorgegeben)."},
+ {id:"c3-11", f:"Was ist Mitziehen (Crowding-in)?", b:"Staatsausgaben **ziehen** über den **Multiplikator** privaten Konsum und private Investitionen **mit**. Das ist die keynesianische Sicht, denn dort sind die Kapazitäten unterausgelastet (Maschinen und Arbeitskräfte stehen teilweise still).\nBeispiel der Vorlesung: Staat +5, BIP +10, also Multiplikator 2"},
  {id:"c3-12", f:"Vier Grundsätze der Sozialphilosophie der Neoklassik", b:"- Einkommen entsprechen der Grenzproduktivität: Jede:r verdient, was sie oder er zur Produktion beiträgt.\n- Staatliche Aktivität verdrängt private.\n- Freihandel steigert die Wohlfahrt (komparative Vorteile).\n- Individuelle Freiheit ist das höchste Ziel."},
  {id:"c3-13", f:"Das Keynes'sche Sparparadox", b:"1. Alle wollen mehr sparen, die Nachfrage sinkt.\n2. Über den Multiplikator fallen die Einkommen.\n3. Am Ende wird nicht mehr gespart: S = I bleibt gleich.\nIndividuell vernünftig, gesamtwirtschaftlich kontraproduktiv.\nBeispiel: Alle Familien im Ort sparen auf einmal, Eisdiele und Kino verlieren Umsatz, ihre Beschäftigten verdienen weniger und sparen weniger."},
  {id:"c3-14", f:"Inwiefern bestimmen bei Keynes die Investitionen die Ersparnis?", b:"1. Höhere Investitionen erhöhen über den Multiplikator das Einkommen.\n2. Vom höheren Einkommen wird ein Teil gespart.\n3. Das geht weiter, bis S = I.\nKausalität: I → S"},
  {id:"c3-15", f:"Monetäre Produktionswirtschaft (Keynes) vs. reale Tauschwirtschaft (Neoklassik)", b:"| | Neoklassik | Keynes\n| Geld | ein Schleier: erleichtert nur den Tausch | kann gehortet werden (bleibt auf dem Konto liegen), ohne Produktion zu schaffen\n| Unsicherheit | – | fundamental: Die Zukunft ist nicht berechenbar.\n| Finanzmärkte | koordinieren Sparen und Investieren | koordinieren nicht"},
  {id:"c3-16", f:"Fünf Grundsätze der Sozialphilosophie von Keynes", b:"- relativ gleichmäßige Einkommensverteilung\n- starker öffentlicher Sektor\n- regulierte Finanzmärkte\n- internationale Kooperation gegen Exportüberschüsse\n- langfristig: Überwindung der Knappheit und Arbeitszeitverkürzung"},
- {id:"c3-17", f:"Keynes 1930: „Wirtschaftliche Möglichkeiten für unsere Enkelkinder“", b:"Prognose: massive Arbeitszeitverkürzung, drei Stunden Arbeit am Tag\nGrund: Sind die materiellen Bedürfnisse befriedigt, wird aus sozialen Gründen weniger gearbeitet.\nIn neoklassischer Sprache: Der Einkommenseffekt dominiert den Substitutionseffekt."},
+ {id:"c3-17", f:"Keynes 1930, „Enkelkinder“: Was sagt er voraus?", b:"Eine massive **Arbeitszeitverkürzung** auf drei Stunden am Tag. Sind die materiellen Bedürfnisse befriedigt, wird aus sozialen Gründen weniger gearbeitet.\nMerke: Neoklassisch gesagt überwiegt der **Einkommenseffekt** den Substitutionseffekt. Der Text heißt „Wirtschaftliche Möglichkeiten für unsere Enkelkinder“."},
  {id:"c3-18", f:"Drei Gemeinsamkeiten der Klassik", b:"- Analyse von Klassen statt Individuen\n- Arbeitswertlehre: Der Wert einer Ware bemisst sich an der nötigen Arbeitszeit.\n- Rente als leistungsloses Einkommen (z. B. Pacht für Land)\nVertreter: Smith, Ricardo, Malthus, Marx"},
  {id:"c3-19", f:"Ausbeutung und Mehrwert bei Marx", b:"Ausbeutung: Arbeiter:innen produzieren mehr Wert, als sie als Lohn erhalten.\nMehrwert: der Überschuss über den Lohn. Ihn eignen sich die Kapitalist:innen an und investieren ihn (Akkumulation)."},
- {id:"c3-20", f:"Entfremdung bei Marx", b:"Was: Arbeiter:innen besitzen die Produktionsmittel (Fabriken, Maschinen) nicht.\nFolge: Der Überschuss ihrer Arbeit wird ihnen genommen."},
+ {id:"c3-20", f:"Was heißt Entfremdung bei Marx?", b:"Arbeiter:innen **besitzen die Produktionsmittel nicht** (Fabriken, Maschinen). Der **Überschuss** ihrer Arbeit wird ihnen genommen."},
  {id:"c3-24", f:"Warenfetisch bei Marx", b:"Die eigenen Produkte erscheinen als fremde, beherrschende Macht.\nBeispiel: Marktpreise und Konkurrenz wirken wie Naturgesetze, obwohl Menschen sie hervorbringen."},
  {id:"c3-21", f:"Warum sind Investitionen bei Marx Ausdruck der Ausbeutung?", b:"Arbeiter:innen produzieren Konsum- **und** Investitionsgüter.\nVon ihrem Lohn kaufen sie aber nur Konsumgüter (W = C).\nDer Rest gehört den Kapitalist:innen:\n$ I = Π = S"},
- {id:"c3-22", f:"Ricardo: Wirkung steigender Renten", b:"Annahme: gegebene Produktion, Löhne am Existenzminimum (Subsistenzlöhne)\nFolge: Steigt die Rente (Pacht), sinken Gewinne und Investitionen.\nBeispiel: Pacht 25 → 35, Investitionen 25 → 15\nFolgerung: Politik für die Kapitalisten, gegen die Großgrundbesitzer"}
+ {id:"c3-22", f:"Ricardo: Was passiert, wenn die Renten steigen?", b:"Steigt die **Rente** (Pacht), sinken **Gewinne und Investitionen**. Das gilt bei gegebener Produktion und Löhnen am Existenzminimum (Subsistenzlöhne). Ricardo folgert: Politik **für die Kapitalisten**, gegen die Großgrundbesitzer.\nBeispiel: Pacht 25 → 35, Investitionen 25 → 15"}
 ];
 CARDS[4]=[
  {id:"c4-01", f:"Konsumfunktion im keynesianischen Modell", b:"$ C = c₀ + c₁Y\nc₀: **autonomer Konsum** (unabhängig vom Einkommen)\nc₁: **marginale Konsumneigung**, der Anteil jedes zusätzlichen Euros, der ausgegeben wird (zwischen 0 und 1)"},
@@ -2434,7 +2652,7 @@ check:[
 ]});
 CARDS[1].push(
  {id:"c1-14", f:"Homo oeconomicus", b:"Der **wirtschaftende Mensch**: handelt rational und eigennützig, wägt Nutzen und Kosten ab und maximiert seinen Nutzen.\nMenschenbild der Neoklassik.\nBeispiel: Ein Schüler lernt nur so viel, wie sich der Notengewinn gegenüber der Freizeit lohnt."},
- {id:"c1-15", f:"Grenzproduktivität der Arbeit und Arbeitsnachfrage", b:"Grenzproduktivität: zusätzlicher Output je zusätzlicher Arbeitsstunde, sinkt mit mehr Arbeit\nRegel: Unternehmen stellen ein, solange der Reallohn w/p (Lohn geteilt durch Preisniveau) nicht über der Grenzproduktivität liegt.\nFolge: Die Arbeitsnachfrage fällt, wenn der Reallohn steigt.\nBeispiel: Ein Café stellt die dritte Aushilfe nur ein, wenn sie mindestens so viel zusätzlich erwirtschaftet, wie sie real kostet."},
+ {id:"c1-15", f:"Wann stellen Unternehmen Arbeit ein? (Grenzproduktivität)", b:"Solange der **Reallohn w/p** (Lohn geteilt durch Preisniveau) nicht über der **Grenzproduktivität** liegt, also dem zusätzlichen Output je zusätzlicher Arbeitsstunde. Sie sinkt mit mehr Arbeit. Steigt der Reallohn, **fällt die Arbeitsnachfrage**.\nBeispiel: Ein Café stellt die dritte Aushilfe nur ein, wenn sie mindestens so viel zusätzlich erwirtschaftet, wie sie real kostet."},
  {id:"c1-16", f:"Einkommens- vs. Substitutionseffekt beim Arbeitsangebot", b:"| | Substitutionseffekt | Einkommenseffekt\n| Logik | Freizeit wird teurer | Man ist reicher\n| Folge | mehr arbeiten | weniger arbeiten\nKeynes erwartete langfristig, dass der Einkommenseffekt überwiegt.\nBeispiel: Steigt die Vergütung, übernimmt eine Lehrkraft mehr Vertretungsstunden (Substitution) oder reduziert ihr Deputat (Einkommen)."},
  {id:"c1-17", f:"Lebenszyklushypothese", b:"Konsum richtet sich nach dem **erwarteten Lebenseinkommen**, nicht nach dem laufenden.\nNeoklassische Gegenposition zur keynesianischen Konsumfunktion C = c₀ + c₁Y.\nBeispiel: Eine Studentin leiht sich Geld, weil sie später mehr verdienen wird."},
  {id:"c1-18", f:"Komparative Kostenvorteile", b:"Jedes Land spezialisiert sich auf das, was es **relativ** am günstigsten produziert.\nGrundlage der neoklassischen Position: Freihandel steigert die Wohlfahrt.\nBeispiel Ricardo: England Tuch, Portugal Wein, obwohl Portugal beides billiger herstellen konnte."},
@@ -2605,13 +2823,13 @@ check:[{q:"Wie hängen in den USA Ungleichheit und Krise 2007 zusammen?", o:["Di
 ];
 
 CARDS[6]=[
- {id:"c6-01", f:"Wie entstehen Lohn-Preis-Spiralen?", b:"1. Die Beschäftigung liegt über dem Gleichgewicht (NAIRU).\n2. Arbeitnehmer:innen fordern die erwartete Inflation plus die Reallohnlücke (Differenz zwischen gefordertem und gezahltem Reallohn).\n3. Die Unternehmen erhöhen die Preise entsprechend.\nFolge: Die Inflation beschleunigt sich, die Reallöhne bleiben konstant."},
+ {id:"c6-01", f:"Wie entstehen Lohn-Preis-Spiralen?", b:"1. Die Beschäftigung liegt über dem Gleichgewicht (**NAIRU**).\n2. Arbeitnehmer:innen fordern die **erwartete Inflation** plus die **Reallohnlücke** (Differenz zwischen gefordertem und gezahltem Reallohn).\n3. Die Unternehmen erhöhen die **Preise** entsprechend.\nMerke: Die Inflation **beschleunigt** sich, die Reallöhne bleiben konstant."},
  {id:"c6-02", f:"Neoklassische Synthese: Grundidee", b:"| | Kurze Frist | Lange Frist\n| Sicht | keynesianisch | neoklassisch (flexible Preise, S bestimmt I)\nVertreter: Samuelson, Hicks\nZeit: Mainstream von 1945 bis Anfang der 1970er"},
  {id:"c6-03", f:"Ursprüngliche und modifizierte Phillips-Kurve", b:"Ursprünglich: Je geringer die Arbeitslosigkeit, desto schneller steigen die Nominallöhne.\nModifiziert: Je geringer die Arbeitslosigkeit, desto höher die Preisinflation.\n$ π = f(U)"},
- {id:"c6-04", f:"„5 % Inflation sind mir lieber als 5 % Arbeitslosigkeit“", b:"Helmut Schmidt, 1970er Jahre\nIdee: ein **dauerhafter Zielkonflikt** entlang der Phillips-Kurve. Die Politik kann mehr Inflation für weniger Arbeitslosigkeit wählen.\nMonetarismus und Neuklassik bestreiten das später."},
+ {id:"c6-04", f:"„5 % Inflation sind mir lieber als 5 % Arbeitslosigkeit“: Welche Idee steckt dahinter?", b:"Ein **dauerhafter Zielkonflikt** entlang der **Phillips-Kurve**: Die Politik kann mehr Inflation für weniger Arbeitslosigkeit wählen.\nMerke: Das sagte Helmut Schmidt in den 1970er Jahren. Monetarismus und Neuklassik bestreiten es später."},
  {id:"c6-05", f:"Natürliche Arbeitslosigkeit (NAIRU)", b:"Definition: die Arbeitslosenquote, bei der sich die Inflation **nicht beschleunigt**\nGrafik: Die langfristige Phillips-Kurve ist dort vertikal.\nUrsachen: zu hohe Löhne, Rigiditäten (z. B. Kündigungsschutz, Tarifbindung, hohe Arbeitslosenunterstützung)"},
  {id:"c6-06", f:"Friedmans Erklärung der vertikalen Phillips-Kurve", b:"1. Kurzfristig werden Arbeitnehmer:innen über die Inflation getäuscht: Sie halten höhere Nominallöhne für höhere Reallöhne.\n2. Die höhere Inflation wird künftig erwartet.\n3. Die kurzfristige Phillips-Kurve verschiebt sich nach oben.\nLangfristig müssen die Erwartungen erfüllt sein, die Kurve ist vertikal."},
- {id:"c6-07", f:"Stagflation", b:"Was: Stagnation (Stillstand) bei gleichzeitiger Inflation\nZeit: 1970er, nach den Ölpreisschocks\nErklärung des Monetarismus: Nachfragepolitik über die natürliche Arbeitslosigkeit hinaus"},
+ {id:"c6-07", f:"Was ist Stagflation?", b:"**Stagnation** (Stillstand) bei gleichzeitiger **Inflation**. So war es in den 1970ern nach den Ölpreisschocks. Der Monetarismus erklärt sie mit Nachfragepolitik über die **natürliche Arbeitslosigkeit** hinaus."},
  {id:"c6-08", f:"„Irrelevanz der Wirtschaftspolitik“: vier Folgerungen von Monetarismus und Neuklassik", b:"- keine diskretionäre Konjunkturpolitik\n- regelgebundene Politik (z. B. festes Inflationsziel)\n- Ricardianische Äquivalenz: Multiplikator nahe null\n- Flexibilisierung der Märkte"},
  {id:"c6-09", f:"Lohnsetzung und Preissetzung", b:"Lohnsetzung (steigend): der Reallohn, den Arbeitnehmer:innen je nach Beschäftigung fordern\nPreissetzung (waagerecht): der Reallohn, den Unternehmen zu zahlen bereit sind\nSchnittpunkt: Gleichgewicht, die NAIRU"},
  {id:"c6-10", f:"Neuer Konsens: lang- und kurzfristig", b:"| | Kurzfristig | Langfristig\n| Was zählt? | die Nachfrage | der Arbeitsmarkt\n| Politik | aktive Konjunkturpolitik, vor allem über die Geldpolitik | Angebotspolitik\n| Gleichgewicht | Y* = 1/(1 − c₁) · (…) | Y* = Y_POT"},
@@ -2621,7 +2839,7 @@ CARDS[6]=[
  {id:"c6-14", f:"Steuerung über ein Inflationsziel (Inflation Targeting): welche Denkschule, welche Rolle der Fiskalpolitik?", b:"Denkschule: Neuer Konsens (Neue Neoklassische Synthese)\nFiskalpolitik: passiv\nGeldpolitik: stabilisiert die Inflation und schließt damit die Output-Lücke"},
  {id:"c6-15", f:"Konjunkturprogramm mit Y* > Y_POT im Neuen Konsens", b:"1. Die Beschäftigung liegt über dem Gleichgewicht (NAIRU).\n2. Zwischen Lohn- und Preissetzung klafft eine Lücke.\n3. Die kurzfristige Phillips-Kurve verschiebt sich Periode für Periode nach oben: steigende Inflation.\nReaktion: Die Zentralbank muss den Zins erhöhen."},
  {id:"c6-16", f:"Angebotspolitik über die Lohnsetzung", b:"Maßnahme: Deregulierung, z. B. geringere Arbeitslosenunterstützung, weniger Flächentarifverträge\nWirkung: Die Lohnsetzungsmacht sinkt. Lohnsetzungskurve und langfristige Phillips-Kurve verschieben sich nach rechts.\nErgebnis: Y_POT steigt, mehr Beschäftigung ohne Inflation"},
- {id:"c6-17", f:"Angebotspolitik über die Preissetzung: Ziel und zwei Wege", b:"Ziel: Die Preissetzungskurve verschiebt sich nach oben.\nWeg 1: bessere Ausbildung und höhere Produktivität (Arbeitgeber:innen zahlen höhere Reallöhne)\nWeg 2: mehr Wettbewerb auf dem Gütermarkt (niedrigere Preise)"},
+ {id:"c6-17", f:"Angebotspolitik über die Preissetzung: Welche zwei Wege gibt es?", b:"1. **Bessere Ausbildung** und höhere Produktivität (Arbeitgeber:innen zahlen höhere Reallöhne)\n2. **Mehr Wettbewerb** auf dem Gütermarkt (niedrigere Preise)\nMerke: Ziel ist, dass sich die **Preissetzungskurve nach oben** verschiebt."},
  {id:"c6-18", f:"Neoklassische vs. keynesianische Arbeitslosigkeit: wo bekämpfen?", b:"| | Neoklassisch | Keynesianisch\n| Ursache | Arbeitsmarkt (zu hohe Löhne, Rigiditäten) | zu geringe Güternachfrage\n| Bekämpfung | auf dem Arbeitsmarkt | über die Nachfrage"},
  {id:"c6-19", f:"Warum braucht eine Währungsunion Fiskalpolitik?", b:"Die gemeinsame Geldpolitik (EZB) kann **nicht länderspezifisch** steuern: Ein Zins gilt für alle.\nDiese Rolle müsste die nationale Fiskalpolitik übernehmen.\nBeispiel: Steckt ein Euroland in der Rezession und ein anderes im Boom, passt ein gemeinsamer Zins für keins von beiden."}
 ];
@@ -2631,12 +2849,12 @@ CARDS[7]=[
  {id:"c7-03", f:"Functional Finance", b:"Die Fiskalpolitik spielt die **zentrale Rolle** gegen Arbeitslosigkeit.\nStaatsverschuldung ist kein Hindernis für Vollbeschäftigungspolitik."},
  {id:"c7-04", f:"Hysterese: Definition", b:"Ein Zustand dauert fort, auch wenn die Anregung weggefallen ist.\nMakro: Kurzfristiger Nachfragemangel führt zu dauerhaft geringerem Produktionspotenzial."},
  {id:"c7-05", f:"Hysterese im Arbeitsmarktdiagramm", b:"- Lohnsetzung verschiebt sich nach oben: Langzeitarbeitslose üben keinen Lohndruck mehr aus.\n- Preissetzung verschiebt sich nach unten: Die Produktivität sinkt durch fehlende Investitionen.\nErgebnis: Gleichgewichtige Beschäftigung und Potenzial sinken."},
- {id:"c7-06", f:"Hysterese-Gefahr durch Austerität", b:"1. Im Abschwung liegt ein konjunkturelles Problem vor (vorübergehende Nachfrageschwäche).\n2. Die Politik deutet es fälschlich als strukturell (dauerhaftes Angebotsproblem).\n3. Sie reagiert mit Sparpolitik (Austerität) und Deregulierung.\nFolge: Das Problem wird tatsächlich strukturell."},
- {id:"c7-07", f:"Randwertproblem", b:"Potenzial und NAIRU (strukturelle Arbeitslosigkeit) werden aus den beobachteten Daten geschätzt.\nAm aktuellen Rand folgen die Schätzungen den neuen Daten.\nFolge: Ein Abschwung erscheint strukturell, die Output-Lücke klein.\nBeispiel: Spanien 2007 bis 2013, geschätzte strukturelle Arbeitslosigkeit von unter 10 % auf über 25 %"},
+ {id:"c7-06", f:"Wie führt Austerität in die Hysterese?", b:"1. Im Abschwung liegt ein **konjunkturelles** Problem vor (vorübergehende Nachfrageschwäche).\n2. Die Politik deutet es fälschlich als **strukturell** (dauerhaftes Angebotsproblem).\n3. Sie reagiert mit **Sparpolitik** (Austerität) und Deregulierung.\nMerke: Dadurch wird das Problem **tatsächlich strukturell**."},
+ {id:"c7-07", f:"Was ist das Randwertproblem?", b:"Potenzial und NAIRU (strukturelle Arbeitslosigkeit) werden aus beobachteten Daten geschätzt. Am **aktuellen Rand** folgen die Schätzungen den neuen Daten. Ein Abschwung **erscheint** deshalb **strukturell**, die Output-Lücke klein.\nBeispiel: Spanien 2007 bis 2013, geschätzte strukturelle Arbeitslosigkeit von unter 10 % auf über 25 %"},
  {id:"c7-08", f:"Wie verhält sich das BIP bei positiver Output-Lücke zum Potenzial?", b:"Das beobachtete BIP liegt **über** dem (geschätzten) Produktionspotenzial.\nGegenstück: Bei negativer Lücke liegt es darunter."},
  {id:"c7-09", f:"Postkeynesianische Phillips-Kurve", b:"Die Lohnsetzung und die kurzfristige Phillips-Kurve haben einen **horizontalen Abschnitt**.\nDort ist mehr Beschäftigung ohne steigende Inflation möglich.\nEs gibt keine eindeutige NAIRU."},
- {id:"c7-10", f:"Einkommenspolitik", b:"Gewerkschaften und Arbeitgeberverbände verzichten unter Druck oder Vermittlung der Regierung auf Lohn-Preis-Spiralen.\nZiel: mehr Beschäftigung ohne Inflation\nGegenstück im Neuen Konsens: Deregulierung\nBeispiel: Konzertierte Aktion 2022/23: steuerfreie Inflationsausgleichsprämie statt sehr hoher Tariflohnsprünge."},
- {id:"c7-11", f:"Kaleckianische Konsumfunktion", b:"$ C = a_W + a_Π + b_W · W + b_Π · Π\nb_W > b_Π: Aus Löhnen wird ein größerer Anteil konsumiert als aus Gewinnen.\nFolge: Die Verteilung beeinflusst die Nachfrage."},
+ {id:"c7-10", f:"Was ist Einkommenspolitik?", b:"Gewerkschaften und Arbeitgeberverbände **verzichten** unter Druck oder Vermittlung der Regierung auf **Lohn-Preis-Spiralen**. Das Ziel ist mehr Beschäftigung ohne Inflation. Gegenstück im Neuen Konsens: Deregulierung.\nBeispiel: Konzertierte Aktion 2022/23: steuerfreie Inflationsausgleichsprämie statt sehr hoher Tariflohnsprünge."},
+ {id:"c7-11", f:"Kaleckianische Konsumfunktion: Was ist besonders?", b:"$ C = a_W + a_Π + b_W · W + b_Π · Π\nAus **Löhnen** wird ein größerer Anteil konsumiert als aus **Gewinnen** (b_W > b_Π). Die **Verteilung** beeinflusst also die Nachfrage."},
  {id:"c7-12", f:"Basis des Kostenparadoxes", b:"Basis: die **höhere Konsumneigung aus Löhnen**\nWirkung: Ein höherer Lohnanteil erhöht Nachfrage und Einkommen.\nParadox: Trotz höherer Lohnkosten können die Gewinne steigen.\nBeispiel (Aufgabenblatt 7): Lohnanteil 0,6 → 0,7, Gewinne ≈ 571 → 600"},
  {id:"c7-13", f:"Postkeynesianisch: vier Dinge, von denen Investitionen und Konsum mehr abhängen als vom Zins", b:"- die Stimmung der Unternehmen (animal spirits)\n- soziale Normen (z. B. was als angemessener Lebensstandard gilt)\n- Institutionen (z. B. Tarifsystem, Bankenregulierung)\n- die Einkommensverteilung"},
  {id:"c7-14", f:"Postkeynesianisch: drei weitere Zweifel an der Geldpolitik", b:"- Nominalzinsfalle: Der Zins ist schon bei null.\n- Investitionsfalle: Die Investitionen reagieren nicht auf den Zins.\n- Die Output-Lücke ist nicht seriös messbar."}
@@ -3360,7 +3578,7 @@ function axes(xl,yl){ return ln(50,260,384,260,"ax")+tri(390,260,"right","arrowh
 const GFX={
   g1:{base:()=>axes("Y<tspan baseline-shift='super' font-size='9'>A</tspan>, Y<tspan baseline-shift='super' font-size='9'>VT</tspan>","Y<tspan baseline-shift='super' font-size='9'>N</tspan>")
       +ln(50,260,285,25,"base")+tx(86,250,"45°: Y<tspan baseline-shift='super' font-size='9'>A</tspan> = Y","bt","start",12)
-      +ln(50,200,380,35,"base")+tx(352,58,"Y<tspan baseline-shift='super' font-size='9'>N</tspan>","bt")+tx(2,204,"c₀+I+G","","start",11)
+      +ln(50,200,380,35,"base")+tx(356,68,"Y<tspan baseline-shift='super' font-size='9'>N</tspan>","bt")+tx(2,204,"c₀+I+G","","start",11)
       +ln(170,140,170,260,"ax dash")+dot(170,140)+tx(160,134,"A","bt","end")+tx(170,278,"Y*","bt","middle"),
       sol:()=>ln(50,160,330,20,"sol")+tx(300,52,"Y<tspan baseline-shift='super' font-size='9'>N</tspan>′","st")+tx(2,164,"c₀+I+G′","st","start",11)
       +ln(64,197,64,168,"sol thin")+tri(64,161,"up","sarrow")+tx(70,180,"ΔG","st")
@@ -3369,7 +3587,7 @@ const GFX={
   g2:{base:()=>axes("Y","i")+ln(100,40,330,230,"base")+tx(334,232,"Y<tspan baseline-shift='super' font-size='9'>N</tspan> = Y<tspan baseline-shift='super' font-size='9'>A</tspan>","bt")
       +ln(220,24,220,260,"ax dash")+tx(220,278,"Y<tspan baseline-shift='sub' font-size='9'>POT</tspan>","bt","middle")
       +ln(50,139,380,139,"base")+tx(42,143,"i₀","bt","end")+dot(220,139)+tx(228,132,"A","bt"),
-      sol:()=>ln(50,48,270,230,"sol")+tx(80,88,"Y<tspan baseline-shift='super' font-size='9'>N</tspan>′","st","end")
+      sol:()=>ln(50,48,270,230,"sol")+tx(74,94,"Y<tspan baseline-shift='super' font-size='9'>N</tspan>′","st","end")
       +dot(160,139,"sdot")+tx(152,158,"B","st","end")
       +ln(160,248,220,248,"sol thin")+ln(160,242,160,254,"sol thin")+ln(220,242,220,254,"sol thin")+tx(190,242,"Lücke","st","middle",11)
       +ln(50,189,380,189,"sol")+tx(42,193,"i₁","st","end")+dot(220,189,"sdot")+tx(212,208,"C","st","end")
@@ -3451,7 +3669,6 @@ function renderHome(){
     <h1>Lernpfad</h1>
     ${countdownBlock()}
     ${uploadsBlock()}
-    <p class="muted">Alles für die Klausur in einer App: Theorie lesen, Kurzfragen abfragen, rechnen, Grafiken zeichnen, Essays schreiben.</p>
     ${todayBlock()}
     ${leistBlock()}
     ${homeReview()}
@@ -3500,16 +3717,16 @@ function renderChapter(){
     <p class="eyebrow">Kapitel ${n} · ${p.total} % geschafft</p>
     <h1>${ch.title}</h1>
     <div class="block"><div class="modes">
-      <button class="mode" id="mL"><span class="t">Theorie</span><span class="n">${nl}/${L.length}</span><span class="d">${L.length} kurze Lektionen mit Verständnisfragen. Hier fängst du an.</span></button>
-      ${K.length?`<button class="mode" id="mK"><span class="t">Karten</span><span class="n">${dueCards(n).length} fällig · ${K.filter(x=>!isSeen(x.id)).length} neu</span><span class="d">Kurzfragen für Teil I. Gewusste Karten kommen nach 1, 3, 7, 16 und 35 Tagen wieder.</span></button>`:""}
+      <button class="mode" id="mL"><span class="t">Theorie</span><span class="n">${nl}/${L.length}</span><span class="d">Kurz lesen, zwei Fragen beantworten.</span></button>
+      ${K.length?`<button class="mode" id="mK"><span class="t">Karten</span><span class="n">${dueCards(n).length} fällig · ${K.filter(x=>!isSeen(x.id)).length} neu</span><span class="d">Kurzfragen für Teil I.</span></button>`:""}
       ${SYMBOL_GROUPS.some(g=>[].concat(g.kap).includes(n))?`<button class="mode" id="mS"><span class="t">Symbole</span><span class="n">${SYMBOL_GROUPS.filter(g=>[].concat(g.kap).includes(n)).reduce((k,g)=>k+g.items.length,0)} Zeichen</span><span class="d">Erst die Zeichen sicher kennen, dann rechnet es sich leichter.</span></button>`:""}
-      ${C.length?`<button class="mode" id="mC"><span class="t">Rechnen</span><span class="n">${nc}/${C.length} frei</span><span class="d">Teil II mit immer neuen Zahlen: erst vorgerechnet, dann geführt, dann frei.</span></button>`:""}
-      ${G.length?`<button class="mode" id="mG"><span class="t">Grafiken</span><span class="n">${ng}/${G.length}</span><span class="d">Mit dem Stift zeichnen, dann die Musterlösung darüberlegen.</span></button>`:""}
-      ${nl?`<button class="mode" id="mD"><span class="t">Alles aufschreiben</span><span class="n">${(state.dump||{})[n]?state.dump[n].p+"/"+state.dump[n].max:"neu"}</span><span class="d">5 Minuten aus dem Gedächtnis aufschreiben, was du zu diesem Kapitel weißt. Danach mit den Kernpunkten abgleichen.</span></button>`:""}
-      ${E.length?`<button class="mode" id="mE"><span class="t">Essay</span><span class="n">${ne}/${E.length}</span><span class="d">Teil III im Klausurformat mit Erwartungshorizont.</span></button>`:""}
+      ${C.length?`<button class="mode" id="mC"><span class="t">Rechnen</span><span class="n">${nc}/${C.length} frei</span><span class="d">Vorgerechnet, geführt, dann frei.</span></button>`:""}
+      ${G.length?`<button class="mode" id="mG"><span class="t">Grafiken</span><span class="n">${ng}/${G.length}</span><span class="d">Zeichnen, dann vergleichen.</span></button>`:""}
+      ${nl?`<button class="mode" id="mD"><span class="t">Alles aufschreiben</span><span class="n">${(state.dump||{})[n]?state.dump[n].p+"/"+state.dump[n].max:"neu"}</span><span class="d">5 Minuten aus dem Gedächtnis, dann abgleichen.</span></button>`:""}
+      ${E.length?`<button class="mode" id="mE"><span class="t">Essay</span><span class="n">${ne}/${E.length}</span><span class="d">Teil III mit Erwartungshorizont.</span></button>`:""}
     </div></div>
-    <div class="block"><h3>Lektionen</h3><p class="small muted" style="margin:0 0 6px">${tagOf("")} brauchst du für die Klausur. ${tagOf("1-1")} einmal lesen und abhaken.</p><div class="tlist">${L.map((x,i)=>{ const s=lessonState(x.id);
-      return `<button class="titem" data-i="${i}"><span class="t">${i+1}. ${x.t} ${tagOf(x.id)}</span>${isUnclear(x.id)?`<span class="chip unk">unklar</span>`:`<span class="chip ${s?(s.ok?"l3":"l2"):""}">${s?(s.ok?"sicher":"wiederholen"):"offen"}</span>`}</button>`;}).join("")}</div></div>
+    <div class="block"><h3>Lektionen</h3><div class="tlist">${L.map((x,i)=>{ const s=lessonState(x.id);
+      return `<button class="titem" data-i="${i}"><span class="t">${i+1}. ${x.t}${HINTERGRUND.has(x.id)?' <span class="tag bg">Hintergrund</span>':""}</span>${isUnclear(x.id)?`<span class="chip unk">unklar</span>`:`<span class="chip ${s?(s.ok?"l3":"l2"):""}">${s?(s.ok?"sicher":"wiederholen"):"offen"}</span>`}</button>`;}).join("")}</div></div>
     <div class="block"><h3>Theorie mitnehmen</h3>${exportList(n)}</div>`;
   bindCrumb(()=>go("home")); bindExport(n);
   $("#mL").onclick=()=>openLesson(n,Math.max(0,L.findIndex(x=>!lessonState(x.id))));
@@ -3524,23 +3741,26 @@ function renderChapter(){
 
 /* ================= Lektion ================= */
 function openLesson(n,i){ cur.ch=n; cur.li=i; cur.ans={}; cur.shown={}; go("lesson"); }
+/* Merksätze und Beispiele in der Lektion farbig (31.12.) */
+function enhanceLesson(root){ root.querySelectorAll(".merk").forEach(m=>{ const b=m.querySelector(":scope>b:first-child"), t=b?b.textContent.trim():""; if(/^Beispiel/.test(t)) m.classList.add("bspk"); else if(/^(Das bleibt hängen|Kernsatz|Merksatz|Kurz gesagt)$/.test(t)) m.classList.add("kern"); }); }
 function renderLesson(){
   const n=cur.ch, L=LESSONS[n], x=L[cur.li];
   const html=nb(x.html).replace(/\{\{fig:(\w+)\}\}/g,(_,id)=>figSVG(id,true));
   const allAns=x.check.every((_,j)=>cur.ans[j]!==undefined);
   $("#app").innerHTML=`${backTo("Kapitel "+n)}
-    <p class="eyebrow">Kapitel ${n} · Lektion ${cur.li+1} von ${L.length} ${tagOf(x.id)}</p>
+    <p class="eyebrow">Kapitel ${n} · Lektion ${cur.li+1} von ${L.length}${HINTERGRUND.has(x.id)?' · <span class="tag bg">Hintergrund, einmal lesen genügt</span>':""}</p>
     <article class="block lesson"><h1>${x.t}</h1>${html}</article>
-    <div class="block unc">${isUnclear(x.id)
-      ?`<span class="small" style="flex:1;min-width:12rem"><b>Als unklar markiert.</b> Den Prompt kannst du in Claude einfügen.</span><button class="btn ghost small" id="uncCopy">Prompt nochmal kopieren</button><button class="btn small" id="uncOk">Jetzt verstanden</button>`
-      :`<span class="small muted" style="flex:1;min-width:12rem">Etwas unklar? Markiert die Lektion und kopiert einen fertigen Prompt für Claude.</span><button class="btn ghost small" id="uncSet">Verstehe ich nicht</button>`}<div id="uncBox" style="width:100%"></div></div>
     ${wipoccBox(x.id)}
     <div class="block"><h3>Kurz prüfen</h3>${x.check.map((c,j)=>qBlock(c,j,cur.ans[j],(cur.shown||{})[j],j===0)).join("")}
     </div>
+    <div class="block unc">${isUnclear(x.id)
+      ?`<span class="small" style="flex:1;min-width:12rem"><b>Als unklar markiert.</b> Den Prompt kannst du in Claude einfügen.</span><button class="btn ghost small" id="uncCopy">Prompt nochmal kopieren</button><button class="btn small" id="uncOk">Jetzt verstanden</button>`
+      :`<button class="qlink" id="uncSet">Verstehe ich nicht, Frage für Claude kopieren</button>`}<div id="uncBox" style="width:100%"></div></div>
     <div class="lnav">
       ${cur.li>0?`<button class="btn ghost" id="prev">← Vorherige</button>`:"<span></span>"}
       ${allAns&&sess&&sess.steps[sess.i]&&sess.steps[sess.i].k==="lesson"?sessBtn():allAns?(cur.li<L.length-1?`<button class="btn" id="next">Nächste Lektion →</button>`:`<button class="btn" id="fin">Kapitel-Übersicht</button>`):`<span class="small muted">Beantworte die Fragen, dann geht es weiter.</span>`}
     </div>`;
+  enhanceLesson($("article.lesson"));
   bindCrumb(()=>go("chapter"));
   const keep=f=>{ const y=window.scrollY; f(); renderLesson(); window.scrollTo(0,y); };
   document.querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>keep(()=>{ cur.shown=cur.shown||{}; cur.shown[+b.dataset.show]=true; }));
@@ -3560,16 +3780,14 @@ function renderLesson(){
 }
 /* Klausurkern oder Hintergrund (laut Altklausuren 2024 und Aufgabenblättern) */
 const HINTERGRUND=new Set(["1-1","1-3","1-4","1-5","2-7","2-8","2-9","2-10","3-6","6-1","7-1","8-1","8-2","8-3","8-4"]);
-const tagOf=id=>HINTERGRUND.has(id)?'<span class="tag bg">Hintergrund</span>':'<span class="tag core">Klausurkern</span>';
 function logDay(){ const k=today(); state.days[k]=(state.days[k]||0)+1; }
 
-/* Rückmeldung zu Verständnisfragen: warum falsch, was richtig ist */
+/* Rückmeldung (31.12.): richtig = nur die Erklärung; falsch = warum die eigene Wahl nicht passt, dann leise die Erklärung. Die Lösung ist in der Auswahl grün. */
 function feedback(c,a){
-  const right=`<b>Richtig</b><span>${inl(c.o[c.a])}</span>`;
-  if(a===c.a) return `<div class="fb good"><p class="fh">Richtig.</p><p style="margin:0">${inl(c.ex)}</p></div>`;
-  if(a===-1) return `<div class="fb idk"><p class="fh">Kein Problem, die Frage kommt später noch einmal.</p><div class="dlist">${right}<b>Warum</b><span>${inl(c.ex)}</span></div></div>`;
+  if(a===c.a) return `<div class="fb good"><p class="fh">Richtig</p><p>${inl(c.ex)}</p></div>`;
+  if(a===-1) return `<div class="fb idk"><p class="fh">Kommt morgen noch einmal</p><p>${inl(c.ex)}</p></div>`;
   const why=c.w&&c.w[a];
-  return `<div class="fb bad"><p class="fh">Nicht ganz.</p><div class="dlist">${why?`<b>Warum nicht</b><span>${inl(why)}</span>`:""}${right}<b>${why?"Der Unterschied":"Warum"}</b><span>${inl(c.ex)}</span></div></div>`;
+  return `<div class="fb bad"><p class="fh">Nicht ganz</p>${why?`<p>${inl(why)}</p>`:""}<p${why?' class="leise"':""}>${inl(c.ex)}</p></div>`;
 }
 
 /* „Verstehe ich nicht“: Markierung und fertiger Prompt für Claude */
@@ -3607,8 +3825,28 @@ function bindReview(){ document.querySelectorAll(".rv").forEach(b=>b.onclick=()=
 /* Beispiele heben sich von Aufzählungen ab (aus BiWi II, 23.11.): eigener Absatz mit Etikett und goldener Linie.
    „Beispiel Ricardo: …“ (Name der Quelle) steht so in den Unterlagen, „Beispiel: …“ ohne Zusatz hat Claude ergänzt. */
 const lvlDots=b=>`<span class="lvl" role="img" aria-label="Sitzt ${b} von 5" title="Sitzt ${b} von 5">${[1,2,3,4,5].map(k=>`<i class="${k<=b?"on":""}"></i>`).join("")}</span>`;
-const EXRE=/^(Beispiele?|Bsp\.|z\. ?B\.)(\s+[^:]{1,24})?:?\s+/i;
-function exHTML(l){ const m=l.match(EXRE), lab=(m[1]+(m[2]||"")).replace(/^Bsp\.$/i,"Beispiel").replace(/^z\. ?B\.$/i,"Beispiel"); return `<div class="cb-ex"><span class="exl">${inl(lab)}</span><span>${inl(l.slice(m[0].length))}</span></div>`; }
+/* Beispiele heben sich von Aufzählungen ab: eigener Absatz mit Etikett, damit „drei Merkmale + Beispiel“ nicht wie vier Merkmale wirkt */
+const EXRE=/^(Beispiele?|Bsp\.|z\. ?B\.|Merke)(\s+[^:]{1,24})?:?\s+/i;
+function exHTML(l){ const m=l.match(EXRE), lab=(m[1]+(m[2]||"")).replace(/^Bsp\.$/i,"Beispiel").replace(/^z\. ?B\.$/i,"Beispiel"); return `<div class="cb-ex${m[1]==="Merke"?" mk":""}"><span class="exl">${inl(lab)}</span><span>${inl(l.slice(m[0].length))}</span></div>`; }
+/* Kartenrückseite (31.12.): ein Satz ist eine Definition und steht groß, zwei Begriffe stehen nebeneinander, Listen bleiben Listen,
+   ein Bild ersetzt die Liste, die es zeigt. Darunter höchstens ein Beispiel (grün). */
+/* Nur ein „Begriff: Erklärung“ ist ein Satz, keine Liste */
+function einSatz(d){ d.querySelectorAll(".dlist").forEach(l=>{ if(l.children.length!==2) return; const p=document.createElement("p"); if(l===d.firstElementChild) p.className="def"; p.innerHTML=l.children[0].innerHTML+": "+l.children[1].innerHTML; l.replaceWith(p); }); return d; }
+function cardBack(c){ const up=s=>s.replace(/^(\**)([a-zäöü])/,(m,a,b)=>a+b.toUpperCase()), punkt=s=>/[.!?“]$/.test(s)?s:s+".";
+  /* Zeichen: Bedeutung als Definition, Formel, ein Beispiel, darunter leise Verwendung und Verwechslung */
+  if(/(^|\n)Bedeutung: /.test(c.b)){ const Z=String(c.b).split("\n"), g=k=>{ const l=Z.find(z=>z.startsWith(k+": ")); return l?l.slice(k.length+2):""; }, eq=Z.filter(z=>z.startsWith("$ ")).map(z=>`<div class="eq">${fx(z.slice(2))}</div>`).join(""), nv=(k,t)=>t?`<p class="nv"><b>${k}</b> ${inl(t)}</p>`:"";
+    return `${g("Bedeutung")?`<p class="def">${inl(punkt(up(g("Bedeutung"))))}</p>`:""}${eq}${g("Beispiel")?exHTML("Beispiel: "+g("Beispiel")):""}${nv("Achtung",g("Achtung"))}${nv("Wofür",g("Wofür"))}${nv("Kommt vor",g("Kommt vor"))}`; }
+  /* Eine Aussage ist eine Definition, auch wenn ein Doppelpunkt darin steht */
+  const L=String(c.b||"").split("\n").map(s=>s.trim()).filter(Boolean), ex=L.filter(l=>EXRE.test(l)), S=L.filter(l=>!EXRE.test(l));
+  if(!c.rich&&S.length===1&&!/^[-•|$]|^\d+[.)] /.test(S[0])&&!(typeof CARD_FIG!=="undefined"&&CARD_FIG[c.id])) return `<p class="def">${inl(S[0])}</p>${ex.map(exHTML).join("")}`;
+  const d=document.createElement("div"); d.innerHTML=richText(c.b); const id=typeof CARD_FIG!=="undefined"&&CARD_FIG[c.id];
+  if(id){ [...d.children].forEach(x=>{ if(!x.matches(".cb-ex,p")) x.remove(); }); d.insertAdjacentHTML("afterbegin",fig(id,true)); }
+  const K=[...d.children].filter(x=>!x.matches(".cb-ex,.fg"));
+  if(K.length===1&&K[0].tagName==="P") K[0].className="def";
+  else if(K[0]&&K[0].tagName==="P") K[0].classList.add("def");
+  einSatz(d);
+  d.querySelectorAll(".dlist").forEach(l=>{ const E=[...l.children], len=t=>Math.max(...E.filter(e=>(e.tagName==="B")===t).map(e=>e.textContent.length)); if(len(true)>20&&len(false)<46) l.classList.add("weit"); if(l.children.length!==4) return; const [a,b,x,y]=l.children; const p=document.createElement("div"); p.className="paar"; [[a,b],[x,y]].forEach(z=>{ const t=document.createElement("div"); t.append(...z); p.append(t); }); l.replaceWith(p); });
+  return d.innerHTML; }
 const deckLabel=n=>DECK_NAME[n]?"Symbole":n?"Kapitel "+n:"Üben";
 const deckBack=n=>DECK_NAME[n]?go("sym"):n?go("chapter"):go("practice");
 function allCards(n){ return n? (CARDS[n]||[]) : Object.values(CARDS).flat(); }
@@ -3662,7 +3900,7 @@ function showLessonSheet(ref){ const x=LESSONS[ref.n][ref.i]; const el=document.
   el.innerHTML=`<div class="sheetin lsheet"><div class="row between"><p class="eyebrow">aus der Lektion</p><button class="btn ghost lclose" aria-label="Schließen">Schließen</button></div><article class="lesson"><h2>${x.t}</h2>${h}</article></div>`;
   const close=()=>{ el.remove(); document.removeEventListener("keydown",esc,true); }; const esc=e=>{ if(e.key==="Escape"){ e.stopPropagation(); close(); } };
   el.onclick=e=>{ if(e.target===el||e.target.closest(".lclose")) close(); }; el.onpointerdown=e=>e.stopPropagation();
-  document.addEventListener("keydown",esc,true); document.body.appendChild(el); el.querySelector(".lclose").focus(); }
+  enhanceLesson(el.querySelector("article.lesson")); document.addEventListener("keydown",esc,true); document.body.appendChild(el); el.querySelector(".lclose").focus({preventScroll:true}); }
 function renderCards(){
   const D=cur.deck, n=cur.cardCh;
   if(cur.ci>=D.length){
@@ -3671,20 +3909,19 @@ function renderCards(){
     const when=nextDue? Math.round((dayStart(nextDue)-dayStart())/864e5) : null;
     $("#app").innerHTML=`${backTo(deckLabel(n))}<h1>${D.length?(left?"Runde geschafft":"Für heute erledigt"):"Nichts fällig"}</h1>
       <div class="block">${D.length?`<p>${cur.right} sicher, ${cur.unsure||0} nicht sicher.</p>`:""}
-      <p class="small muted">${left?`Noch ${left} Karten fällig oder neu.`:`Alle Karten${n?" dieses Kapitels":""} sind auf dem Stand. ${when!=null?`Die nächsten werden ${when<=0?"heute":when===1?"morgen":"in "+when+" Tagen"} fällig.`:""}`} Sichere Karten kommen nach etwa 1, 3, 7, 16 und 35 Tagen wieder, vor der Prüfung in kürzeren Abständen. Nicht sichere kommen am Ende der Runde noch einmal und morgen wieder.</p>
+      <p class="small muted">${left?`Noch ${left} Karten fällig oder neu.`:`Alle Karten${n?" dieses Kapitels":""} sind auf dem Stand. ${when!=null?`Die nächsten werden ${when<=0?"heute":when===1?"morgen":"in "+when+" Tagen"} fällig.`:""}`}</p>
       <div class="row">${sess?sessBtn():`${left?`<button class="btn" id="again">Weiter</button>`:""}<button class="btn ghost" id="free">Freiwillig weiterüben</button><button class="btn ghost" id="out">Fertig</button>`}</div></div>`;
     bindCrumb(()=>deckBack(n)); if($("#again")) $("#again").onclick=()=>openCards(n); if($("#free")) $("#free").onclick=()=>openCards(n,true); if($("#out")) $("#out").onclick=()=>deckBack(n); return;
   }
   const c=D[cur.ci], b=cardBox(c.id);
-  const ctx=CARD_CTX[c.id]||chapterOfCard(c.id);
+  const wo=!n?(m=>m?"Kapitel "+m[1]:"")(String(c.id).match(/^c(\d+)-/)):"";
   const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
   $("#app").innerHTML=`
-    <div class="row between ctop"><p class="eyebrow" style="margin:0">${(k=>`${k.lab} ${k.i+1} von ${k.n}`)(cardCount())}${cur.free?" · freiwillig":isIntro(c)?` <span class="lvnew">neu · kennenlernen</span>`:isSeen(c.id)?lvlDots(b):(cur.introDone||{})[c.id]?"":` <span class="lvnew">neu</span>`}</p><span class="crt">${cur.hist.length?`<button class="cundo" id="cprev" aria-label="Eine Karte zurück" title="Eine Karte zurück"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>Zurück</span></button>`:""}</span></div>
+    <div class="row between ctop"><p class="eyebrow" style="margin:0">${(k=>[`${k.lab} ${k.i+1} von ${k.n}`,wo].filter(Boolean).join(" · "))(cardCount())}${cur.free?" · freiwillig":isIntro(c)?` <span class="lvnew">neu · kennenlernen</span>`:isSeen(c.id)?lvlDots(b):(cur.introDone||{})[c.id]?"":` <span class="lvnew">neu</span>`}</p><span class="crt">${cur.hist.length?`<button class="cundo" id="cprev" aria-label="Eine Karte zurück" title="Eine Karte zurück"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>Zurück</span></button>`:""}</span></div>
     <div class="swipewrap">
     <div class="block card${cur.enter?" enter":""}" id="theCard" style="margin-top:8px" role="button" tabindex="0" aria-label="Karte umdrehen"><i class="tint" aria-hidden="true"></i>
-      ${ctx?`<p class="cctx">${inl(ctx)}</p>`:""}
       ${n==="sym"?`<div class="front symf">${fx(symMain(c.f))}${symIn(c.f)?`<span class="symin">in ${fx(symIn(c.f))}</span>`:""}</div>`:`<div class="front">${inl(c.f)}${c.erg?` <span class="erg">Ergänzung</span>`:""}</div>`}
-      ${cur.flip?`${cur.typed.trim()?`<div class="typed"><span class="small muted">Deine Antwort</span><p>${esc(cur.typed)}</p></div>`:""}<div class="back">${richText(c.b)}</div>${cardInfoHTML(c.id)}${isIntro(c)&&lessonFor(c)?`<button class="more" id="cmore">Mehr dazu in der Lektion</button>`:""}`:""}</div></div>
+      ${cur.flip?`${cur.typed.trim()?`<div class="typed"><span class="small muted">Deine Antwort</span><p>${esc(cur.typed)}</p></div>`:""}<div class="back">${cardBack(c)}</div>${cardInfoHTML(c.id)}${isIntro(c)&&lessonFor(c)?`<button class="more" id="cmore">Mehr dazu in der Lektion</button>`:""}`:""}</div></div>
     ${cur.flip&&isIntro(c)?`<div class="grade one"><button class="btn" id="yes">Weiter<span class="arr"> →</span></button></div>`:cur.flip?`<div class="grade"><button class="btn ghost" id="mid"><span class="arr">← </span>Nicht sicher</button><button class="btn" id="yes">Sicher<span class="arr"> →</span></button></div>`
       :`${cur.tyOpen||cur.typed?`<textarea id="cty" class="cty" rows="1" placeholder="Deine Antwort …" aria-label="Antwort tippen">${esc(cur.typed)}</textarea>`:""}
       <div class="row fliprow"><button class="btn" id="flip" style="flex:1">Antwort zeigen</button></div>`}`;
@@ -3828,17 +4065,17 @@ function renderEssay(){
 function renderPractice(){
   const ready=[...kapSet()];
   $("#app").innerHTML=`<p class="eyebrow">Wiederholen</p><h1>Üben</h1>
-    <p class="muted">${ready.length>1?`Gemischt aus den Kapiteln, die du begonnen hast (${ready.join(", ")}).`:"Weitere Kapitel kommen dazu, sobald du sie beginnst."} Gemischt heißt: Du musst jedes Mal erst erkennen, worum es geht. Das trainiert genau das Unterscheiden ähnlicher Begriffe, das die Prüfung verlangt.</p>
+    <p class="muted">${ready.length>1?`Gemischt aus den Kapiteln, die du begonnen hast (${ready.join(", ")}).`:"Weitere Kapitel kommen dazu, sobald du sie beginnst."}</p>
     <div class="block"><div class="modes">
-      <button class="mode" id="pK"><span class="t">Fällige Karten</span><span class="n">${dueCards(0).length} fällig</span><span class="d">Alle Karten aus allen Kapiteln, die heute dran sind. Neue Karten lernst du im jeweiligen Kapitel.</span></button>
-      <button class="mode" id="pR"><span class="t">Verständnisfragen</span><span class="n">${qDue().length} fällig</span><span class="d">Die Fragen aus den Lektionen kommen mit wachsendem Abstand wieder. Erst selbst überlegen, dann die Auswahl.</span></button>
-      <button class="mode" id="pW"><span class="t">Wer sagt das?</span><span class="d">Aussagen den Denkschulen zuordnen. Das Gerüst für den Essay in Teil III.</span></button>
-      <button class="mode" id="pS"><span class="t">Symbole und Formeln</span><span class="n">${dueCards("sym").length+dueCards("symr").length} fällig</span><span class="d">Was bedeuten Y, Π, G oder X − M? Mit Mini-Beispielen und Lexikon zum Nachschlagen.</span></button>
-      <button class="mode" id="pC"><span class="t">Rechnen gemischt</span><span class="d">Wechselnde Aufgabentypen, bevorzugt was dir schwerfällt.</span></button>
+      <button class="mode" id="pK"><span class="t">Fällige Karten</span><span class="n">${dueCards(0).length} fällig</span><span class="d">Alles, was heute dran ist.</span></button>
+      <button class="mode" id="pR"><span class="t">Verständnisfragen</span><span class="n">${qDue().length} fällig</span><span class="d">Fragen aus den Lektionen.</span></button>
+      <button class="mode" id="pW"><span class="t">Wer sagt das?</span><span class="d">Aussage lesen, Denkschule erkennen.</span></button>
+      <button class="mode" id="pS"><span class="t">Symbole und Formeln</span><span class="n">${dueCards("sym").length+dueCards("symr").length} fällig</span><span class="d">Y, Π, G, X − M, mit Lexikon.</span></button>
+      <button class="mode" id="pC"><span class="t">Rechnen gemischt</span><span class="d">Vor allem, was dir schwerfällt.</span></button>
       <button class="mode" id="pL"><span class="t">Alle Rechenaufgaben</span><span class="d">Einzelne Typen gezielt üben.</span></button>
-      <button class="mode" id="pKz"><span class="t">Kurzfragen schreiben</span><span class="n">${Object.keys(state.kurz||{}).length}/${KURZ.length}</span><span class="d">Teil I wie in der Klausur: kurze Antwort schreiben, mit dem Erwartungshorizont vergleichen.</span></button>
-      <button class="mode" id="pD"><span class="t">Alles aufschreiben</span><span class="n">${Object.keys(state.dump||{}).length}/${CHAPTERS.length}</span><span class="d">5 Minuten freies Abrufen zu einem Kapitel, dann Abgleich mit den Kernpunkten. Training für den Essay in Teil III.</span></button>
-      <button class="mode" id="pX"><span class="t">Probeklausur</span><span class="n">${state.examRun?"läuft":(state.exams||[]).length+"×"}</span><span class="d">Alle drei Teile mit Timer, jedes Mal neu zusammengestellt.</span></button>
+      <button class="mode" id="pKz"><span class="t">Kurzfragen schreiben</span><span class="n">${Object.keys(state.kurz||{}).length}/${KURZ.length}</span><span class="d">Kurz antworten wie in Teil I.</span></button>
+      <button class="mode" id="pD"><span class="t">Alles aufschreiben</span><span class="n">${Object.keys(state.dump||{}).length}/${CHAPTERS.length}</span><span class="d">5 Minuten aus dem Gedächtnis, dann abgleichen.</span></button>
+      <button class="mode" id="pX"><span class="t">Probeklausur</span><span class="n">${state.examRun?"läuft":(state.exams||[]).length+"×"}</span><span class="d">Alle drei Teile mit Timer.</span></button>
     </div></div>`;
   $("#pK").onclick=()=>openCards(0);
   $("#pS").onclick=()=>go("sym");
@@ -3930,6 +4167,28 @@ function buzz(){ const cd=$("#theCard"); if(!cd||cd.classList.contains("buzz")) 
   /* Nach einem Wisch oder Tipp kein zusätzlicher Klick auf etwas darunter */
   document.addEventListener("click",e=>{ if(window.__noClick&&Date.now()-window.__noClick<400){ e.stopPropagation(); e.preventDefault(); } },true);
 })();
+
+/* ================= Ebene Zeilen (31.12.) =================
+   Nach jedem Zeichnen, vor dem Anzeigen: Abkürzungen kleben an ihrer Zahl (nbx), und Listen, in denen ein Begriff nicht ganz in
+   seine Spalte passt, stellen den Begriff über die Erklärung (.stapel), statt das Wort zu trennen. */
+function ebnen(root){ const gross=document.documentElement.classList.contains("gross");
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n; while(n=w.nextNode()){ const v=n.nodeValue; if(v.length>3&&/[\d.\u00ad-]/.test(v)&&!n.parentElement.closest("textarea,script")){ const z=nbx(gross?v:v.replace(/\u00ad/g,"")); if(z!==v) n.nodeValue=z; } }
+  if(gross) return;
+  const zu=e=>e&&e.clientWidth>0&&e.scrollWidth>e.clientWidth+1;
+  root.querySelectorAll(".dlist,.klist,.paar,.mrows>div").forEach(l=>{ if(l.classList.contains("stapel")) return;
+    const T=l.matches(".mrows>div")?[l.firstElementChild]:l.matches(".paar")?[...l.querySelectorAll("b,span")]:[...l.children].filter(e=>e.tagName==="B");
+    if(T.some(zu)||l.matches(".mrows>div")&&[...l.children].some(zu)) (l.matches(".mrows>div")?[...l.parentElement.children]:[l]).forEach(e=>e.classList.add("stapel")); });
+  /* Tabellen: erst freie Spaltenbreite, dann bei zwei Spalten untereinander, erst zuletzt trennen */
+  root.querySelectorAll("table.kvq").forEach(t=>{ if(t.dataset.eb||!t.clientWidth) return; t.dataset.eb=1; const C=()=>[...t.querySelectorAll("td,th")].some(zu)||zu(t.parentElement);
+    if(!C()) return; t.classList.add("frei"); if(!C()) return; t.classList.remove("frei");
+    if([...t.rows].every(r=>r.cells.length<=2)&&!t.querySelector("th")) t.classList.add("stapel"); if(C()) t.classList.add("brich"); });
+  /* Gegenüberstellung breiter als ihr Platz: erst enger setzen, dann je Zeile untereinander */
+  root.querySelectorAll("table.cmp").forEach(t=>{ if(t.dataset.eb||!t.clientWidth) return; t.dataset.eb=1; const C=()=>t.offsetWidth>t.parentElement.clientWidth+1||zu(t.parentElement)||[...t.querySelectorAll("td,th")].some(zu);
+    if(!C()) return; t.classList.add("eng"); if(!C()) return; t.classList.remove("eng","tight"); t.classList.add("gestapelt"); });
+  root.querySelectorAll("h1,h2,h3").forEach(e=>{ if(zu(e)) e.classList.add("schmal"); });
+  root.querySelectorAll("h1,h2,h3,.front,.dlist>*,.klist>*,.mrows span,p,li").forEach(e=>{ if(zu(e)) e.classList.add("brich"); }); }
+new MutationObserver(M=>{ if(M.some(m=>m.addedNodes.length)) document.querySelectorAll("#app,.sheet").forEach(ebnen); }).observe(document.body,{childList:true,subtree:true});
+document.addEventListener("toggle",e=>{ if(e.target.open) ebnen(e.target); },true);
 
 /* ================= Theorie mitnehmen (28.12., aus BiWi II) =================
    PDF: fertige Dateien in pdf/, erzeugt von tools/pdf.py nach jedem build.py. iPad und iPhone öffnen das Teilen-Menü
@@ -4207,11 +4466,11 @@ function qcRender(o){
       ${o.ctx?`<p class="cctx">${o.ctx}</p>`:""}
       <div class="front">${o.front}${o.erg?` <span class="erg">Ergänzung</span>`:""}</div>
       ${o.hint&&!done?`<p class="qhtxt" hidden>${o.hint}</p>`:""}
-      ${done?`<div class="kzv${vcls}"><span class="ic" aria-hidden="true">${o.ok===true?"✓":o.ok===null?"?":"✕"}</span><div><b>${v.t}</b>${v.s.map(x=>`<span>${x}</span>`).join("")}</div></div>${o.why?`<div class="kzwhy">${o.why}</div>`:""}${o.more||""}`:""}
+      ${done?`<div class="kzv${vcls}${v.s.length?" lang":""}"><span class="ic" aria-hidden="true">${o.ok===true?"✓":o.ok===null?"?":"✕"}</span><div><b>${v.t}</b>${v.s.map(x=>`<span class="ls">${x}</span>`).join("")}</div></div>${o.why?`<div class="kzwhy">${o.why}</div>`:""}${o.more||""}`:""}
     </div></div>
     ${ph==="front"?`<div class="row fliprow"><button class="btn" id="qcShow" style="flex:1">Auswahl zeigen</button></div>`
       :ph==="open"?`${o.binary?`<div class="kzans" role="group" aria-label="Ist die Aussage wahr oder falsch?">${o.opts.map(x=>`<button class="btn ghost" data-qk="${x.k}">${x.l}</button>`).join("")}</div>`
-          :`<div class="qcopts${grid}">${o.opts.map((x,i)=>`<button data-qk="${x.k}"><span class="ql" aria-hidden="true">${"ABCDEFGH"[i]}</span><span class="qt">${inl(String(x.l).replace(/ → /g,"\u00a0→\u00a0"))}</span></button>`).join("")}</div>`}
+          :`<div class="qcopts${grid}">${o.opts.map((x,i)=>`<button data-qk="${x.k}"><span class="ql" aria-hidden="true">${"ABCDEFGH"[i]}</span><span class="qt">${inl(String(x.l).replace(/ → /g,String(x.l).length<24?"\u00a0→\u00a0":"\u00a0→ "))}</span></button>`).join("")}</div>`}
 `
       :`<div class="qnext"><button class="btn" id="qcNext">${o.next||"Weiter"}</button></div>${o.below||""}`}`;
   const cd=$("#theCard");
@@ -4281,12 +4540,11 @@ function qGrade(id,ok){
 /* Eine Frage: erst nur die Frage, dann auf Wunsch die Auswahl */
 function qBlock(c,key,a,shown,first){
   const opts= a!==undefined || shown;
-  return `<div class="qb" style="margin-top:${first?4:18}px"><p style="margin:0"><b>${inl(c.q)}</b></p>
+  return `<div class="qb" ${first?"":'style="margin-top:20px"'}><p style="margin:0"><b>${inl(c.q)}</b></p>
     ${opts?`<div class="mc">${c.o.map((o,k)=>{ const cls=a===undefined?"":(k===c.a?"r":(k===a?"w":""));
         return `<button data-q="${key}" data-k="${k}" class="${cls}" ${a!==undefined?"disabled":""}>${inl(o)}</button>`; }).join("")}
         ${a===undefined?`<button data-q="${key}" data-k="-1" class="idk">Weiß ich nicht</button>`:""}</div>`
-      :`<p class="hint" style="margin:4px 0 8px">Erst selbst überlegen, dann Auswahl zeigen.</p>
-        <div class="row"><button class="btn small" data-show="${key}">Auswahl zeigen</button><button class="btn ghost small" data-q="${key}" data-k="-1">Weiß ich nicht</button></div>`}
+      :`<div class="row"><button class="btn ghost small" data-show="${key}">Auswahl zeigen</button><button class="qlink" data-q="${key}" data-k="-1">Weiß ich nicht</button></div>`}
     ${a!==undefined?feedback(c,a):""}</div>`;
 }
 /* Übungsmodus: fällige Verständnisfragen aus allen Lektionen */
@@ -4307,15 +4565,13 @@ function renderRecall(){
   const q=L[R.i], c=q.c, ch=CHAPTERS.find(x=>x.n===q.n), a=R.ans, done=a!==undefined; if(!done) R.st0=qInfo(q.id); const st=R.st0;
   const ok=done&&a===c.a, why=done&&a>=0&&c.w&&c.w[a];
   qcRender({
-    eye:`${cur.mx?"Verständnisfrage":`Frage ${R.i+1} von ${L.length}`}${st?lvlDots(st.b):` <span class="lvnew">neu</span>`}`,
-    ctx:`${ch.title} · ${q.lt}`, front:inl(c.q),
+    eye:`${cur.mx?`Kapitel ${q.n}`:`Frage ${R.i+1} von ${L.length} · Kapitel ${q.n}`}${st?lvlDots(st.b):` <span class="lvnew">neu</span>`}`,
+    front:inl(c.q),
     phase:done?"done":R.shown?"open":"front", idk:true,
     opts:c.o.map((l,k)=>({k:String(k),l})),
     ok:!done?undefined:a===-1?null:ok,
-    verdict:!done?null:ok?{t:"Richtig.",s:[inl(c.o[c.a])]}
-      :a===-1?{t:"Nicht gewusst.",s:[`Richtig ist: ${inl(c.o[c.a])}`,"Die Frage kommt morgen noch einmal."]}
-      :{t:"Falsch.",s:[`Du: ${inl(c.o[a])}`,`Richtig: ${inl(c.o[c.a])}`]},
-    why:done?`${why?`<p><b>Warum nicht:</b> ${inl(why)}</p>`:""}<p>${inl(c.ex)}</p>`:"",
+    verdict:!done?null:ok?{t:"Richtig",s:[]}:{t:a===-1?"Die Lösung":"Nicht ganz",s:[inl(c.o[c.a])]},   /* 31.12.: Lösung nur, wenn sie nicht gewusst war */
+    why:done?`<p>${inl(c.ex)}</p>${why?`<p class="leise">Deine Wahl „${inl(c.o[a])}“: ${inl(why)}</p>`:""}`:"",
     more:done?`<button class="qlink" id="rLes">Zur Lektion</button>`:"",
     next:cur.mx||R.i<L.length-1?"Weiter":"Auswertung",
     reveal:()=>{ R.shown=true; renderRecall(); }, hide:()=>{ R.shown=false; renderRecall(); },
@@ -4392,8 +4648,8 @@ function renderWho(){
     front:`„${inl(x.t.replace(/^„|“$/g,""))}“`, phase:done?"done":"open",
     opts:o.map(k=>({k,l:SCHOOLS[k]})), hint:"Achte auf Schlüsselwörter wie Zins, Nachfrage, langfristig, Hysterese oder Klassen.",
     ok:!done?undefined:ok,
-    verdict:!done?null:ok?{t:"Richtig.",s:[SCHOOLS[x.s]]}:{t:"Falsch.",s:[`Du: ${SCHOOLS[W.a]}`,`Richtig: ${SCHOOLS[x.s]}`]},
-    why:done?`<p>${inl(x.ex)}</p>`:"",
+    verdict:!done?null:ok?{t:"Richtig: "+SCHOOLS[x.s],s:[]}:{t:"Nicht ganz",s:[SCHOOLS[x.s]]},   /* beim Zuordnen gehört der Begriff zur Antwort */
+    why:done?`<p>${inl(x.ex)}</p>${!ok?`<p class="leise">Deine Wahl: ${SCHOOLS[W.a]}</p>`:""}`:"",
     next:cur.mx||W.i<L.length-1?"Weiter":"Auswertung",
     pick:k=>{ if(W.a!==null) return; W.a=k; const good=k===x.s; if(good) W.right++;
       state.who=state.who||{}; const h=state.who[x.id]||{n:0,r:0}; h.n++; if(good) h.r++; h.last=good; if(!good) h.conf=k; state.who[x.id]=h; logDay(); save(); renderWho(); if(!good) buzz(); },
@@ -4670,19 +4926,19 @@ const APP={
 /* ================= Grafiken Kapitel 3, 4, 6, 7 ================= */
 const sup=s=>`<tspan baseline-shift='super' font-size='9'>${s}</tspan>`, sub=s=>`<tspan baseline-shift='sub' font-size='9'>${s}</tspan>`;
 function panel(x0,x1,xl,yl){ return ln(x0,250,x1-6,250,"ax")+tri(x1,250,"right","arrowhead")+ln(x0,250,x0,26,"ax")+tri(x0,20,"up","arrowhead")+tx(x1+2,270,xl,"","end")+tx(x0+6,22,yl); }
-const cross=()=>axes("Y"+sup("A")+", Y"+sup("VT"),"Y"+sup("N"))+ln(50,260,285,25,"base")+tx(86,250,"45°: Y"+sup("A")+" = Y","bt","start",12)+ln(50,200,380,35,"base")+tx(352,58,"Y"+sup("N"),"bt")+tx(2,204,"c₀+I","","start",11);
+const cross=()=>axes("Y"+sup("A")+", Y"+sup("VT"),"Y"+sup("N"))+ln(50,260,285,25,"base")+tx(86,250,"45°: Y"+sup("A")+" = Y","bt","start",12)+ln(50,200,380,35,"base")+tx(356,68,"Y"+sup("N"),"bt")+tx(2,204,"c₀+I","","start",11);
 const lmBase=()=>panel(40,198,"E","w/p")+ln(50,230,190,70,"base")+tx(188,62,"Lohnsetzung","bt","end",11)+ln(40,150,192,150,"base")+tx(44,142,"Preissetzung","bt","start",11)+ln(120,150,120,250,"ax dash")+dot(120,150)+tx(120,268,"E*","bt","middle")
   +panel(225,390,"E","π")+ln(305,40,305,250,"base")+tx(309,50,"LPK","bt","start",11)+ln(235,205,385,130,"base")+tx(386,122,"KPK","bt","end",11)+dot(305,170);
 Object.assign(GFX,{
-  g3a:{base:()=>axes("L","w/p")+ln(70,240,360,40,"base")+tx(354,30,"Arbeitsangebot","bt","end",12)+ln(70,40,360,240,"base")+tx(300,236,"Arbeitsnachfrage","bt","end",12)
+  g3a:{base:()=>axes("L","w/p")+ln(70,240,360,40,"base")+tx(354,30,"Arbeitsangebot","bt","end",12)+ln(70,40,360,240,"base")+tx(380,252,"Arbeitsnachfrage","bt","end",11)
       +ln(215,140,215,260,"ax dash")+ln(50,140,215,140,"ax dash")+dot(215,140)+tx(215,278,"L*","bt","middle")+tx(44,144,"(w/p)*","","end",11),
-      sol:()=>ln(50,90,380,90,"sol")+tx(46,94,"w_min","st","end",11)+tx(378,84,"Mindestlohn","st","end",12)
+      sol:()=>ln(50,90,380,90,"sol")+tx(46,94,"w"+sub("min"),"st","end",11)+tx(378,106,"Mindestlohn","st","end",12)
       +dot(142.5,90,"sdot")+dot(287.5,90,"sdot")+ln(142.5,90,142.5,260,"sol dash thin")+ln(287.5,90,287.5,260,"sol dash thin")
       +tx(142,278,"L"+sub("N"),"st","middle")+tx(288,278,"L"+sub("A"),"st","middle")
       +ln(142.5,70,287.5,70,"sol thin")+ln(142.5,64,142.5,76,"sol thin")+ln(287.5,64,287.5,76,"sol thin")+tx(215,64,"Arbeitslosigkeit","st","middle",12)},
   g3b:{base:()=>axes("S, I","i")+ln(70,240,330,40,"base")+tx(336,44,"S","bt")+ln(70,40,330,240,"base")+tx(336,244,"I","bt")
       +ln(200,140,200,260,"ax dash")+ln(50,140,200,140,"ax dash")+dot(200,140)+tx(42,144,"i₀","bt","end")+tx(200,278,"I₀","bt","middle"),
-      sol:()=>ln(140,240,380,55.4,"sol")+tx(372,78,"S′","st","end")+ln(235,167,235,260,"sol dash thin")+ln(50,167,235,167,"sol dash thin")+dot(235,167,"sdot")
+      sol:()=>ln(140,240,380,55.4,"sol")+tx(380,84,"S′","st","end")+ln(235,167,235,260,"sol dash thin")+ln(50,167,235,167,"sol dash thin")+dot(235,167,"sdot")
       +tx(42,171,"i₁","st","end")+tx(235,278,"I₁","st","middle")+ln(92,228,148,228,"sol thin")+tri(154,228,"right","sarrow")},
   g4a0:{base:()=>cross()+ln(170,140,170,260,"ax dash")+dot(170,140)+tx(180,158,"A","bt")+tx(170,278,"Y*","bt","middle"), sol:()=>""},
   g4a:{base:()=>cross()+ln(250,24,250,260,"ax dash")+tx(250,278,"Y"+sub("V"),"bt","middle"),
@@ -4690,18 +4946,18 @@ Object.assign(GFX,{
       +ln(170,244,250,244,"sol thin")+ln(170,238,170,250,"sol thin")+ln(250,238,250,250,"sol thin")+tx(210,236,"Output-Lücke","st","middle",11)
       +ln(50,160,330,20,"sol")+dot(250,60,"sdot")+tx(336,26,"Y"+sup("N")+"′","st")},
   g4b:{base:()=>cross()+ln(170,140,170,260,"ax dash")+dot(170,140)+tx(180,158,"A","bt")+tx(170,278,"Y*","bt","middle"),
-      sol:()=>ln(50,200,280,39,"sol")+tx(272,34,"Y"+sup("N")+"′","st","end")+tx(258,162,"steilere Nachfrage","st","start",11)
+      sol:()=>ln(50,200,280,39,"sol")+tx(262,32,"Y"+sup("N")+"′","st","end")+tx(258,162,"steilere Nachfrage","st","start",11)
       +ln(250,60,250,260,"sol dash thin")+dot(250,60,"sdot")+tx(242,54,"B","st","end")+tx(252,278,"Y*neu","st","middle")
       +ln(176,240,240,240,"sol thin")+tri(246,240,"right","sarrow")},
   g6a:{base:lmBase,
       sol:()=>ln(160,104,160,250,"sol dash thin")+tx(160,268,"E₁","st","middle")+ln(166,104,166,150,"sol thin")+ln(162,104,170,104,"sol thin")+ln(162,150,170,150,"sol thin")+tx(170,132,"Lücke","st","start",11)
       +ln(345,150,345,250,"sol dash thin")+dot(345,150,"sdot")+ln(235,170,385,95,"sol")+tx(380,88,"KPK′","st","end",11)
-      +ln(320,156,320,134,"sol thin")+tri(320,128,"up","sarrow")+tx(300,236,"π steigt","st","middle",11)},
+      +ln(320,156,320,134,"sol thin")+tri(320,128,"up","sarrow")+tx(299,236,"π steigt","st","end",11)},
   g6b:{base:lmBase,
-      sol:()=>ln(90,230,190,115.7,"sol")+tx(196,228,"Lohnsetzung′","st","end",11)+ln(160,150,160,250,"sol dash thin")+dot(160,150,"sdot")+tx(160,268,"E₂","st","middle")
-      +ln(345,40,345,250,"sol")+tx(349,50,"LPK′","st","start",11)+ln(275,205,385,150,"sol")+tx(386,168,"KPK′","st","end",11)+ln(96,200,128,200,"sol thin")+tri(134,200,"right","sarrow")
+      sol:()=>ln(90,230,190,115.7,"sol")+tx(165,196,"Lohn-","st","start",11)+tx(165,209,"setzung′","st","start",11)+ln(160,150,160,250,"sol dash thin")+dot(160,150,"sdot")+tx(160,268,"E₂","st","middle")
+      +ln(345,40,345,250,"sol")+tx(349,50,"LPK′","st","start",11)+ln(275,205,385,150,"sol")+tx(388,180,"KPK′","st","end",11)+ln(96,200,128,200,"sol thin")+tri(134,200,"right","sarrow")
       +ln(312,232,338,232,"sol thin")+tri(344,232,"right","sarrow")},
-  g7a:{base:()=>axes("Arbeitsvolumen E","w/p")+ln(70,240,360,60,"base")+tx(358,76,"Lohnsetzung","bt","end",12)+ln(50,150,380,150,"base")+tx(378,144,"Preissetzung","bt","end",12)
+  g7a:{base:()=>axes("Arbeitsvolumen E","w/p")+ln(70,240,360,60,"base")+tx(388,102,"Lohnsetzung","bt","end",12)+ln(50,150,380,150,"base")+tx(378,144,"Preissetzung","bt","end",12)
       +ln(215,150,215,260,"ax dash")+dot(215,150)+tx(215,278,"E"+sub("pot"),"bt","middle")+ln(140,24,140,260,"ax dash")+tx(140,278,"E₁","bt","middle")+tx(146,236,"Beschäftigung bei Y* < Y"+sub("POT"),"","start",11),
       sol:()=>ln(70,213.4,360,33.4,"sol")+tx(352,26,"Lohnsetzung′","st","end",12)+ln(50,170,380,170,"sol")+tx(378,186,"Preissetzung′","st","end",12)
       +dot(140,170,"sdot")+tx(152,210,"neues Gleichgewicht","st","start",11)
@@ -5196,7 +5452,7 @@ window.addEventListener("scroll",abbrClose,{passive:true});
 /* Start: erst sofort zeigen, dann mit den anderen Geräten abgleichen */
 /* Zoom gilt pro Gerät (nicht synchronisiert) */
 (function(){ let z=parseFloat(lsGet("w2-zoom"))||1;
-  const apply=()=>{ document.documentElement.style.setProperty("--z",z); lsSet("w2-zoom",String(z)); };
+  const apply=()=>{ document.documentElement.style.setProperty("--z",z); lsSet("w2-zoom",String(z)); document.documentElement.classList.toggle("gross",z>1.3); };
   apply();
   document.getElementById("zIn").onclick=()=>{ z=Math.min(1.8,Math.round((z+.1)*10)/10); apply(); };
   document.getElementById("zOut").onclick=()=>{ z=Math.max(.8,Math.round((z-.1)*10)/10); apply(); };
@@ -5217,7 +5473,7 @@ if("serviceWorker" in navigator){ window.addEventListener("load", ()=>navigator.
    Beim Start lädt die App eine neue Version sofort. Beim Zurückkehren nur, wenn gerade nichts läuft;
    mitten in Karten, Aufgaben oder Probeklausur erscheint stattdessen ein Hinweis zum Antippen. Der Lernstand liegt im Gerät und wird vorher abgeglichen. */
 (function(){
-  var V="efca142c2602", BUSY=["task","exam","essay","graph","kurz","lesson","cards","kreuz","recall","who","outline"];
+  var V="efb7cc1ecea6", BUSY=["task","exam","essay","graph","kurz","lesson","cards","kreuz","recall","who","outline"];
   function busy(){ try{ return BUSY.indexOf(view)>=0; }catch(e){ return false; } }
   function syncing(){ try{ return !!(pushTimer||pushing); }catch(e){ return false; } }
   function reload(t){ try{ sessionStorage.setItem("upd-"+t,"1"); }catch(e){} location.replace(location.pathname+"?v="+t+location.hash); }

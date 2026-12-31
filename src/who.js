@@ -65,8 +65,8 @@ function renderWho(){
     front:`„${inl(x.t.replace(/^„|“$/g,""))}“`, phase:done?"done":"open",
     opts:o.map(k=>({k,l:SCHOOLS[k]})), hint:"Achte auf Schlüsselwörter wie Zins, Nachfrage, langfristig, Hysterese oder Klassen.",
     ok:!done?undefined:ok,
-    verdict:!done?null:ok?{t:"Richtig.",s:[SCHOOLS[x.s]]}:{t:"Falsch.",s:[`Du: ${SCHOOLS[W.a]}`,`Richtig: ${SCHOOLS[x.s]}`]},
-    why:done?`<p>${inl(x.ex)}</p>`:"",
+    verdict:!done?null:ok?{t:"Richtig: "+SCHOOLS[x.s],s:[]}:{t:"Nicht ganz",s:[SCHOOLS[x.s]]},   /* beim Zuordnen gehört der Begriff zur Antwort */
+    why:done?`<p>${inl(x.ex)}</p>${!ok?`<p class="leise">Deine Wahl: ${SCHOOLS[W.a]}</p>`:""}`:"",
     next:cur.mx||W.i<L.length-1?"Weiter":"Auswertung",
     pick:k=>{ if(W.a!==null) return; W.a=k; const good=k===x.s; if(good) W.right++;
       state.who=state.who||{}; const h=state.who[x.id]||{n:0,r:0}; h.n++; if(good) h.r++; h.last=good; if(!good) h.conf=k; state.who[x.id]=h; logDay(); save(); renderWho(); if(!good) buzz(); },

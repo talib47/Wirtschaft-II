@@ -197,6 +197,8 @@ nav button[aria-current="page"]{background:var(--accent-soft);color:var(--ink)}
 .gbox svg,.gbox canvas{position:absolute;inset:0;width:100%;height:100%}
 .gbox canvas{touch-action:none}
 .gbox .solsvg{pointer-events:none}
+/* Beschriftung mit Saum, damit keine Linie durch die Schrift läuft */
+.fig text,.gbox svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round} .gbox svg text{stroke:var(--surface)}
 .fig{width:100%;max-width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg);margin:8px 0 12px}
 svg .ax{stroke:var(--muted);stroke-width:1.6;fill:none}
 svg .base{stroke:var(--ink);stroke-width:2.4;fill:none}

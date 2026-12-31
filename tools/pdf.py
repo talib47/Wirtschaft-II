@@ -28,7 +28,7 @@ body{background:#fff!important;color:#1b1820;margin:0;padding:0;max-width:none;f
 .ergbox{background:#fff!important;border:1pt dashed #a07a2c!important;border-radius:6pt!important}
 .merk,.litbox,.ergbox,.bsp,tr,svg,.eq{break-inside:avoid}
 table{font-size:10pt!important;break-inside:avoid} .lesson p:has(+ul),.lesson p:has(+ol),.lesson p:has(+table){break-after:avoid} thead{display:table-header-group}
-svg.fig{display:block;max-width:115mm;margin:8pt auto;background:#fff;border-color:#ddd}
+svg.fig text{stroke:none!important}svg.fig{display:block;max-width:115mm;margin:8pt auto;background:#fff;border-color:#ddd}
 '''
 PCSS='''
 @page{size:A4;margin:14mm 14mm 11mm}
