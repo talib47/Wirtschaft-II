@@ -1004,6 +1004,71 @@ html:not(.gross) #app :is(h1,h2,h3,.front,.kvq td,.kvq th,.dlist>b,.dlist>span,.
 .card .back>.def+:is(p,ul,ol,.dlist,.klist,.eq,.paar){margin-top:12px}
 .card .back>.eq+:is(p,.dlist,.klist){margin-top:12px}
 .card .quelle{margin:14px 0 0;font-size:.8rem;color:var(--muted)}
+/* ===== Auswertung eigener Texte (auswertung.js) ===== */
+#app.aw-wart{opacity:.55;transition:opacity .2s}
+.clock.knapp{color:var(--bad)}
+.aw-top{padding-top:18px}
+.aw-u{font-family:var(--serif);font-size:1.75rem;line-height:1.15;margin:0 0 14px;letter-spacing:-.01em}
+.aw-top.aw-ok .aw-u{color:var(--good)} .aw-top.aw-nein .aw-u{color:var(--bad)} .aw-top.aw-teil .aw-u{color:var(--gold)}
+.aw-bar{position:relative;height:8px;border-radius:999px;background:var(--fill)}
+.aw-bar i{display:block;height:100%;border-radius:999px;background:currentColor}
+.aw-bar s{position:absolute;left:50%;top:-4px;width:2px;height:16px;margin-left:-1px;border-radius:2px;background:var(--ink);opacity:.45}
+.aw-ok .aw-bar{color:var(--good)} .aw-teil .aw-bar{color:var(--gold)} .aw-nein .aw-bar{color:var(--bad)}
+.aw-pz{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;margin:10px 0 0;font-size:.9375rem}
+.aw-pz span{margin-left:auto;font-size:.8125rem;color:var(--muted)}
+.aw-sz{margin:14px 0 0}
+.aw-z{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 6px;padding:10px 0;border-top:1px solid var(--line);margin-left:-10px}
+h3+.aw-z{border-top:0}
+.aw-z>div{padding-top:2px}
+.aw-z p{margin:0}
+.aw-i{width:44px;height:44px;margin-top:-8px;padding:0;border:0;background:none;display:grid;place-items:center;color:var(--muted);-webkit-tap-highlight-color:transparent}
+.aw-i svg{box-sizing:content-box;padding:5px;border-radius:50%;background:var(--fill)}
+.aw-ok>.aw-i{color:var(--good)} .aw-ok>.aw-i svg{background:color-mix(in srgb,var(--good) 15%,transparent)}
+.aw-teil>.aw-i{color:var(--gold)} .aw-teil>.aw-i svg{background:color-mix(in srgb,var(--gold) 17%,transparent)}
+.aw-nein>.aw-i{color:var(--bad)} .aw-nein>.aw-i svg{background:color-mix(in srgb,var(--bad) 14%,transparent)}
+button.aw-i:active svg{transform:scale(.88)}
+.aw-t{line-height:1.45}
+.aw-z .aw-n{margin-top:5px;font-size:.9375rem;color:var(--muted);line-height:1.45} .aw-n b{color:var(--ink);font-weight:600}
+.aw-nein .aw-n b{color:var(--bad)} .aw-teil .aw-n b{color:var(--gold)}
+.aw-z .aw-r{margin-top:6px;padding-left:10px;border-left:2px solid var(--line);font-size:.9375rem;line-height:1.45}
+.aw-z .aw-th{margin-top:5px;font-size:.8125rem;color:var(--muted)}
+.aw-fx{text-decoration:underline wavy var(--gold) 1.5px;text-underline-offset:3px;text-decoration-skip-ink:none}
+.aw-fix{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));gap:0 24px}
+.aw-fix li{min-width:0;overflow-wrap:anywhere;display:flex;flex-wrap:wrap;gap:0 10px;padding:7px 0;font-size:.9375rem}
+.aw-fix span{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
+.aw-m .d{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.aw-hin{margin:12px 0 20px}
+.aw-in{margin-top:12px} .aw-in>.aw-z:first-child{border-top:0}
+p+.essaytext{margin-top:10px}
+/* ===== Merken und Stapel (stapel.js) ===== */
+.mk{display:grid;place-items:center;border:0;background:transparent;color:var(--muted);padding:0;-webkit-tap-highlight-color:transparent;transition:color .2s,transform .14s}
+.mk svg path{fill:currentColor;fill-opacity:0;transition:fill-opacity .2s}
+.mk.on{color:var(--accent)} .mk.on svg path{fill-opacity:1}
+.mk:active{transform:scale(.88)}
+#merk{--nb:max(10px,calc(env(safe-area-inset-bottom,0px) - 4px)); --nh:62px; --zw:62px; --gap:8px;position:fixed;z-index:6;right:calc(12px + var(--zw) + var(--gap));bottom:var(--nb);width:52px;height:var(--nh);display:grid;place-items:center;border-radius:999px;background:var(--glass);
+  -webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:var(--float),inset 0 0 0 .5px var(--glass-line);transition:transform .38s cubic-bezier(.3,.7,.3,1),opacity .25s,visibility 0s}
+#merk .mk{width:52px;height:52px;border-radius:50%}
+nav{right:calc(12px + var(--zw) + var(--gap) + 52px + var(--gap))}
+@media (min-width:700px){
+  #merk{--nh:56px; --zw:56px; --navw:30rem;right:auto;left:calc(50% - (var(--navw) + var(--zw) + var(--gap)) / 2 + var(--navw) - 56px);width:56px}
+  nav{right:auto;width:calc(var(--navw) - 56px - var(--gap))}
+}
+body.focus #merk{transform:translateY(calc(100% + 48px));opacity:0;pointer-events:none;visibility:hidden;transition:transform .38s cubic-bezier(.3,.7,.3,1),opacity .25s,visibility 0s .38s}
+.mkl{flex:none;width:44px;height:44px;border-radius:50%}
+#focusbar .mkl{margin:0 -10px 0 -8px} #sessbar .mkl{margin:-4px -4px -4px 0}
+#spz{position:fixed;z-index:12;left:12px;right:12px;bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 74px);max-width:25rem;margin:0 auto;padding:14px 16px 12px;border-radius:22px;background:var(--surface);color:var(--ink);box-shadow:var(--float),0 0 0 .5px var(--line)}
+body.focus #spz{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 66px)}
+@media (min-width:700px){ body.focus #spz{left:auto;right:max(16px,calc(50% - 21rem))} }
+#spz .spk{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline;font-size:.9375rem} #spz .spk span{color:var(--muted);font-size:.8125rem}
+#spz .spg{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#spz .spg button{min-height:44px;padding:6px 13px;border:0;border-radius:999px;background:var(--fill);color:var(--ink);font-size:.875rem;font-weight:550}
+#spz .spg button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+#spz input{width:100%;min-height:44px;padding:8px 13px;border:0;border-radius:13px;background:var(--fill);color:var(--ink);font:inherit;font-size:1rem}
+#spz .spf{display:flex;justify-content:space-between;margin:6px -8px -6px} #spz .spf button{min-height:44px;padding:0 8px;border:0;background:none;color:var(--accent);font-size:.9375rem;font-weight:600} #spz #spw{color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){ #spz{animation:spein .22s cubic-bezier(.2,.9,.3,1.1)} @keyframes spein{from{opacity:0;transform:translateY(8px) scale(.98)}} }
+@media (prefers-reduced-transparency:reduce){ #merk{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none} }
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){ #merk{background:var(--surface)} }
+@media (max-width:420px){ #sessbar .sbin{gap:2px} #sessbar #sbNext{padding-inline:6px;font-size:.84rem} #sessbar .mkl{width:40px;margin-right:-6px} }
 </style>
 <style>:root{padding-top:env(safe-area-inset-top,0px)}.lvl{display:inline-flex;gap:3px;margin-left:8px;vertical-align:middle;position:relative;top:-1px}
 .lvl i{width:6px;height:6px;border-radius:50%;background:color-mix(in srgb,var(--muted) 28%,transparent)}
@@ -1027,7 +1092,7 @@ function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
 let state;
 try{ state=JSON.parse(lsGet(KEY)||"null"); }catch(e){ state=null; }
 if(!state||typeof state!=="object") state={};
-function norm(){ for(const k of ["lvl","streak","hist","days","lessons","box","graphs","essays","drafts","unclear","qbox","qlapses","lapses","who","sessions","todo"]) if(!state[k]||typeof state[k]!=="object") state[k]={}; }
+function norm(){ for(const k of ["lvl","streak","hist","days","lessons","box","graphs","essays","drafts","unclear","qbox","qlapses","lapses","who","sessions","todo","dump","stapel"]) if(!state[k]||typeof state[k]!=="object") state[k]={}; }
 norm();
 function save(){ state.updated=Date.now(); lsSet(KEY,JSON.stringify(state)); schedulePush(); }
 
@@ -1072,7 +1137,7 @@ function mergeStates(a,b){
   const each=(k,f)=>{ if(!O[k]&&!N[k]) return; const [o,n]=obj(k), m={}; for(const id of new Set([...Object.keys(o),...Object.keys(n)])) m[id]=!(id in n)?o[id]:!(id in o)?n[id]:f(o[id],n[id],id); out[k]=m; };
   const num=(x,y)=>Math.max(+x||0,+y||0), later=p=>(x,y)=>((x&&x[p])||0)>((y&&y[p])||0)?x:y;
   for(const k of ["days","sessions","lapses","qlapses"]) each(k,num);
-  for(const k of ["lessons","graphs","kurz","essays","outl","dump"]) each(k,later("t"));
+  for(const k of ["lessons","graphs","kurz","essays","outl","dump","stapel"]) each(k,later("t"));
   for(const k of ["hist","who"]) each(k,later("n"));
   each("qbox",later("due"));
   each("kreuz",(x,y)=>Object.assign({},later("t")(x,y),{n:num(x.n,y.n),best:num(x.best,y.best)}));
@@ -1128,7 +1193,7 @@ async function syncFromRemote(){
   return false;
 }
 async function autoPull(){
-  if(!ghToken||document.visibilityState!=="visible"||["task","exam","essay","graph","kurz","lesson","cards"].includes(view)||pushTimer||pushing) return;
+  if(!ghToken||document.visibilityState!=="visible"||["task","exam","essay","graph","kurz","lesson","cards","dump","recall","who"].includes(view)||pushTimer||pushing) return;
   if(await syncFromRemote()) render();
 }
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") flushPush(); else autoPull(); });
@@ -1211,7 +1276,7 @@ function judge(step,raw){
       known:false = nur bekannt, dass das Hochgeladene dazugehört.
    2. Erledigt-Liste (APP.todos je Hälfte), abgehakt in state.todo[id] = Zeitstempel.
    3. Motivationssatz unter der Wochenübersicht.
-   4. Claude-Brücke: letzte Logbuch-Einträge dieser App aus CLAUDE.md (build.py ersetzt [{"d": "2027-01-01", "a": "alle", "w": "Pfeiltasten: Auf der zugedeckten Karte dreht jede Pfeiltaste um, erst danach bewertet → sicher und ← nicht sicher; bei Auswahlfragen zeigt jede Pfeiltaste die Auswahl, ↓ ↑ wählen, → nimmt die Antwort", "y": "Talib hat am Laptop die Finger auf den Pfeiltasten und musste für jede Karte zur Eingabetaste"}, {"d": "2026-12-31", "a": "Politik I, BiWi II, Wirtschaft II", "w": "Klausurhinweise („Klausur 24/25“), Fundstellen („Folie 5“, „S. 103“) und das Etikett „Ergänzung“ stehen wieder auf der Karte, jetzt leise unten auf der Rückseite (`cardQuelle` in `views.js`, Text aus `CARD_CTX`)", "y": "Beim Vergleich alt gegen neu fiel auf, dass sie mit der Kontextzeile weggefallen waren"}, {"d": "2026-12-31", "a": "Wirtschaft II", "w": "Dasselbe Muster übernommen: 28 Karten mit Leitwort-Zeilen als Definition plus Beispiel neu geschrieben, Zeichenkarten ruhiger, Rückmeldung ohne Doppeltes, keine Umbrüche mitten im Wort, Beschriftungen in den Klausurgrafiken von den Linien gerückt; Rechnen, Kurzfragen, Essays und Lektionen unverändert", "y": "Talib: nur, wenn es wenig kostet; die übrigen 122 Karten hatten schon die richtige Form"}, {"d": "2026-12-28", "a": "alle", "w": "Letzter Abgleich aller Apps: Politik I und Wirtschaft II bekommen Paukzettel (27 Blätter), „Ausführlich“ als PDF je Sitzung und als Sammeldatei, Auftrag für NotebookLM, roten Faden mit Tempo bis zur Prüfung, Geräte-Abgleich, der zusammenführt, und den neuen Vorab-Check für offene Texte (`check.js`, ohne KI, Prognose nach Schlüsselwörtern; eigene Muster werden zu 90 bzw. 94 % erkannt, fremde zu 1 bis 2 %); Politik I dazu Abkürzungen zum Antippen, Diktieren in Firefox und Statistik je Hälfte; BiWi II dazu „Alles aufschreiben“; in allen Apps kein seitlicher Überlauf mehr bei 180 % Schrift. Verdrehte Aussagen nicht in Wirtschaft II, weil die Klausur keine Wahr/Falsch-Aussagen hat. IDs und Lernstände unverändert", "y": "Talib: alle Apps sollen können, was BiWi II kann, danach will er nur noch lernen; damit sind die wartenden Muster freigegeben"}, {"d": "2026-12-28", "a": "alle", "w": "Countdown (Muster BiWi II) und „Prüfungen und Nachweise“ (Muster Politik I) in alle Apps übernommen; Code gemeinsam in `status.js` (W&G I: wortgleich in der `index.html`), CSS in `design.css`, Daten je App in `APP.count` und `APP.leist`; doppelte Punkte aus den Erledigt-Listen entfernt, Quiz-Stand in Ökonomisches Denken als Kalenderblätter", "y": "Talib hat beide Muster freigegeben"}, {"d": "2026-12-28", "a": "alle", "w": "Prüfungstermine aus HISinOne eingetragen (Politik-Vorlesung 04.02. 15–16 Uhr statt 14 Uhr, Sozialstruktur 11.02. 10:30, Makro 12.02. 12:30 mit 2. Termin 18.03., BiWi II 17.02. zwischen 10:00 und 18:30), Stichtag 31.01. abgelöst, Anmeldungen und Bibliotheksschein fest abgehakt, Probeklausuren Makro auf Sonntage gelegt", "y": "Talib hat die Belegungen aus HISinOne geschickt und den Bibliotheksschein in Moodle abgegeben"}]).
+   4. Claude-Brücke: letzte Logbuch-Einträge dieser App aus CLAUDE.md (build.py ersetzt [{"d": "2027-01-02", "a": "alle", "w": "Merken-Knopf in BiWi II, Wirtschaft II und W&G I übernommen, Textauswertung in BiWi II (Alles aufschreiben) und Wirtschaft II (Alles aufschreiben, Kurzfragen, Essays, Probeklausur, Formeln); Kern wortgleich, Fachliches in `aw_daten.js` bzw. `stapel_app.js`; typische Irrtümer von Hand: BiWi II 58 zu allen 12 Kapiteln, Wirtschaft II 32 zu allen 8; ist die Zeit der Probeklausur um, wird abgegeben; gemessen: keine wahre Kreuzaussage in BiWi II als falsch gemeldet, 9 % der falschen als richtig durchgelassen, Musterlösungen in Wirtschaft II bei 96 %, fremde bei 8 %", "y": "Talib hat beide Muster freigegeben"}, {"d": "2027-01-02", "a": "Politik I, BiWi II, Wirtschaft II", "w": "Auftrag für NotebookLM heißt jetzt „Podcast-Auftrag“ und verlangt ausdrücklich einen Podcast zum Zuhören beim Spazieren, mit Fragen zum Mitdenken und Kernpunkten am Ende, je Sitzung unter 500 Zeichen; kurze Anleitung im Blatt jeder Sitzung", "y": "Talib will sich Lern-Audios fürs Spazieren erstellen lassen; bisher stand nur in W&G I etwas von Podcast"}, {"d": "2027-01-01", "a": "alle", "w": "Pfeiltasten: Auf der zugedeckten Karte dreht jede Pfeiltaste um, erst danach bewertet → sicher und ← nicht sicher; bei Auswahlfragen zeigt jede Pfeiltaste die Auswahl, ↓ ↑ wählen, → nimmt die Antwort", "y": "Talib hat am Laptop die Finger auf den Pfeiltasten und musste für jede Karte zur Eingabetaste"}, {"d": "2026-12-31", "a": "Politik I, BiWi II, Wirtschaft II", "w": "Klausurhinweise („Klausur 24/25“), Fundstellen („Folie 5“, „S. 103“) und das Etikett „Ergänzung“ stehen wieder auf der Karte, jetzt leise unten auf der Rückseite (`cardQuelle` in `views.js`, Text aus `CARD_CTX`)", "y": "Beim Vergleich alt gegen neu fiel auf, dass sie mit der Kontextzeile weggefallen waren"}, {"d": "2026-12-31", "a": "Wirtschaft II", "w": "Dasselbe Muster übernommen: 28 Karten mit Leitwort-Zeilen als Definition plus Beispiel neu geschrieben, Zeichenkarten ruhiger, Rückmeldung ohne Doppeltes, keine Umbrüche mitten im Wort, Beschriftungen in den Klausurgrafiken von den Linien gerückt; Rechnen, Kurzfragen, Essays und Lektionen unverändert", "y": "Talib: nur, wenn es wenig kostet; die übrigen 122 Karten hatten schon die richtige Form"}, {"d": "2026-12-28", "a": "alle", "w": "Letzter Abgleich aller Apps: Politik I und Wirtschaft II bekommen Paukzettel (27 Blätter), „Ausführlich“ als PDF je Sitzung und als Sammeldatei, Auftrag für NotebookLM, roten Faden mit Tempo bis zur Prüfung, Geräte-Abgleich, der zusammenführt, und den neuen Vorab-Check für offene Texte (`check.js`, ohne KI, Prognose nach Schlüsselwörtern; eigene Muster werden zu 90 bzw. 94 % erkannt, fremde zu 1 bis 2 %); Politik I dazu Abkürzungen zum Antippen, Diktieren in Firefox und Statistik je Hälfte; BiWi II dazu „Alles aufschreiben“; in allen Apps kein seitlicher Überlauf mehr bei 180 % Schrift. Verdrehte Aussagen nicht in Wirtschaft II, weil die Klausur keine Wahr/Falsch-Aussagen hat. IDs und Lernstände unverändert", "y": "Talib: alle Apps sollen können, was BiWi II kann, danach will er nur noch lernen; damit sind die wartenden Muster freigegeben"}]).
    5. Abstände vor der Prüfung (spaceDays), siehe unten.
    6. Symbole der Tableiste (NAV_ICONS), Gestaltung in design.css.
    7. Lernmodus ohne Ablenkung (focusBar): Ansichten aus APP.focus.views und die ganze Tageseinheit blenden Tableiste und „Aa“ aus.
@@ -1372,7 +1437,7 @@ document.addEventListener("keydown",e=>{ if(e.key!=="Escape"||!document.body.cla
   const a=document.activeElement; if(a&&/^(TEXTAREA|INPUT|SELECT)$/.test(a.tagName)) return; const x=document.getElementById("fx"); if(x){ e.preventDefault(); x.click(); } });
 
 /* Claude-Brücke: was zuletzt an dieser App geändert wurde und warum (aus CLAUDE.md, beim Bauen übernommen) */
-const BRUECKE=[{"d": "2027-01-01", "a": "alle", "w": "Pfeiltasten: Auf der zugedeckten Karte dreht jede Pfeiltaste um, erst danach bewertet → sicher und ← nicht sicher; bei Auswahlfragen zeigt jede Pfeiltaste die Auswahl, ↓ ↑ wählen, → nimmt die Antwort", "y": "Talib hat am Laptop die Finger auf den Pfeiltasten und musste für jede Karte zur Eingabetaste"}, {"d": "2026-12-31", "a": "Politik I, BiWi II, Wirtschaft II", "w": "Klausurhinweise („Klausur 24/25“), Fundstellen („Folie 5“, „S. 103“) und das Etikett „Ergänzung“ stehen wieder auf der Karte, jetzt leise unten auf der Rückseite (`cardQuelle` in `views.js`, Text aus `CARD_CTX`)", "y": "Beim Vergleich alt gegen neu fiel auf, dass sie mit der Kontextzeile weggefallen waren"}, {"d": "2026-12-31", "a": "Wirtschaft II", "w": "Dasselbe Muster übernommen: 28 Karten mit Leitwort-Zeilen als Definition plus Beispiel neu geschrieben, Zeichenkarten ruhiger, Rückmeldung ohne Doppeltes, keine Umbrüche mitten im Wort, Beschriftungen in den Klausurgrafiken von den Linien gerückt; Rechnen, Kurzfragen, Essays und Lektionen unverändert", "y": "Talib: nur, wenn es wenig kostet; die übrigen 122 Karten hatten schon die richtige Form"}, {"d": "2026-12-28", "a": "alle", "w": "Letzter Abgleich aller Apps: Politik I und Wirtschaft II bekommen Paukzettel (27 Blätter), „Ausführlich“ als PDF je Sitzung und als Sammeldatei, Auftrag für NotebookLM, roten Faden mit Tempo bis zur Prüfung, Geräte-Abgleich, der zusammenführt, und den neuen Vorab-Check für offene Texte (`check.js`, ohne KI, Prognose nach Schlüsselwörtern; eigene Muster werden zu 90 bzw. 94 % erkannt, fremde zu 1 bis 2 %); Politik I dazu Abkürzungen zum Antippen, Diktieren in Firefox und Statistik je Hälfte; BiWi II dazu „Alles aufschreiben“; in allen Apps kein seitlicher Überlauf mehr bei 180 % Schrift. Verdrehte Aussagen nicht in Wirtschaft II, weil die Klausur keine Wahr/Falsch-Aussagen hat. IDs und Lernstände unverändert", "y": "Talib: alle Apps sollen können, was BiWi II kann, danach will er nur noch lernen; damit sind die wartenden Muster freigegeben"}, {"d": "2026-12-28", "a": "alle", "w": "Countdown (Muster BiWi II) und „Prüfungen und Nachweise“ (Muster Politik I) in alle Apps übernommen; Code gemeinsam in `status.js` (W&G I: wortgleich in der `index.html`), CSS in `design.css`, Daten je App in `APP.count` und `APP.leist`; doppelte Punkte aus den Erledigt-Listen entfernt, Quiz-Stand in Ökonomisches Denken als Kalenderblätter", "y": "Talib hat beide Muster freigegeben"}, {"d": "2026-12-28", "a": "alle", "w": "Prüfungstermine aus HISinOne eingetragen (Politik-Vorlesung 04.02. 15–16 Uhr statt 14 Uhr, Sozialstruktur 11.02. 10:30, Makro 12.02. 12:30 mit 2. Termin 18.03., BiWi II 17.02. zwischen 10:00 und 18:30), Stichtag 31.01. abgelöst, Anmeldungen und Bibliotheksschein fest abgehakt, Probeklausuren Makro auf Sonntage gelegt", "y": "Talib hat die Belegungen aus HISinOne geschickt und den Bibliotheksschein in Moodle abgegeben"}];
+const BRUECKE=[{"d": "2027-01-02", "a": "alle", "w": "Merken-Knopf in BiWi II, Wirtschaft II und W&G I übernommen, Textauswertung in BiWi II (Alles aufschreiben) und Wirtschaft II (Alles aufschreiben, Kurzfragen, Essays, Probeklausur, Formeln); Kern wortgleich, Fachliches in `aw_daten.js` bzw. `stapel_app.js`; typische Irrtümer von Hand: BiWi II 58 zu allen 12 Kapiteln, Wirtschaft II 32 zu allen 8; ist die Zeit der Probeklausur um, wird abgegeben; gemessen: keine wahre Kreuzaussage in BiWi II als falsch gemeldet, 9 % der falschen als richtig durchgelassen, Musterlösungen in Wirtschaft II bei 96 %, fremde bei 8 %", "y": "Talib hat beide Muster freigegeben"}, {"d": "2027-01-02", "a": "Politik I, BiWi II, Wirtschaft II", "w": "Auftrag für NotebookLM heißt jetzt „Podcast-Auftrag“ und verlangt ausdrücklich einen Podcast zum Zuhören beim Spazieren, mit Fragen zum Mitdenken und Kernpunkten am Ende, je Sitzung unter 500 Zeichen; kurze Anleitung im Blatt jeder Sitzung", "y": "Talib will sich Lern-Audios fürs Spazieren erstellen lassen; bisher stand nur in W&G I etwas von Podcast"}, {"d": "2027-01-01", "a": "alle", "w": "Pfeiltasten: Auf der zugedeckten Karte dreht jede Pfeiltaste um, erst danach bewertet → sicher und ← nicht sicher; bei Auswahlfragen zeigt jede Pfeiltaste die Auswahl, ↓ ↑ wählen, → nimmt die Antwort", "y": "Talib hat am Laptop die Finger auf den Pfeiltasten und musste für jede Karte zur Eingabetaste"}, {"d": "2026-12-31", "a": "Politik I, BiWi II, Wirtschaft II", "w": "Klausurhinweise („Klausur 24/25“), Fundstellen („Folie 5“, „S. 103“) und das Etikett „Ergänzung“ stehen wieder auf der Karte, jetzt leise unten auf der Rückseite (`cardQuelle` in `views.js`, Text aus `CARD_CTX`)", "y": "Beim Vergleich alt gegen neu fiel auf, dass sie mit der Kontextzeile weggefallen waren"}, {"d": "2026-12-31", "a": "Wirtschaft II", "w": "Dasselbe Muster übernommen: 28 Karten mit Leitwort-Zeilen als Definition plus Beispiel neu geschrieben, Zeichenkarten ruhiger, Rückmeldung ohne Doppeltes, keine Umbrüche mitten im Wort, Beschriftungen in den Klausurgrafiken von den Linien gerückt; Rechnen, Kurzfragen, Essays und Lektionen unverändert", "y": "Talib: nur, wenn es wenig kostet; die übrigen 122 Karten hatten schon die richtige Form"}, {"d": "2026-12-28", "a": "alle", "w": "Letzter Abgleich aller Apps: Politik I und Wirtschaft II bekommen Paukzettel (27 Blätter), „Ausführlich“ als PDF je Sitzung und als Sammeldatei, Auftrag für NotebookLM, roten Faden mit Tempo bis zur Prüfung, Geräte-Abgleich, der zusammenführt, und den neuen Vorab-Check für offene Texte (`check.js`, ohne KI, Prognose nach Schlüsselwörtern; eigene Muster werden zu 90 bzw. 94 % erkannt, fremde zu 1 bis 2 %); Politik I dazu Abkürzungen zum Antippen, Diktieren in Firefox und Statistik je Hälfte; BiWi II dazu „Alles aufschreiben“; in allen Apps kein seitlicher Überlauf mehr bei 180 % Schrift. Verdrehte Aussagen nicht in Wirtschaft II, weil die Klausur keine Wahr/Falsch-Aussagen hat. IDs und Lernstände unverändert", "y": "Talib: alle Apps sollen können, was BiWi II kann, danach will er nur noch lernen; damit sind die wartenden Muster freigegeben"}];
 function bridgeBlock(){
   if(!BRUECKE.length) return "";
   const f=s=>{ const [y,m,d]=s.split("-"); return +d+"."+(+m)+"."; };
@@ -3723,7 +3788,7 @@ function renderChapter(){
       ${SYMBOL_GROUPS.some(g=>[].concat(g.kap).includes(n))?`<button class="mode" id="mS"><span class="t">Symbole</span><span class="n">${SYMBOL_GROUPS.filter(g=>[].concat(g.kap).includes(n)).reduce((k,g)=>k+g.items.length,0)} Zeichen</span><span class="d">Erst die Zeichen sicher kennen, dann rechnet es sich leichter.</span></button>`:""}
       ${C.length?`<button class="mode" id="mC"><span class="t">Rechnen</span><span class="n">${nc}/${C.length} frei</span><span class="d">Vorgerechnet, geführt, dann frei.</span></button>`:""}
       ${G.length?`<button class="mode" id="mG"><span class="t">Grafiken</span><span class="n">${ng}/${G.length}</span><span class="d">Zeichnen, dann vergleichen.</span></button>`:""}
-      ${nl?`<button class="mode" id="mD"><span class="t">Alles aufschreiben</span><span class="n">${(state.dump||{})[n]?state.dump[n].p+"/"+state.dump[n].max:"neu"}</span><span class="d">5 Minuten aus dem Gedächtnis, dann abgleichen.</span></button>`:""}
+      ${nl?`<button class="mode" id="mD"><span class="t">Alles aufschreiben</span><span class="n">${(state.dump||{})[n]?awZahl(state.dump[n].p)+"/"+state.dump[n].max:"neu"}</span><span class="d">Aus dem Gedächtnis, die App wertet aus.</span></button>`:""}
       ${E.length?`<button class="mode" id="mE"><span class="t">Essay</span><span class="n">${ne}/${E.length}</span><span class="d">Teil III mit Erwartungshorizont.</span></button>`:""}
     </div></div>
     <div class="block"><h3>Lektionen</h3><div class="tlist">${L.map((x,i)=>{ const s=lessonState(x.id);
@@ -4026,40 +4091,29 @@ function renderGraph(){
 }
 
 /* ================= Essay ================= */
-function openEssay(n,i){ cur.ch=n; cur.ei=i; cur.eph="schreiben"; cur.echecks={}; cur.eprev=(state.essays||{})[ESSAYS[n][i].id]; go("essay"); }
+/* Seit 02.01.2027 wertet die App selbst aus (auswertung.js) und speichert das Ergebnis von selbst; Zeichen antippen ändert die Wertung */
+function openEssay(n,i){ cur.ch=n; cur.ei=i; cur.eph="schreiben"; cur.eE=null; cur.esaved=false; cur.eprev=(state.essays||{})[ESSAYS[n][i].id]; go("essay"); }
+function essaySichern(e){ const A=cur.eE; if(!A||A.n<8) return; state.essays=state.essays||{}; state.essays[e.id]={p:awPkte(A),max:e.pts,t:Date.now()}; if(!cur.esaved){ cur.esaved=true; logDay(); } save(); }
 function renderEssay(){
-  const n=cur.ch, E=ESSAYS[n], e=E[cur.ei], st=cur.eprev;
-  state.drafts=state.drafts||{}; const txt=state.drafts[e.id]||"";
-  const per=Math.round(e.pts/e.k.length*10)/10;
-  const pts=()=>Math.round(e.k.filter((_,j)=>cur.echecks[j]).length*per), R=ckRun(e,txt), an=R.n>=8;
+  const n=cur.ch, E=ESSAYS[n], e=E[cur.ei], st=cur.eprev, schreiben=cur.eph==="schreiben";
+  state.drafts=state.drafts||{}; const txt=state.drafts[e.id]||"", leer=!txt.trim(); if(!schreiben&&!cur.eE) cur.eE=awEssay(e,txt);
   $("#app").innerHTML=`${backTo("Kapitel "+n)}
     <p class="eyebrow">Kapitel ${n} · Essay ${cur.ei+1} von ${E.length} · ${e.pts} Punkte${e.klausur?" · "+e.klausur:""}</p>
-    <div class="block"><p style="margin:0"><b>${e.q}</b></p><p class="small muted" style="margin:8px 0 0">In der Klausur hast du dafür etwa 20 bis 25 Minuten. Gliedere: These klären, Perspektiven darstellen, abwägen, Fazit.</p></div>
-    <div class="essay">${cur.eph==="schreiben"?`
-      <label class="small muted" for="et">Deine Antwort (Tastatur oder Stift mit Handschrift-Eingabe)</label>
+    <div class="block"><p style="margin:0"><b>${e.q}</b></p>${schreiben?`<p class="small muted" style="margin:8px 0 0">In der Klausur hast du dafür etwa 20 bis 25 Minuten. Gliedere: These klären, Perspektiven darstellen, abwägen, Fazit.</p>`:""}</div>
+    ${schreiben?`<div class="essay"><label class="small muted" for="et">Deine Antwort (Tastatur oder Stift mit Handschrift-Eingabe)</label>
       <textarea id="et" style="margin-top:6px">${esc(txt)}</textarea>
-      <div class="row" style="margin-top:10px"><button class="btn" id="eDone">Fertig, Erwartungshorizont zeigen</button>${st?`<span class="small muted">Zuletzt: ${st.p} von ${e.pts} P.</span>`:""}</div>`:`
-      ${ckHead(R,0,true)}
-      <div class="block"><h3>Erwartungshorizont</h3><p class="small muted">Hake ab, was in deinem Text klar vorkommt. Jeder Punkt zählt etwa ${String(per).replace(".",",")} P.</p>
-        ${e.k.map((k,j)=>`<label class="check"><input type="checkbox" id="q${j}" ${cur.echecks[j]?"checked":""}><span>${k}${an?ckNote(R.it[j]):""}</span></label>`).join("")}
-        <p class="pts" id="ep">${pts()} von ${e.pts} Punkten</p>${st?`<p class="small muted" style="margin-top:-6px">Zuletzt: ${st.p} von ${st.max} P.</p>`:""}
-        <div class="row"><button class="btn" id="eSave">Ergebnis speichern</button><button class="btn ghost" id="eCl">Für Claude kopieren</button><button class="btn ghost" id="eEdit">Text überarbeiten</button></div>
-        <div id="eCopy"></div></div>
-      <div class="block"><h3>Deine Antwort</h3><p style="white-space:pre-wrap">${esc(txt)||'<span class="muted">Kein Text geschrieben.</span>'}</p></div>
-      <div class="block lesson"><h3>Musterlösung</h3>${e.m.split("\n\n").map(p=>`<p>${p}</p>`).join("")}</div>`}
-    </div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="eDone">Fertig, auswerten</button>${st?`<span class="small muted">Zuletzt: ${awZahl(st.p)} von ${e.pts} P.</span>`:""}</div></div>`:`
+      ${leer?`<div class="block"><p style="margin:0">Du hast nichts geschrieben, darum gibt es nichts auszuwerten. Lies die Musterlösung und versuch es danach noch einmal.</p></div>`:awEssayHTML(cur.eE)+`<div class="block"><h3>Deine Antwort</h3><p class="essaytext">${awText(txt)}</p></div>`}
+      <div class="row" style="margin-bottom:6px"><button class="btn" id="eEdit">${leer?"Losschreiben":"Text überarbeiten"}</button>${leer?"":`<button class="btn ghost" id="eCl">Für Claude kopieren</button>`}</div><div id="eCopy"></div>${leer?"":AW_HINWEIS}
+      <div class="block lesson"><h3>Musterlösung</h3>${e.m.split("\n\n").map(p=>`<p>${p}</p>`).join("")}</div>
+      ${sess?`<div class="row" style="margin-bottom:14px">${sessBtn()}</div>`:""}`}
     <div class="lnav">${cur.ei>0?`<button class="btn ghost" id="ep2">← Vorheriger</button>`:"<span></span>"}${cur.ei<E.length-1?`<button class="btn ghost" id="en">Nächster →</button>`:""}</div>`;
   bindCrumb(()=>go("chapter"));
-  const ta=$("#et"); if(ta){ let tm=null; ta.oninput=()=>{ state.drafts[e.id]=ta.value; clearTimeout(tm); tm=setTimeout(()=>save(),800); }; }
-  if($("#eDone")) $("#eDone").onclick=()=>{ if(ta) state.drafts[e.id]=ta.value; save(); cur.eph="bewerten"; cur.echecks=Object.assign({},cur.echecks,ckPre(e,state.drafts[e.id]||"")); renderEssay(); window.scrollTo(0,0); };
-  document.querySelectorAll(".check input").forEach(c=>c.onchange=()=>{ cur.echecks[+c.id.slice(1)]=c.checked; $("#ep").textContent=`${pts()} von ${e.pts} Punkten`; });
-  if($("#eSave")) $("#eSave").onclick=()=>{ state.essays=state.essays||{}; state.essays[e.id]={p:pts(),max:e.pts,t:Date.now()}; logDay(); save(); toast(`Gespeichert: ${pts()} von ${e.pts} Punkten`); };
-  if($("#eEdit")) $("#eEdit").onclick=()=>{ cur.eph="schreiben"; renderEssay(); };
-  if($("#eCl")) $("#eCl").onclick=async()=>{
-    const prompt=`Bewerte bitte meinen Übungsessay für die Klausur „Einführung in die Makroökonomik“ (UDE, Lehramt). Beziehe dich auf die Vorlesungsinhalte (Folien van Treeck).\n\nAufgabe (${e.pts} Punkte):\n${e.q}\n\nErwartungshorizont:\n${e.k.map(k=>"- "+k).join("\n")}\n\nMein Essay:\n${txt}\n\nGib mir: Punktzahl mit Begründung je Kriterium, was fehlt oder ungenau ist, und zwei konkrete Formulierungen, mit denen ich den Text verbessern kann.`;
-    try{ await navigator.clipboard.writeText(prompt); toast("Kopiert. In den Claude-Chat einfügen."); }
-    catch(x){ $("#eCopy").innerHTML=`<textarea style="width:100%;min-height:8rem;margin-top:8px" readonly>${esc(prompt)}</textarea>`; const t=$("#eCopy textarea"); t.focus(); t.select(); toast("Text markiert, jetzt kopieren"); }
-  };
+  const ta=$("#et"); if(ta){ awWoerter(); let tm=null; ta.oninput=()=>{ state.drafts[e.id]=ta.value; clearTimeout(tm); tm=setTimeout(()=>save(),800); }; }
+  if($("#eDone")) $("#eDone").onclick=()=>{ state.drafts[e.id]=ta.value; save(); awWoerter().then(()=>{ cur.eph="bewerten"; cur.eE=awEssay(e,state.drafts[e.id]||""); essaySichern(e); if(view==="essay"){ renderEssay(); window.scrollTo(0,0); } }); };
+  if(!schreiben) awEssayBind(cur.eE,e,()=>{ essaySichern(e); const y=window.scrollY; renderEssay(); window.scrollTo(0,y); });
+  if($("#eEdit")) $("#eEdit").onclick=()=>{ cur.eph="schreiben"; cur.eE=null; renderEssay(); };
+  if($("#eCl")) $("#eCl").onclick=()=>copyForClaude(`Bewerte bitte meinen Übungsessay für die Klausur „Einführung in die Makroökonomik“ (UDE, Lehramt). Beziehe dich auf die Vorlesungsinhalte (Folien van Treeck).\n\nAufgabe (${e.pts} Punkte):\n${e.q}\n\nErwartungshorizont:\n${e.k.map(k=>"- "+k).join("\n")}\n\nMein Essay:\n${txt}\n\nGib mir: Punktzahl mit Begründung je Kriterium, was fehlt oder ungenau ist, und zwei konkrete Formulierungen, mit denen ich den Text verbessern kann.`,"#eCopy");
   if($("#ep2")) $("#ep2").onclick=()=>openEssay(n,cur.ei-1);
   if($("#en")) $("#en").onclick=()=>openEssay(n,cur.ei+1);
 }
@@ -4077,7 +4131,7 @@ function renderPractice(){
       <button class="mode" id="pC"><span class="t">Rechnen gemischt</span><span class="d">Vor allem, was dir schwerfällt.</span></button>
       <button class="mode" id="pL"><span class="t">Alle Rechenaufgaben</span><span class="d">Einzelne Typen gezielt üben.</span></button>
       <button class="mode" id="pKz"><span class="t">Kurzfragen schreiben</span><span class="n">${Object.keys(state.kurz||{}).length}/${KURZ.length}</span><span class="d">Kurz antworten wie in Teil I.</span></button>
-      <button class="mode" id="pD"><span class="t">Alles aufschreiben</span><span class="n">${Object.keys(state.dump||{}).length}/${CHAPTERS.length}</span><span class="d">5 Minuten aus dem Gedächtnis, dann abgleichen.</span></button>
+      <button class="mode" id="pD"><span class="t">Alles aufschreiben</span><span class="n">${Object.keys(state.dump||{}).length}/${CHAPTERS.length}</span><span class="d">Aus dem Gedächtnis, die App wertet aus.</span></button>
       <button class="mode" id="pX"><span class="t">Probeklausur</span><span class="n">${state.examRun?"läuft":(state.exams||[]).length+"×"}</span><span class="d">Alle drei Teile mit Timer.</span></button>
     </div></div>`;
   $("#pK").onclick=()=>openCards(0);
@@ -4131,11 +4185,12 @@ function renderStats(){
     <div class="block"><h2>Nach Kapitel</h2>${ready.map(c=>{ const p=chapterProgress(c.n);
       return `<div class="srow ch"><span>${c.title}</span><span class="small muted">${[["Theorie",p.l,1],["Karten",p.k,(CARDS[c.n]||[]).length],["Rechnen",p.c,(CALC[c.n]||[]).length]].filter(x=>x[2]).map(x=>x[0]+" "+Math.round(x[1]*100)).join(" · ")}</span><span class="pts">${p.total} %</span></div>`;}).join("")}</div>
     <div class="block"><h2>Rechenaufgaben</h2>${calcTypes(0).map(t=>{ const h=state.hist[t]; return `<div class="srow"><span>${TYPES[t].short}</span><span class="chip l${lvlOf(t)}">${LVL[lvlOf(t)]}</span><span>${h&&h.n?`${h.r}/${h.n}`:"–"}</span></div>`;}).join("")}</div>
+    ${stapelBlock()}
     ${bridgeBlock()}
     ${syncBox()}
     <div class="block"><h3>Fortschritt zurücksetzen</h3><p class="small muted">Löscht deinen gesamten Lernstand, auch auf den verbundenen Geräten.</p>
       <button class="btn warn" id="rst">${statsArmed?"Wirklich zurücksetzen":"Zurücksetzen"}</button></div>`;
-  bindSync(); bindExamPlan(); bindWeak(); bindTodo();
+  bindSync(); bindExamPlan(); bindWeak(); bindTodo(); bindStapel();
   $("#rst").onclick=()=>{ if(!statsArmed){ statsArmed=true; renderStats(); return; } state={resetAt:Date.now()}; norm(); save(); flushPush(); statsArmed=false; toast("Zurückgesetzt"); renderStats(); };
 }
 
@@ -4203,11 +4258,10 @@ document.addEventListener("toggle",e=>{ if(e.target.open) ebnen(e.target); },tru
 const PDF_SETS={mk:{all:"Wirtschaft-II_Alle-Kapitel.pdf", pauk:"Wirtschaft-II_Alle-Paukzettel.pdf", plural:"Alle Kapitel", lab:c=>"Kapitel "+c.n, kopf:"Wirtschaft II · Makroökonomik (Bank)", titel:"Makroökonomik", zusatz:"Lernstoff für die Klausur aus Folien, Skript, Aufgabenblättern und Altklausuren.", erg:"Als „Ergänzung“ Markiertes steht nicht so in Skript und Folien."}};
 const pdfSet=()=>Object.assign({ns:CHAPTERS.filter(c=>LESSONS[c.n]).map(c=>c.n)},PDF_SETS.mk);
 const pdfName=n=>`Wirtschaft-II_${String(n).padStart(2,"0")}_${umlFrei(CHAPTERS.find(c=>c.n===n).title)}.pdf`;
+/* Podcast-Auftrag für die Audio-Zusammenfassung (02.01.2027, Muster W&G I): zum Hören beim Spazieren, unter 500 Zeichen */
 function nlmText(n){
-  const c=n&&CHAPTERS.find(x=>x.n===n), d=new Date(examDateTs()), z=x=>String(x).padStart(2,"0");
-  return `Ich studiere Lehramt und schreibe am ${z(d.getDate())}.${z(d.getMonth()+1)}.${d.getFullYear()} die Makroklausur (Wirtschaft II): Kurzfragen, Rechnen, Grafik, Essay. `+
-    (c?`Behandle nur das Kapitel „${c.title}“. `:"")+
-    `Erkläre auf Deutsch, einfach und mit Alltagsbeispielen. Sprich Formeln in Worten aus und sag, was sie bedeuten. Stelle die Denkschulen gegenüber und nenne ihre Vertreter. Frag mich zwischendurch ab. Nutze nur die Quelle.`;
+  const c=n&&CHAPTERS.find(x=>x.n===n);
+  return `Erstellt einen Podcast auf Deutsch zum Zuhören beim Spazieren${c?`, nur zum Thema „${c.title}“`:""}. Ich studiere Lehramt und schreibe die Makroklausur: Kurzfragen, Rechnen, Grafik, Essay. Erklärt einfach, mit Alltagsbeispielen. Sprecht Formeln in Worten aus, beschreibt Kurven anschaulich und stellt Denkschulen gegenüber. Fragt mich ab und zu etwas und lasst kurz Zeit. Fasst am Ende die Kernpunkte zusammen. Nutzt nur die Quelle.`;
 }
 const umlFrei=s=>s.replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/Ä/g,"Ae").replace(/Ö/g,"Oe").replace(/Ü/g,"Ue").replace(/ß/g,"ss").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const lessonHTML=x=>{ let h=nb(x.html); if(typeof figSVG==="function") h=h.replace(/\{\{fig:(\w+)\}\}/g,(_,id)=>figSVG(id,true)); return h; };
@@ -4216,12 +4270,13 @@ const DL_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const exportList=n=>`<div class="tlist takeaway">
       ${PAUK[n]?`<button class="titem" id="xPauk"><span class="t">Paukzettel</span><span class="small muted">PDF, 1 Seite</span></button>`:""}
       <button class="titem" id="xPdf"><span class="t">Ausführlich</span><span class="small muted">PDF</span></button>
-      <button class="titem" id="xTxt"><span class="t">Auftrag für NotebookLM</span><span class="small muted">kopieren</span></button></div><div id="xBox"></div>`;
+      <button class="titem" id="xTxt"><span class="t">Podcast-Auftrag</span><span class="small muted">kopieren</span></button></div><div id="xBox"></div>
+      <p class="small muted">Für den Podcast: „Ausführlich“ in NotebookLM als Quelle hochladen, dann bei der Audio-Zusammenfassung unter „Anpassen“ den Auftrag einfügen.</p>`;
 const nlmList=()=>{ const S=pdfSet(), z=S.ns.filter(n=>PAUK[n]).length; return `<div class="tlist takeaway">
       ${z?`<button class="titem" id="xPaukAll"><span class="t">Alle Paukzettel</span><span class="small muted">PDF, ${z} Seiten</span></button>`:""}
       <button class="titem" id="xAll"><span class="t">Alles ausführlich</span><span class="small muted">PDF</span></button>
-      <button class="titem" id="xTxt"><span class="t">Auftrag für NotebookLM</span><span class="small muted">kopieren</span></button></div><div id="xBox"></div>
-      <p class="small muted">Für NotebookLM: erst „Alles ausführlich“ als Quelle hochladen. Dann den Auftrag einfügen, zum Beispiel bei der Audio-Zusammenfassung unter „Anpassen“.</p>
+      <button class="titem" id="xTxt"><span class="t">Podcast-Auftrag</span><span class="small muted">kopieren</span></button></div><div id="xBox"></div>
+      <p class="small muted">Für den Podcast: „Alles ausführlich“ in NotebookLM als Quelle hochladen, dann bei der Audio-Zusammenfassung unter „Anpassen“ den Auftrag einfügen. Ein Podcast je Kapitel geht tiefer als einer über alles.</p>
       <p class="small muted">${esc(nlmText(0))}</p>`; };
 function showExportSheet(n){
   const c=n?CHAPTERS.find(x=>x.n===n):{title:"Alles herunterladen"}, S=pdfSet(), from=document.activeElement, el=document.createElement("div"); el.className="sheet"; el.setAttribute("role","dialog"); el.setAttribute("aria-label",n?c.title+" mitnehmen":c.title);
@@ -4668,60 +4723,6 @@ function renderWho(){
   });
 }
 
-/* ================= Alles aufschreiben (freies Abrufen, übernommen aus Politik I, 03.12.) =================
-   Freies Abrufen mit anschließendem Abgleich ist eine der wirksamsten Formen des Abrufübens (Rowland 2014, g ≈ 0,8)
-   und trainiert genau Teil III der Klausur: den Essay (24 Punkte) ohne Hilfen, mit mehreren Denkschulen.
-   Ablauf: Kapitel wählen, 5 Minuten alles aufschreiben, danach die Lektionen des Kapitels als Kernpunkte abhaken.
-   Ergebnis in state.dump[n] = {p, max, t, w, k}. Kein Diktieren: Die Klausur wird auf Papier geschrieben. */
-const wordCount=t=>{ const s=String(t||"").trim(); return s?s.split(/\s+/).length:0; };
-const DUMP_MIN=5;
-const dumpPoints=n=>(LESSONS[n]||[]).map(x=>x.t);
-const dumpReady=()=>CHAPTERS.filter(ch=>(LESSONS[ch.n]||[]).some(x=>lessonState(x.id)));
-function pickDump(){ const R=dumpReady(), d=state.dump||{}; return R.slice().sort((a,b)=>((d[a.n]||{}).t||0)-((d[b.n]||{}).t||0))[0]; }
-function openDump(n){ const ch=n?CHAPTERS.find(c=>c.n===n):pickDump(); cur.dp={n:ch&&ch.n, phase:"write", t0:Date.now(), text:"", checks:{}}; go("dump"); }
-let dumpTimer=null;
-function renderDump(){
-  clearInterval(dumpTimer);
-  const D=cur.dp, n=D.n, ch=n&&CHAPTERS.find(c=>c.n===n), back=sess?"Heute":"Üben", backFn=()=>go(sess?"home":"practice");
-  if(!ch){ $("#app").innerHTML=`${backTo(back)}<h1>Alles aufschreiben</h1><div class="block"><p class="muted" style="margin:0">Lies zuerst eine Lektion. Dann kannst du hier aufschreiben, was hängen geblieben ist.</p></div>`; bindCrumb(backFn); return; }
-  const last=(state.dump||{})[n];
-  const head=`${backTo(back)}<p class="eyebrow">Alles aufschreiben · Kapitel ${n}${last?` · zuletzt ${last.p} von ${last.max}`:""}</p>
-    <h1>${ch.title}</h1>`;
-  if(D.phase==="write"){
-    const others=dumpReady().filter(c=>c.n!==n);
-    $("#app").innerHTML=`${head}
-      <div class="block"><p class="small" style="margin:0"><b>Auftrag:</b> Schreib in ${DUMP_MIN} Minuten alles auf, was du zu diesem Kapitel noch weißt: Begriffe, Denkschulen, Modelle, Formeln, Zusammenhänge. Stichworte reichen, auf Papier geht auch. Nicht nachschauen.</p>
-        <p class="small muted" style="margin:6px 0 0">Was dir nicht einfällt, ist genau das, was du danach gezielt wiederholst.</p></div>
-      <div class="etop"><span class="small muted">Richtwert ${DUMP_MIN} Minuten</span><span class="clock" id="dtime">${mmss(DUMP_MIN*60000)}</span></div>
-      <div class="essay"><textarea id="dt" style="min-height:14rem" placeholder="Alles, was dir einfällt …">${esc(D.text)}</textarea><p class="wc" id="dwc">${wordCount(D.text)} Wörter</p></div>
-      <div class="row" style="margin-top:8px"><button class="btn" id="dDone">Abgleichen</button>${others.length?`<button class="btn ghost" id="dOther">Anderes Kapitel</button>`:""}</div>`;
-    const ta=$("#dt"); ta.oninput=e=>{ D.text=e.target.value; $("#dwc").textContent=wordCount(D.text)+" Wörter"; };
-    $("#dDone").onclick=()=>{ D.used=Date.now()-D.t0; D.phase="check"; renderDump(); window.scrollTo(0,0); };
-    if($("#dOther")) $("#dOther").onclick=()=>{ const o=others.sort((a,b)=>(((state.dump||{})[a.n]||{}).t||0)-(((state.dump||{})[b.n]||{}).t||0))[0]; openDump(o.n); };
-    dumpTimer=setInterval(()=>{ const c=$("#dtime"); if(!c||view!=="dump"){ clearInterval(dumpTimer); return; } const l=D.t0+DUMP_MIN*60000-Date.now(); c.textContent=l>0?mmss(l):"Zeit um"; if(l<=0) c.style.color="var(--bad)"; },1000);
-  } else {
-    const P=dumpPoints(n), pts=()=>P.filter((_,j)=>D.checks[j]).length;
-    $("#app").innerHTML=`${head}
-      <div class="block"><h3>Dein Text</h3>${D.text.trim()?`<p class="essaytext">${esc(D.text)}</p>`:`<p class="small muted" style="margin:0">Leer. Kein Problem: Schau dir die Kernpunkte an und versuch es in ein paar Tagen noch einmal.</p>`}
-        <p class="small muted" style="margin:6px 0 0">${wordCount(D.text)} Wörter in ${(m=>m===1?"1 Minute":m+" Minuten")(Math.max(1,Math.round((D.used||0)/60000)))}.</p></div>
-      <div class="block"><h3>Kernpunkte des Kapitels</h3><p class="small muted">Hak ab, wozu in deinem Text etwas Richtiges steht. Ein Stichwort reicht.</p>
-        ${P.map((t,j)=>`<label class="check"><input type="checkbox" id="d${j}" ${D.checks[j]?"checked":""}><span>${t}</span></label>`).join("")}
-        <p class="pts" id="dp">${pts()} von ${P.length}</p>
-        <div class="row"><button class="btn" id="dSave">Speichern</button></div></div>
-      <div class="block"><h3>Was fehlte?</h3><p class="small muted" style="margin:0">Nicht abgehakte Punkte öffnest du direkt als Lektion. Am wirksamsten: kurz nachlesen, dann in ein paar Tagen wieder aufschreiben.</p>
-        <div class="tlist" id="dMiss" style="margin-top:8px"></div></div>
-      ${sess?`<div class="row" style="margin-bottom:14px">${sessBtn()}</div>`:""}`;
-    const miss=()=>{ const el=$("#dMiss"); const M=P.map((t,j)=>[t,j]).filter(([,j])=>!D.checks[j]);
-      el.innerHTML=M.length?M.map(([t,j])=>`<button class="titem" data-li="${j}"><span class="t">${t}</span></button>`).join(""):`<p class="small muted" style="margin:0">Nichts. Alle Kernpunkte waren drin, stark.</p>`;
-      el.querySelectorAll("[data-li]").forEach(b=>b.onclick=()=>openLesson(n,+b.dataset.li)); };
-    miss();
-    document.querySelectorAll(".check input").forEach(c=>c.onchange=()=>{ D.checks[+c.id.slice(1)]=c.checked; $("#dp").textContent=`${pts()} von ${P.length}`; miss(); });
-    $("#dSave").onclick=()=>{ if(!D.saved){ state.dump=state.dump||{}; const h=state.dump[n]||{k:0}; state.dump[n]={p:pts(),max:P.length,t:Date.now(),w:wordCount(D.text),k:h.k+1}; D.saved=true; logDay(); save(); }
-      toast(`${pts()} von ${P.length} gespeichert`); if(sess) sessNext(true); else renderDump(); };
-  }
-  bindCrumb(backFn);
-}
-
 /* ================= Tägliche Einheit „Heute“ =================
    Höchstens vier Schritte (übernommen aus BiWi II, 03.12.): 1 Karten (fällige und neue zusammen), 2 Fragen
    (Verständnisfragen und „Wer sagt das?“ gemischt, beide als Auswahlkarten), 3 abwechselnd eine Aufgabe im Klausurformat,
@@ -4764,7 +4765,7 @@ function planToday(){
   const rot=["calc","dump","calc","kurz","calc","graph"][dayIndex()%6], gr=graphForToday(), dp=pickDump();
   const Sk=kapSet(true), hatR=CHAPTERS.some(c=>Sk.has(c.n)&&(CALC[c.n]||[]).length), hatK=KURZ.some(x=>Sk.has(KURZ_CH[x.id]));   /* erst nach der Theorie */
   if(rot==="calc"&&hatR) S.push({k:"calc", t:"Rechenaufgabe", d:"wie Teil II, bevorzugt was dir schwerfällt", min:5});
-  else if(rot==="dump"&&dp) S.push({k:"dump", n:dp.n, t:"Alles aufschreiben", d:`5 Minuten aus dem Gedächtnis: Kapitel ${dp.n}`, min:7});
+  else if(rot==="dump"&&dp) S.push({k:"dump", n:dp.n, t:"Alles aufschreiben", d:`${dumpMin(dp.n)} Minuten aus dem Gedächtnis: Kapitel ${dp.n}`, min:dumpMin(dp.n)+3});
   else if(rot==="graph"&&gr) S.push({k:"graph", n:gr.n, i:gr.i, t:"Grafik zeichnen", d:gr.g.t, min:4});
   else if(hatK) S.push({k:"kurz", t:"Kurzfrage", d:"wie Teil I der Klausur", min:4});
   const nl=nextLesson(fresh.length); if(nl){ const L0=CHAPTERS.reduce((a,c)=>a+(LESSONS[c.n]||[]).filter(x=>!lessonState(x.id)).length,0), z=Math.min(nl.left,paceN(L0,1,3));
@@ -5006,32 +5007,31 @@ function kurzScore(id){ return (state.kurz||{})[id]; }
 /* Kapitel, in dem die Antwort steht (roter Faden: gemischt nur aus Kapiteln, deren Theorie gelesen ist) */
 const KURZ_CH={k01:2,k02:2,k03:3,k04:3,k05:3,k06:3,k07:3,k08:5,k09:5,k10:3,k11:4,k12:7,k13:5,k14:5,k15:5,k16:5,k17:3,k18:6,k19:5,k20:1,k21:8,k22:2};
 function pickKurz(){ const Sk=kapSet(true), KP0=KURZ.filter(x=>Sk.has(KURZ_CH[x.id])), KP=KP0.length?KP0:KURZ; const w=KP.map(x=>{ const s=kurzScore(x.id); return !s?4:(s.p<3?3:1); }); let r=Math.random()*w.reduce((a,b)=>a+b,0), i=0; for(;i<KP.length;i++){ r-=w[i]; if(r<=0) break; } return KP[Math.min(i,KP.length-1)]; }
-function openKurz(){ cur.kz=pickKurz(); cur.kzph="schreiben"; cur.kzc={}; cur.kzt=""; go("kurz"); }
+function openKurz(){ cur.kz=pickKurz(); cur.kzph="schreiben"; cur.kzE=null; cur.kzt=""; go("kurz"); }
+/* Seit 02.01.2027 wertet die App selbst aus (auswertung.js): halbe Punkte möglich, Zeichen antippen ändert die Wertung */
 function renderKurz(){
-  const x=cur.kz, done=Object.keys(state.kurz||{}).length, R=cur.kzph==="bewerten"?ckRun(x,cur.kzt):null, an=R&&R.n>=3;
+  const x=cur.kz, done=Object.keys(state.kurz||{}).length, schreiben=cur.kzph==="schreiben", leer=!cur.kzt.trim(), E=schreiben?null:(cur.kzE=cur.kzE||awEssay(x,cur.kzt)), p=E?awPkte(E):0;
   $("#app").innerHTML=`${backTo("Üben")}
     <p class="eyebrow">Teil I · Kurzfrage · 3 Punkte · ${done} von ${KURZ.length} bearbeitet</p>
-    <div class="block"><p style="margin:0"><b>${x.q}</b></p><p class="small muted" style="margin:8px 0 0">In der Klausur hast du etwa 3 Minuten. Antworte in zwei bis vier Sätzen.</p></div>
-    <div class="essay">${cur.kzph==="schreiben"?`
-      <label class="small muted" for="kt">Deine Antwort</label>
+    <div class="block"><p style="margin:0"><b>${x.q}</b></p>${schreiben?`<p class="small muted" style="margin:8px 0 0">In der Klausur hast du etwa 3 Minuten. Antworte in zwei bis vier Sätzen.</p>`:""}</div>
+    ${schreiben?`<div class="essay"><label class="small muted" for="kt">Deine Antwort</label>
       <textarea id="kt" style="margin-top:6px;min-height:8rem">${esc(cur.kzt)}</textarea>
-      <div class="row" style="margin-top:10px"><button class="btn" id="kd">Antwort prüfen</button></div>`:`
-      <div class="block"><h3>Erwartungshorizont (je 1 Punkt)</h3>${an?`<p class="small muted">Erkanntes ist schon abgehakt. Prüf selbst, ob es auch fachlich stimmt.</p>`:""}${x.k.map((k,j)=>`<label class="check"><input type="checkbox" id="q${j}" ${cur.kzc[j]?"checked":""}><span>${k}${an?ckNote(R.it[j]):""}</span></label>`).join("")}
-        <div class="row"><button class="btn" id="ks">Speichern und weiter</button><button class="btn ghost" id="kn">Ohne Speichern weiter</button></div></div>
-      ${cur.kzt?`<div class="block"><h3>Deine Antwort</h3><p style="white-space:pre-wrap;margin:0">${esc(cur.kzt)}</p></div>`:""}
-      <div class="block lesson card-like"><h3>Musterlösung</h3><div class="ml">${richText(x.m)}</div></div>`}
-    </div>`;
+      <div class="row" style="margin-top:10px"><button class="btn" id="kd">${leer?"Lösung zeigen":"Fertig, auswerten"}</button></div></div>`:`
+      ${leer?"":awEssayHTML(E)+`<div class="block"><h3>Deine Antwort</h3><p class="essaytext">${awText(cur.kzt)}</p></div>`}
+      <div class="block lesson card-like"><h3>Musterlösung</h3><div class="ml">${richText(x.m)}</div></div>
+      <div class="row" style="margin-bottom:6px">${leer?"":`<button class="btn" id="ks">Speichern und weiter</button>`}<button class="btn ghost" id="kn">${leer?"Weiter":"Ohne Speichern weiter"}</button></div>${leer?"":AW_HINWEIS}`}`;
   bindCrumb(()=>go("practice"));
-  if($("#kd")) $("#kd").onclick=()=>{ cur.kzt=$("#kt").value; cur.kzph="bewerten"; cur.kzc=ckPre(x,cur.kzt); renderKurz(); window.scrollTo(0,0); };
-  document.querySelectorAll(".check input").forEach(c=>c.onchange=()=>{ cur.kzc[+c.id.slice(1)]=c.checked; });
-  if($("#ks")) $("#ks").onclick=()=>{ state.kurz=state.kurz||{}; const p=x.k.filter((_,j)=>cur.kzc[j]).length; state.kurz[x.id]={p,t:Date.now()}; logDay(); save(); toast(`${p} von 3 Punkten gespeichert`); sess?sessNext(true):openKurz(); };
+  if($("#kt")){ awWoerter(); $("#kt").oninput=()=>{ cur.kzt=$("#kt").value; $("#kd").textContent=cur.kzt.trim()?"Fertig, auswerten":"Lösung zeigen"; }; }
+  if($("#kd")) $("#kd").onclick=()=>{ cur.kzt=$("#kt").value; awWoerter().then(()=>{ cur.kzph="bewerten"; cur.kzE=null; if(view==="kurz"&&cur.kz===x){ renderKurz(); window.scrollTo(0,0); } }); };
+  if(E) awEssayBind(E,x,()=>{ const y=window.scrollY; renderKurz(); window.scrollTo(0,y); });
+  if($("#ks")) $("#ks").onclick=()=>{ state.kurz=state.kurz||{}; state.kurz[x.id]={p,t:Date.now()}; logDay(); save(); toast(`${awZahl(p)} von 3 Punkten gespeichert`); sess?sessNext(true):openKurz(); };
   if($("#kn")) $("#kn").onclick=()=>sess?sessNext(false):openKurz();
 }
 
 /* ---------- Probeklausur ---------- */
-/* Vorab-Check (check.js): Erkanntes in Kurzfragen und Essay ist beim Bewerten schon abgehakt, änderbar */
-function preGrade(e){ e.teil1.slice(0,3).forEach((t,i)=>{ const x=KURZ.find(y=>y.id===t.id); if(x) Object.keys(ckPre(x,t.ans||"")).forEach(j=>e.grade["t"+i+"_"+j]=true); });
-  const E=EXAM_ESSAYS().find(x=>x.id===e.essay); if(E) Object.keys(ckPre(E,e.essayTxt||"")).forEach(j=>e.grade["e_"+j]=true); }
+/* Kurzfragen und Essay wertet die App aus (auswertung.js). Werte 1, 0,5 oder 0 je Punkt, durch Antippen änderbar; ältere Stände haben true */
+function preGrade(e){ e.teil1.slice(0,3).forEach((t,i)=>{ const x=KURZ.find(y=>y.id===t.id); if(x) awEssay(x,t.ans||"").P.forEach((v,j)=>e.grade["t"+i+"_"+j]=v/2); });
+  const E=EXAM_ESSAYS().find(x=>x.id===e.essay); if(E) awEssay(E,e.essayTxt||"").P.forEach((v,j)=>e.grade["e_"+j]=v/2); }
 const EXAM_GRAPHS=["g6a","g7a","g4a","g2"];
 const EXAM_ESSAYS=()=>Object.values(ESSAYS).flat().filter(e=>e.pts===24);
 function findGraph(id){ return Object.values(GRAPHS).flat().find(g=>g.id===id); }
@@ -5057,9 +5057,9 @@ function renderExam(){
     const hist=(state.exams||[]).slice(-5).reverse();
     $("#app").innerHTML=`${backTo("Üben")}<p class="eyebrow">Alle Teile · wie die Klausuren 2024</p><h1>Probeklausur</h1>
       <div class="block"><p>Aufbau wie in den Altklausuren: Teil I vier Kurzfragen (12 P.), Teil II VGR-Tabelle, Modell mit Staat und eine Grafik (24 P.), Teil III ein Essay (24 P.). Die Aufgaben werden jedes Mal neu zusammengestellt.</p>
-      <p class="small muted">Rechenteile werden automatisch korrigiert. Kurzfragen, Herleitung, Grafik und Essay bewertest du nach der Abgabe mit dem Erwartungshorizont.</p>
+      <p class="small muted">Rechenteile werden automatisch korrigiert. Kurzfragen und Essay wertet die App aus, Herleitung und Grafik hakst du nach der Abgabe ab. Ist die Zeit um, wird abgegeben.</p>
       <div class="row"><button class="btn" id="x60">Start mit 60 Minuten</button><button class="btn ghost" id="x90">90 Minuten</button></div></div>
-      ${hist.length?`<div class="block"><h3>Letzte Probeklausuren</h3>${hist.map(h=>`<div class="srow"><span>${new Date(h.t).toLocaleDateString("de-DE")}</span><span class="small muted">I ${h.parts[0]} · II ${h.parts[1]} · III ${h.parts[2]}</span><span class="pts">${h.pts} / 60</span></div>`).join("")}</div>`:""}`;
+      ${hist.length?`<div class="block"><h3>Letzte Probeklausuren</h3>${hist.map(h=>`<div class="srow"><span>${new Date(h.t).toLocaleDateString("de-DE")}</span><span class="small muted">I ${awZahl(h.parts[0])} · II ${awZahl(h.parts[1])} · III ${awZahl(h.parts[2])}</span><span class="pts">${awZahl(h.pts)} / 60</span></div>`).join("")}</div>`:""}`;
     bindCrumb(()=>go("practice"));
     $("#x60").onclick=()=>{ state.examRun=newExam(60); examStrokes=[]; save(); renderExam(); window.scrollTo(0,0); };
     $("#x90").onclick=()=>{ state.examRun=newExam(90); examStrokes=[]; save(); renderExam(); window.scrollTo(0,0); };
@@ -5096,9 +5096,12 @@ function renderExam(){
   $(".hl").oninput=ev=>{ e.komb.herl=ev.target.value; examSave(); };
   $(".es").oninput=ev=>{ e.essayTxt=ev.target.value; examSave(); };
   const s=drawSurface($("#xc"),examStrokes); $("#xu").onclick=()=>s.undo(); $("#xx").onclick=()=>s.clear();
-  $("#xsub").onclick=()=>{ if(!cur.xArm){ cur.xArm=true; $("#xsub").textContent="Wirklich abgeben"; return; } cur.xArm=false; e.phase="grade"; e.used=Date.now()-e.start; preGrade(e); save(); renderExam(); window.scrollTo(0,0); };
+  /* Ist die Zeit um, ist Schluss: Felder zu, Auswertung startet */
+  awWoerter(); const ab=()=>{ if(e.phase==="grade") return; clearInterval(examTimer); cur.xArm=false; e.um=examLeft()<=0; e.phase="grade"; e.used=Math.min(Date.now()-e.start,e.min*60000); document.querySelectorAll("#app textarea,#app input").forEach(t=>t.disabled=true); awWoerter().then(()=>{ preGrade(e); save(); if(view==="exam"){ renderExam(); window.scrollTo(0,0); } }); };
+  if(examLeft()<=0){ ab(); return; }
+  $("#xsub").onclick=()=>{ if(!cur.xArm){ cur.xArm=true; $("#xsub").textContent="Wirklich abgeben"; return; } ab(); };
   $("#xq").onclick=()=>{ if(!cur.xQuit){ cur.xQuit=true; $("#xq").textContent="Wirklich abbrechen"; return; } cur.xQuit=false; state.examRun=null; save(); renderExam(); };
-  examTimer=setInterval(()=>{ const c=$("#clock"); if(!c||view!=="exam"){ clearInterval(examTimer); return; } const l=examLeft(); c.textContent=mmss(l); if(l<=0){ c.textContent="Zeit um"; c.style.color="var(--bad)"; } },1000);
+  examTimer=setInterval(()=>{ const c=$("#clock"); if(!c||view!=="exam"){ clearInterval(examTimer); return; } const l=examLeft(); c.textContent=mmss(l); c.classList.toggle("knapp",l<300000); if(l<=0) ab(); },500);
 }
 function examAuto(){
   const e=state.examRun, V=e.vgr.data.steps.filter(s=>s.final), K=e.komb.data.steps.filter(s=>s.final), num=e.teil1[3];
@@ -5111,7 +5114,10 @@ function examAuto(){
 function renderExamGrade(){
   const e=state.examRun, a=examAuto(), g=e.grade, G=findGraph(e.graph), E=EXAM_ESSAYS().find(x=>x.id===e.essay);
   const K=e.komb.data, V=e.vgr.data;
-  const cnt=key=>Object.keys(g).filter(x=>x.startsWith(key)&&g[x]).length;
+  const cnt=key=>Object.keys(g).filter(x=>x.startsWith(key)).reduce((a,x)=>a+Number(g[x]||0),0);
+  /* Eigener Text mit Auswertung: Zeichen je Punkt antippen ändert die Wertung */
+  const AWE={}; const awBox=(key,x,text)=>{ const E=AWE[key]=AWE[key]||awEssay(x,text||""), leer=!String(text||"").trim(); return `<p class="essaytext small">${leer?'<span class="muted">keine Antwort</span>':awText(text)}</p>${leer?"":awInnen(E)}<div class="aw-in">${x.k.map((k,j)=>{ const v=Number(g[key+j]||0), i=E.R.it[j]||{found:[],miss:[]}; return awZeile(v>=1?"ok":v>0?"teil":"leer",key+j,inl(k),v<1&&i.miss.length&&!leer?`<p class="aw-n">Es fehlt: ${i.miss.map(esc).join(", ")}</p>`:""); }).join("")}</div>`; };
+  const z1=x=>String(Math.round(x*10)/10).replace(".",",");
   const t1=()=>e.teil1.slice(0,3).reduce((s,_,i)=>s+cnt("t"+i+"_"),0)+a.n1;
   const herlP=()=>Math.min(2,cnt("h_"));
   const gP=()=>Math.round(7*cnt("g_")/G.check.length);
@@ -5120,12 +5126,11 @@ function renderExamGrade(){
   const box=(key,list)=>list.map((k,j)=>`<label class="check"><input type="checkbox" data-g="${key}${j}" ${g[key+j]?"checked":""}><span>${k}</span></label>`).join("");
   const res=(ok,p,max,txt)=>`<p class="res ${p===max?"good":"bad"}" style="margin:4px 0">${p} / ${max} P. ${txt}</p>`;
   const sol=steps=>`<div class="stack" style="margin-top:6px">${steps.map((s,i)=>`<div><div class="small" style="font-weight:600">${s.lab}</div><div class="eq">${esc(s.calc)}</div></div>`).join("")}</div>`;
-  $("#app").innerHTML=`<p class="eyebrow">Probeklausur · Bewertung · ${Math.round((e.used||0)/60000)} von ${e.min} Minuten genutzt</p>
+  $("#app").innerHTML=`<p class="eyebrow">Probeklausur · Bewertung · ${Math.round((e.used||0)/60000)} von ${e.min} Minuten genutzt${e.um?", Zeit um":""}</p>
     <div class="block row between" style="position:sticky;top:env(safe-area-inset-top,0px);z-index:4"><span><b>Ergebnis</b></span><span class="pts" id="tot" style="font-size:1.3rem"></span></div>
     <h2>Teil I</h2>
     ${e.teil1.slice(0,3).map((t,i)=>{ const x=KURZ.find(y=>y.id===t.id); return `<div class="block"><p style="margin:0"><b>${i+1}. ${x.q}</b></p>
-      <p class="small" style="white-space:pre-wrap;background:var(--bg);border-radius:8px;padding:8px">${esc(t.ans)||'<span class="muted">keine Antwort</span>'}</p>
-      ${box("t"+i+"_",x.k)}<details><summary class="small">Musterlösung</summary><div class="small ml">${richText(x.m)}</div></details></div>`;}).join("")}
+      ${awBox("t"+i+"_",x,t.ans)}<details><summary class="small">Musterlösung</summary><div class="small ml">${richText(x.m)}</div></details></div>`;}).join("")}
     <div class="block"><p style="margin:0"><b>4.</b> ${e.teil1[3].data.q}</p>${res(a.n1,a.n1,3,"Deine Antwort: "+esc(e.teil1[3].ans||"–"))}${sol(e.teil1[3].data.steps)}</div>
     <h2>Teil II</h2>
     <div class="block"><p style="margin:0"><b>5.</b> VGR-Tabelle</p>${V.steps.filter(s=>s.final).map((s,i)=>res(0,a.v[i],3,s.lab+": "+esc(e.vgr.ans[i]||"–"))).join("")}${sol(V.steps)}</div>
@@ -5136,15 +5141,15 @@ function renderExamGrade(){
       <div class="gbox" style="margin-top:8px"><svg viewBox="0 0 400 300" aria-hidden="true">${GFX[G.id].base()}</svg><canvas id="xc"></canvas><svg class="solsvg" viewBox="0 0 400 300">${GFX[G.id].sol()}</svg></div>
       <p class="small muted">Blau ist die Musterlösung über deiner Zeichnung. Je Haken gibt es anteilig von 7 Punkten.</p>${box("g_",G.check)}</div>
     <h2>Teil III</h2>
-    <div class="block"><p style="margin:0"><b>7.</b> ${E.q}</p>${box("e_",E.k)}
-      <details><summary class="small">Deine Antwort</summary><p class="small" style="white-space:pre-wrap">${esc(e.essayTxt)||"–"}</p></details>
+    <div class="block"><p style="margin:0"><b>7.</b> ${E.q}</p>${awBox("e_",E,e.essayTxt)}
       <details><summary class="small">Musterlösung</summary>${E.m.split("\n\n").map(p=>`<p class="small">${p}</p>`).join("")}</details>
       <button class="btn ghost small" id="xcl" style="margin-top:8px">Essay für Claude kopieren</button><div id="xcp"></div></div>
     <div class="block"><h3 id="sum"></h3><p class="small muted" id="weak"></p><div class="row"><button class="btn" id="xsave">Ergebnis speichern</button><button class="btn ghost" id="xnew">Verwerfen</button></div></div>`;
   const s=drawSurface($("#xc"),examStrokes); void s;
-  const upd=()=>{ const p=[t1(),t2(),t3()], tot=p[0]+p[1]+p[2]; $("#tot").textContent=`${tot} / 60`; $("#sum").textContent=`Teil I ${p[0]}/12 · Teil II ${p[1]}/24 · Teil III ${p[2]}/24 = ${tot} Punkte (${Math.round(tot/60*100)} %)`;
+  const upd=()=>{ const p=[t1(),t2(),t3()], tot=p[0]+p[1]+p[2]; $("#tot").textContent=`${z1(tot)} / 60`; $("#sum").textContent=`Teil I ${z1(p[0])}/12 · Teil II ${z1(p[1])}/24 · Teil III ${z1(p[2])}/24 = ${z1(tot)} Punkte (${Math.round(tot/60*100)} %)`;
     const r=[p[0]/12,p[1]/24,p[2]/24], w=r.indexOf(Math.min(...r)); $("#weak").textContent=["Am meisten holst du in Teil I: Kurzfragen im Üben-Tab und Karten wiederholen.","Am meisten holst du in Teil II: Rechentrainer in der Stufe Frei und die Grafiken üben.","Am meisten holst du in Teil III: Essays mit Erwartungshorizont schreiben, die Paradigmen-Vergleiche (Kap. 3.7) wiederholen."][w]; return p; };
   document.querySelectorAll("[data-g]").forEach(c=>c.onchange=()=>{ g[c.dataset.g]=c.checked; upd(); examSave(); });
+  document.querySelectorAll("[data-aw]").forEach(b=>b.onclick=()=>{ const k=b.dataset.aw, v=Number(g[k]||0), y=window.scrollY, [key,j]=k.split("_"), x=key==="e"?E:KURZ.find(z=>z.id===e.teil1[+key.slice(1)].id), A=(AWE[key+"_"]||{P:[]}).P[+j]/2; g[k]=v>=1?.5:v>0?0:1; const W=z=>z>=1?"erfüllt":z>0?"teilweise":"nicht erfüllt"; awMelden(x.id,"Probeklausur: "+awPlain(x.q).slice(0,90),`Punkt „${awPlain(x.k[+j])}“, App: ${W(A)}. Talib: ${W(g[k])}.`,g[k]===A); examSave(); renderExamGrade(); window.scrollTo(0,y); });
   upd();
   $("#xcl").onclick=async()=>{ const prompt=`Bewerte bitte meinen Essay aus einer Probeklausur „Einführung in die Makroökonomik“ (UDE, Folien van Treeck), 24 Punkte.\n\nAufgabe:\n${E.q}\n\nErwartungshorizont:\n${E.k.map(k=>"- "+k).join("\n")}\n\nMein Essay:\n${e.essayTxt}\n\nGib mir eine Punktzahl mit Begründung je Kriterium und zwei konkrete Verbesserungen.`;
     try{ await navigator.clipboard.writeText(prompt); toast("Kopiert. In den Claude-Chat einfügen."); }catch(x){ $("#xcp").innerHTML=`<textarea style="width:100%;min-height:8rem;margin-top:8px" readonly>${esc(prompt)}</textarea>`; $("#xcp textarea").select(); } };
@@ -5209,6 +5214,528 @@ function ckHead(R,soll,lang){
     <p class="small muted" style="margin:8px 0 0">Die App sucht Schlüsselwörter und hakt Erkanntes vor. Ob ein Satz fachlich stimmt, prüfst du selbst oder Claude.</p></div>`;
 }
 const ckAll=()=>[...KURZ,...Object.values(ESSAYS).flat()];
+
+/* ================= Auswertung: Wissen dieser App (02.01.2027) =================
+   auswertung.js und dump.js sind in Politik I, BiWi II und Wirtschaft II wortgleich. Alles, was vom Fach abhängt, steht hier:
+   Gleichbedeutendes, Namen, Ausnahmen, typische Irrtümer und wie die App ihre Aufgaben ablegt. */
+const chOf=n=>CHAPTERS.find(c=>c.n===n), chLabel=n=>"Kapitel "+n, isReady=n=>!!LESSONS[n], courseChs=()=>CHAPTERS.filter(c=>LESSONS[c.n]);
+const wordCount=t=>{ const s=String(t||"").trim(); return s?s.split(/\s+/).length:0; };
+const TERMS=[], KERN={}, isKern=()=>true, KREUZ=[];
+const isSE=()=>false, SE_WORDS=0, sePass=()=>null;
+const copyForClaude=(text,holder)=>copyText(text,holder);
+const AW_EINH="diesem Kapitel";
+const AW_ANDER="Anderes Kapitel";
+/* Richtige Aussagen, damit ein Thema sitzt: nach Zahl der Karten in der Lektion */
+const AW_KZ={}; const awSoll=(n,i)=>{ const Z=AW_KZ[n]=AW_KZ[n]||(CARDS[n]||[]).reduce((a,c)=>{ const j=awLi(c,n); a[j]=(a[j]||0)+1; return a; },{}); const z=Z[i]||0; return z<=3?1:z<=6?2:3; };
+const AW_SATZWEISE=true;                             /* Karten haben oft mehrere Sätze, jeder zählt für sich */
+const AW_HINWEISE=false;                            /* weiche Hinweise („Prüf das“) trafen hier auch richtige Musterlösungen */
+const AW_MINW=100, AW_ZIEL=150;                     /* Essay in 20 bis 25 Minuten von Hand */
+/* Kurzfragen (KURZ) haben je Punkt 1 P., Essays 12 oder 24 P.; das Kapitel steht bei Essays im Schlüssel von ESSAYS */
+const awCh=x=>KURZ_CH[x.id]||+(Object.keys(ESSAYS).find(n=>ESSAYS[n].includes(x))||1), awLang=x=>!KURZ_CH[x.id], awMinW=x=>KURZ_CH[x.id]?2:8, awMaxP=(x,k)=>x.pts||k.length;
+/* Aufgaben, deren Punkte die App nicht über Schlüsselwörter prüfen kann: „zwei Stromgrößen und eine Bestandsgröße“ */
+const AW_STROM=/\b(bip|bruttoinlandsprodukt|einkommen|(privater? )?konsum|investition(en)?|exporte?|importe?|l(o|oe)hne?|haushaltsdefizit|defizit|ersparnis|staatsausgaben|steuer(n|einnahmen)|gewinne?|abschreibungen)\b/g, AW_BESTAND=/(staatsverschuldung|staatsschulden|schuldenstand|(geld|netto|sach)?vermoegen|kapitalstock|geldmenge)/;
+function awEigen(x,t){ if(x.id!=="k01") return null; const n=ckNorm(t), b=AW_BESTAND.test(n), vert=/bestands\w*\W+(?:sind |ist |z b |zb )?\W*(bip|konsum|export|lohn|loehne|haushaltsdefizit)/.test(n)||/strom\w*\W+(?:sind |ist )?\W*(staatsverschuldung|vermoegen|kapitalstock)/.test(n), s=new Set(n.match(AW_STROM)||[]).size; return [s>0&&!vert?2:0,s>1&&!vert?2:0,b&&!vert?2:0]; }
+const awFalsche=()=>[];
+const AW_GEGEN_X="nominal/real nominale/reale senkt/erhöht senken/erhöhen fällt/steigt fallen/steigen expansiv/restriktiv expansive/restriktive antizyklisch/prozyklisch antizyklische/prozyklische überschuss/defizit überschüsse/defizite angebot/nachfrage brutto/netto kurzfristig/langfristig verdrängung/mitziehen höher/niedriger höhere/niedrigere größer/kleiner links/rechts koordinierte/liberale lohngetrieben/gewinngetrieben waagerecht/senkrecht horizontal/senkrecht";
+const AW_SYN=`bip bruttoinlandsprodukt
+konsum konsumausgaben konsumieren verbrauch
+investitionen investition investieren
+staatsausgaben oeffentliche ausgaben
+steuern steuer abgaben
+loehne lohn lohneinkommen
+gewinne gewinn profite
+ersparnis sparen gespart ersparnisse sparquote
+nachfrage gueternachfrage
+arbeitslosigkeit arbeitslose arbeitslosenquote
+preise preisniveau
+inflation teuerung preissteigerung
+zins zinsen zinssatz leitzins
+zentralbank ezb notenbank geldpolitik
+staatsverschuldung staatsschulden schulden
+defizit haushaltsdefizit budgetdefizit
+verdraengung verdraengen crowding-out verdraengt
+mitziehen crowding-in
+haushalte haushalt konsumenten
+unternehmen firmen betriebe
+arbeitnehmer beschaeftigte arbeiter gewerkschaften
+neoklassik neoklassisch neoklassische mikrofundiert
+keynesianismus keynesianisch keynesianische keynes
+postkeynesianismus postkeynesianisch postkeynesianische
+monetarismus monetaristisch monetaristen
+neuklassik neuklassisch
+marx marxismus marxistisch
+potenzial produktionspotenzial potenzialoutput vollbeschaeftigungsoutput
+output produktion einkommen
+exporte export ausfuhr
+importe import einfuhr
+nettoexporte leistungsbilanz aussenbeitrag handelsbilanz
+ausland
+produktivitaet arbeitsproduktivitaet
+sorgearbeit hausarbeit care-arbeit
+umwelt oekosystem natur
+externalitaeten umweltschaeden externe
+konsumneigung konsumquote
+erwartungen erwartung stimmung animal
+unsicherheit ungewissheit
+deregulierung flexibilisierung
+wachstum wirtschaftswachstum
+abschwung rezession krise
+aufschwung boom
+sozialstaat sozialleistungen transfers
+verteilung einkommensverteilung ungleichheit
+zielkonflikt zielkonflikte widerspruch
+gleichgewicht schnittpunkt`.split("\n").map(z=>z.split(" "));
+/* Namen, damit „Friedmann“ oder „Kaynes“ erkannt werden */
+const AW_NAMEN="Friedman Hicks Kaldor Kalecki Keynes Krugman Lucas Malthus Mankiw Marx Reagan Ricardo Robinson Samuelson Say Schmidt Smith Stiglitz Thatcher Treeck".split(" ");
+/* Wörter, die nur genau so zählen, weil ähnliche etwas anderes bedeuten */
+const AW_GENAU=new Set("klassik klassisch klassische neoklassik neuklassik synthese beschäftigung unterbeschäftigung vollbeschäftigung nominal real nominalzins realzins nominalzinsfalle investitionsfalle inflation deflation stagflation defizit überschuss angebot nachfrage einkommen lohnsetzung preissetzung steuermultiplikator ausgabenmultiplikator erwerbslose arbeitslose stromgröße bestandsgröße ströme bestände".split(" ").map(ckNorm).map(ckStem));
+/* Lektion, zu der eine Karte gehört: Wortabgleich aus views.js, Ausnahmen hier */
+const AW_LI={};
+const AW_DT={};
+/* ---------- Typische Irrtümer von Hand ----------
+   m = Muster auf dem bereinigten Text (klein, ae/oe/ue/ss, ohne Satzzeichen), not = Ausnahme, li = Lektion (ab 0).
+   r 0 = stimmt nicht, 1 = halb, 2 = richtig, ohne r = Hinweis, der an das normale Urteil angehängt wird. Nur, was auf den Karten steht. */
+const AW_IRR={
+ 1:[
+  {m:/(hitler|nationalsozialist\w*|nazis|machtergreifung).*(?<!hyper)\binflation/,not:/nicht|deflation|irrtum|falsch/,r:0,li:2,t:"Die Nationalsozialisten kamen in einer Deflation mit Massenarbeitslosigkeit an die Macht. Die Hyperinflation war schon 1923 vorbei."},
+  {m:/holismus.*(individuen|einzelne\w*) (erklaer|bestimm)|methodologischer individualismus.*(klassen|ganzheit)/,not:/nicht|holismus.*individualismus|individualismus.*holismus/,r:0,li:0,t:"Umgekehrt: Der Individualismus erklärt alles aus dem Verhalten Einzelner, der Holismus aus sozialen Ganzheiten."},
+  {m:/friedman.*(neuklassik|keynesian)|lucas.*monetarismus/,not:/gegen|nicht|lucas.*friedman|friedman.*lucas/,r:0,li:1,t:"Friedman steht für den Monetarismus, Lucas für die Neuklassik."},
+  {m:/friedman.*monetari|lucas.*neuklass/,r:2,li:1,t:""},
+  {m:/substitutionseffekt.*weniger arbeit|einkommenseffekt.*mehr arbeit/,not:/substitutionseffekt.*einkommenseffekt|einkommenseffekt.*substitutionseffekt/,r:0,li:5,t:"Umgekehrt: Beim Substitutionseffekt arbeitet man mehr (Freizeit wird teurer), beim Einkommenseffekt weniger."}],
+ 2:[
+  {m:/\breal\w*.*basisjahr/,not:/nominal/,r:2,li:1,t:""},
+  {m:/(staatsverschuldung|vermoegen|kapitalstock).*\b(ist|sind)\b.*strom|(bip|konsum|haushaltsdefizit|loehne).*\b(ist|sind)\b.*bestand/,not:/nicht|kein/,r:0,li:0,t:"Umgekehrt: Ströme misst man pro Zeitraum (BIP, Konsum, Defizit), Bestände zu einem Zeitpunkt (Staatsverschuldung, Vermögen, Kapitalstock)."},
+  {m:/nominal\w*.*(preisbereinigt|basisjahr)|\breal\w*.*(laufende\w* preis|aktuelle\w* preis)/,not:/nominal.*real|real.*nominal|nicht/,r:0,li:1,t:"Umgekehrt: Nominal heißt zu laufenden Preisen, real in Preisen eines Basisjahres."},
+  {m:/(staatsschulden|staatsverschuldung).*(ursache|ausloeser|grund).*eurokrise|eurokrise.*(durch|wegen).*(staatsschulden|staatsverschuldung)/,not:/nicht|folge|privat/,r:0,li:6,t:"Die Staatsschulden stiegen erst nach 2007 durch Bankenrettung und Rezession. Sie waren Folge, nicht Ursache."},
+  {m:/netto.*(plus|\+) abschreibung/,r:0,li:1,t:"Netto = brutto minus Abschreibungen."}],
+ 3:[
+  {m:/(neoklassi\w*).*(nachfrage (bestimmt|schafft)|(investitionen|i) (bestimmen|schaffen) (die )?(ersparnis|s)\b)/,not:/keynes|nicht/,r:0,li:1,t:"Das ist die Sicht von Keynes. Neoklassisch schafft sich das Angebot seine Nachfrage, und die Ersparnis bestimmt die Investitionen."},
+  {m:/\bkeynes\w*.*(angebot (bestimmt|schafft)|ersparnis (bestimmt|schafft|finanziert) (die )?investition)/,not:/neoklass|nicht|say/,r:0,li:3,t:"Das ist die neoklassische Sicht. Bei Keynes bestimmt die Nachfrage die Produktion, und die Investitionen schaffen die Ersparnis."},
+  {m:/(crowding out|verdraengung).*keynes|(crowding in|mitziehen).*neoklass/,not:/crowding out.*crowding in|crowding in.*crowding out|gegen|nicht/,r:0,li:2,t:"Umgekehrt: Verdrängung ist die neoklassische Sicht, Mitziehen die keynesianische."},
+  {m:/neoklassi\w*.*arbeitslosigkeit.*(zu (geringe|wenig)|fehlende) (gueter)?nachfrage/,not:/keynes|nicht/,r:0,li:1,t:"Zu geringe Nachfrage ist die keynesianische Erklärung. Neoklassisch liegt es an zu hohen Löhnen auf dem Arbeitsmarkt."}],
+ 4:[
+  {m:/multiplikator.*(kleiner|sinkt|niedriger).*(hoeher\w*|groesser\w*|steigend\w*) (marginale )?konsumneigung|(hoeher\w*|groesser\w*) (ist )?(die |eine )?(marginale )?konsumneigung.*(kleiner\w* (ist )?(der |den )?multiplikator|multiplikator.*(kleiner|sinkt))/,r:0,li:2,t:"Umgekehrt: Je höher die Konsumneigung c₁, desto größer der Multiplikator 1/(1 − c₁)."},
+  {m:/keynesianische\w* arbeitslosigkeit.*(zu hohe\w* loehne|arbeitsmarkt)/,not:/nicht|neoklass/,r:0,li:5,t:"Keynesianische Arbeitslosigkeit entsteht auf dem Gütermarkt: Die Nachfrage ist zu gering."},
+  {m:/sparparadox.*(mehr gespart|ersparnis steigt)/,not:/nicht|wollen|will/,r:0,li:3,t:"Am Ende wird gerade nicht mehr gespart: S = I bleibt gleich, nur das Einkommen sinkt."},
+  {m:/negative\w* output luecke.*(inflation|ueber (dem )?potenzial)|positive\w* output luecke.*(arbeitslosigkeit|unterbeschaeftigung|unter (dem )?potenzial)/,not:/negative.*positive|positive.*negative|nicht/,r:0,li:5,t:"Umgekehrt: Negative Lücke heißt Y* unter dem Potenzial (Arbeitslosigkeit), positive heißt darüber (Inflation)."}],
+ 5:[
+  {m:/automatische\w* stabilisator\w*.*(ohne (politische\w* )?(beschluss|entscheidung)|von selbst|von allein)/,r:2,li:1,t:""},
+  {m:/zins\w* (senkt|senken|sinkt|runter|niedriger).*investition\w* (sinken|fallen|nehmen ab)|hoehere\w* zins\w*.*(mehr investition|investition\w* steigen)/,not:/nicht|falle/,r:0,li:5,t:"Umgekehrt: Ein niedrigerer Zins erhöht die Investitionen (I = d − n·i)."},
+  {m:/steuermultiplikator.*(groesser|hoeher|staerker) als/,not:/nicht|kleiner/,r:0,li:3,t:"Umgekehrt: Der Ausgabenmultiplikator ist größer, weil von einer Steuersenkung ein Teil gespart wird."},
+  {m:/antizyklisch\w*.*(abschwung|krise|rezession).*(kuerzen|sparen|steuern erhoehen|weniger ausgeben)/,not:/nicht|prozyklisch|boom/,r:0,li:0,t:"Antizyklisch heißt im Abschwung mehr ausgeben oder Steuern senken. Kürzen wäre prozyklisch."},
+  {m:/(transfer\w*|arbeitslosengeld|buergergeld).*(erhoeh\w*|steigert|zaehlt zu|teil von|gehoert zu) (das |die )?(g\b|staatsausgaben)/,not:/nicht|staatsquote/,r:0,li:1,t:"Transfers senken im Modell T. G ist nur die staatliche Nachfrage nach Gütern und Dienstleistungen."},
+  {m:/(automatische\w* stabilisator\w*).*(beschlossen|beschluss|konjunkturprogramm)/,not:/ohne|nicht|kein/,r:0,li:1,t:"Automatische Stabilisatoren wirken ohne Beschluss. Ein beschlossenes Programm ist diskretionär."},
+  {m:/(investitionsfalle|nominalzinsfalle|zinsfalle).*(hilft|loesung|ausweg).*(geldpolitik|zins\w* senk)/,not:/nicht|nur fiskal/,r:0,li:6,t:"In der Falle wirkt Geldpolitik nicht. Der Ausweg ist expansive Fiskalpolitik."}],
+ 6:[
+  {m:/langfristig\w* phillips kurve.*(fallend|sinkend|waagerecht|horizontal)/,not:/nicht|postkeynes/,r:0,li:2,t:"Laut Monetarismus ist die langfristige Phillips-Kurve vertikal, bei der NAIRU."},
+  {m:/inflation\w* (ueber|hoeher als) (dem |das )?ziel.*zins\w* (runter|senk|sink)|inflation\w* (unter|niedriger als) (dem |das )?ziel.*zins\w* (rauf|erhoeh|anheb)/,not:/nicht|unter.*ueber|ueber.*unter/,r:0,li:5,t:"Umgekehrt: Inflation über dem Ziel heißt Zins rauf, darunter Zins runter."},
+  {m:/neuer konsens.*aktive\w* fiskalpolitik|inflation targeting.*fiskalpolitik.*(aktiv|zentral)/,not:/nicht|passiv/,r:0,li:5,t:"Im Neuen Konsens ist die Fiskalpolitik passiv. Aktiv steuert die Geldpolitik über das Inflationsziel."},
+  {m:/stagflation.*(wachstum|aufschwung|sinkende preise|deflation)/,not:/ohne|kein|nicht|stillstand/,r:0,li:2,t:"Stagflation heißt Stillstand der Wirtschaft bei gleichzeitiger Inflation."}],
+ 7:[
+  {m:/hysterese.*(nur )?(kurzfristig|voruebergehend)\b(?!.*(dauer|potenzial|strukturell))/,not:/nicht/,r:0,li:2,t:"Hysterese heißt gerade, dass ein kurzfristiger Nachfragemangel dauerhaft nachwirkt und das Potenzial senkt."},
+  {m:/postkeynes\w*.*(eindeutige|feste) nairu/,not:/keine|nicht/,r:0,li:4,t:"Postkeynesianisch gibt es keine eindeutige NAIRU: Die Kurve hat einen horizontalen Abschnitt."},
+  {m:/functional finance.*(geldpolitik|schuldenbremse|ausgeglichen)/,not:/nicht|statt/,r:0,li:0,t:"Functional Finance setzt auf Fiskalpolitik. Staatsverschuldung ist dabei kein Hindernis."}],
+ 8:[
+  {m:/(deutschland).*(schuldengetrieben|debt led|liberale)|(usa|grossbritannien).*(exportgetrieben|export led|koordinierte)/,not:/deutschland.*usa|usa.*deutschland|nicht/,r:0,li:1,t:"Umgekehrt: Deutschland ist koordiniert und exportgetrieben, die USA liberal und schuldengetrieben."},
+  {m:/(cme|koordinierte marktwirtschaft).*(shareholder|hohe ungleichheit|kleiner sozialstaat)|(lme|liberale marktwirtschaft).*(mitbestimmung|korporatismus|ausgebauter sozialstaat)/,not:/(cme|koordinierte).*(lme|liberale)|(lme|liberale).*(cme|koordinierte)|nicht/,r:0,li:0,t:"Umgekehrt: Mitbestimmung und Sozialstaat gehören zur koordinierten, Shareholder Value und Ungleichheit zur liberalen Marktwirtschaft."},
+  {m:/fordismus.*(exportgetrieben|schuldengetrieben|deregulierte finanz)/,not:/nicht|danach/,r:0,li:1,t:"Der Fordismus war lohngetrieben, mit Massenkonsum und regulierten Finanzmärkten."}]
+};
+
+/* ================= Auswertung eigener Texte (01.01.2027, wortgleich in Politik I, BiWi II und Wirtschaft II) =================
+   Läuft ganz im Gerät, ohne KI und ohne Internet. Ablauf:
+   1. awTeile: Text in Aussagen zerlegen (Zeilen, Sätze; kurze Anhängsel gehören zur Aussage davor).
+   2. awTok: Wörter auf Stämme bringen, Gleichbedeutendes zusammenfassen (AW_SYN), Verschriebenes dem gemeinten Wort zuordnen.
+      Ein Wort gilt nur als verschrieben, wenn es in keiner Lektion, Karte oder Aufgabe vorkommt und einem bekannten Wort sehr ähnlich ist.
+   3. awFakten: Wissensbasis einer Sitzung aus ihren Karten und Begriffen (Begriff → Erklärung, Listen, Definitionen).
+   4. awSatz: je Aussage Urteil ok (richtig), teil (fast, es fehlt etwas), nein (stimmt so nicht), leer (nicht zuzuordnen).
+      „nein“ kommt aus drei Quellen: AW_IRR (von Hand beschriebene typische Irrtümer), vertauschte Begriffe (die Erklärung passt zum
+      Nachbarbegriff) und falsche Aussagen aus dem Selbsttest (KREUZ).
+   5. awDump: Punkte je Thema (Lektion) und Gesamturteil. awEssay: dasselbe für Essays am Erwartungshorizont (ckRun in check.js).
+   Es ist eine Prognose. Jede Wertung lässt sich antippen und ändern; „Falsch bewertet“ legt die Stelle auf den Stapel (stapel.js).
+   Was vom Fach abhängt, steht in aw_daten.js.
+   Test: node tools/auswertung-test.js */
+const AW_GENERISCH=new Set("bedeuten bedeutet bedeutung heisst heissen meint meinen stattfinden stattfindet genuegen genuegt reichen reicht geben besteht bestehen nennen nennt sagen sagt zeigen zeigt machen macht gehoert gehoeren kommen kommt steht stehen bezeichnet bezeichnen versteht verstehen unterteilt teilt unterscheidet unterscheiden finden findet bleiben beschreibt bereits groesstenteils jahrhundert bzw bspw usw etc ggf wichtig gross klein neu alt ding sache leute person zeit teil arten typ typen art gemeinsam finaler letzte letzten immer autor theorie modell konzept begriff definition anhand mittels ausserdem fuer bspw laut".split(" ").map(ckStem));
+const AW_SYNM=new Map(); AW_SYN.forEach(z=>z.forEach(w=>{ const s=ckStem(w); [s,ckStem(s)].forEach(x=>{ if(!AW_SYNM.has(x)) AW_SYNM.set(x,"="+ckStem(z[0])); }); }));
+const awCanon=s=>AW_SYNM.get(s)||AW_SYNM.get(ckStem(s))||s;
+let AW=null;
+const awPlain=h=>String(h||"").replace(/<svg[\s\S]*?<\/svg>/g," ").replace(/\{\{fig:\w+\}\}/g," ").replace(/<\/(p|li|td|th|h\d|div|tr)>/g,"\n").replace(/<br\s*\/?>/g,"\n").replace(/<[^>]+>/g,"").replace(/\*\*/g,"").replace(/&nbsp;|\u00a0|\u202f/g," ").replace(/&amp;/g,"&").replace(/&shy;|\u00ad/g,"").replace(/[ \t]+/g," ");
+function awInit(){
+  if(AW) return AW;
+  const voc=new Map(), stems=new Set(), names=new Map(), abk=new Map();
+  const add=t=>{ for(const w of ckRaw(t)) for(const p of w.includes("-")?[w,...w.split("-")]:[w]){ const n=ckNorm(p).replace(/-/g,""); if(n.length<3) continue; const e=voc.get(n); const G=/^\p{Lu}/u.test(p); if(e){ e.c++; if(G&&!e.G) e.G=p; } else voc.set(n,{w:p,c:1,G:G?p:null}); stems.add(ckStem(n)); } };
+  for(const k in LESSONS) for(const l of LESSONS[k]){ const t=l.t+"\n"+awPlain(l.html); add(t); (l.check||[]).forEach(c=>add([c.q,...c.o,c.ex,...Object.values(c.w||{})].map(awPlain).join(" "))); }
+  for(const k in CARDS) if(!isNaN(+k)) for(const c of CARDS[k]){ const t=awPlain(c.f+"\n"+c.b); add(t); }
+  TERMS.forEach(t=>{ add([t.s,t.lang,t.n,t.bed,t.bsp,t.falle,t.q].map(awPlain).join(" ")); if(/^[A-ZÄÖÜ]{3,}/.test(t.s)) abk.set(t.s,[...(abk.get(t.s)||[]),t]); });
+  KREUZ.forEach(x=>add(awPlain([x.stem,...x.s.flatMap(s=>[s[0],s[2]])].filter(y=>typeof y==="string").join(" ")))); WHO.forEach(x=>add(awPlain([x.t,x.ex].join(" "))));
+  ckAll().forEach(x=>add(awPlain([x.q,x.op,...x.k,...(x.gl||[]),...[].concat(x.m||[])].filter(Boolean).join("\n"))));
+  AW_NAMEN.forEach(x=>names.set(x,(voc.get(ckNorm(x).replace(/-/g,""))||{c:0}).c)); AW_NAMEN.forEach(x=>add(x));
+  AW_SYN.flat().forEach(w=>{ if(!voc.has(w)) voc.set(w,{w,c:0}); stems.add(ckStem(w)); });
+  CK_STOP.forEach(w=>voc.set(ckNorm(w),{w,c:9}));
+  AW={voc,stems,names,abk,facts:{},df:null,fix:new Map()}; return AW;
+}
+/* Häufige deutsche Wörter (woerter.txt, 64 KB gepackt): Was dort steht, ist richtig geschrieben. Ohne die Liste meldet die App nur
+   verschriebene Namen und Abkürzungen. Wird erst beim Öffnen einer Schreibaufgabe geladen. */
+let awDE=null, awLaden=null;
+function awWoerter(){ if(!awLaden) awLaden=fetch("woerter.txt").then(r=>r.ok?r.text():"").then(t=>{ if(t){ awDE=new Set(t.split("\n").slice(1)); if(AW) AW.fix.clear(); } }).catch(()=>{ awLaden=null; }); return Promise.race([awLaden,new Promise(r=>setTimeout(r,1500))]); }
+/* Damerau-Levenshtein mit Abbruch */
+function awDist(a,b,max){
+  if(Math.abs(a.length-b.length)>max) return 99;
+  let p2=null, p=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){ const c=[i]; let lo=i;
+    for(let j=1;j<=b.length;j++){ const k=a[i-1]===b[j-1]?0:1; let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+k); if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]) v=Math.min(v,p2[j-2]+1); c[j]=v; if(v<lo) lo=v; }
+    if(lo>max) return 99; p2=p; p=c; }
+  return p[b.length];
+}
+const awBekannt=n=>{ const A=AW, da=x=>A.voc.has(x)||A.stems.has(x)||A.stems.has(ckStem(x))||(awDE&&(awDE.has(x)||awDE.has(ckStem(x))||awDE.has(ckStem(ckStem(x))))); if(da(n)||da(ckStem(n).replace(/(st|t|end|est)$/,""))) return true;
+  for(let i=4;i<=n.length-4;i++){ const a=n.slice(0,i), b=n.slice(i); if((da(a)||da(a.replace(/(s|es|n|en)$/,"")))&&da(b)) return true; }
+  return /^(un|ge|be|ver|er|ent|zer|auf|aus|ab|an|ein|vor|zu|mit|nach|ueber|unter|um|zusammen|wieder)/.test(n)&&n.length>7&&da(n.replace(/^(un|ge|be|ver|er|ent|zer|auf|aus|ab|an|ein|vor|zu|mit|nach|ueber|unter|um|zusammen|wieder)(ge|zu)?/,"")); };
+/* Gemeintes Wort zu einem unbekannten. Rückgabe {w, art: "name"|"abk"|"wort", alt:[…]} oder null */
+function awFix(w,klammer){
+  const A=awInit(), key=w+(klammer?"(":""); if(A.fix.has(key)) return A.fix.get(key);
+  const n=ckNorm(w).replace(/-/g,""); let out=null;
+  if(/^[A-ZÄÖÜ]{3,7}$/.test(w)){
+    if(!A.abk.has(w)&&!ABBR[w]&&!A.voc.has(n)){ const C=[...new Set([...A.abk.keys(),...Object.keys(ABBR)])].filter(k=>awDist(ckNorm(k),n,1)<=1&&Math.abs(k.length-w.length)<=(w.length>4?1:0)); if(C.length===1) out={w:C[0],art:"abk"}; }
+  } else if(n.length>=4&&!/\d/.test(n)&&(!awBekannt(n)||(klammer&&/^\p{Lu}/u.test(w)&&!A.voc.has(n)))){
+    const gross=/^\p{Lu}/u.test(w), L=n.length;
+    if(gross){ const max=klammer&&L<=5?2:L<=5?1:L<=8?2:3;
+      const N=[...A.names].map(([x,c])=>({x,c,d:awDist(ckNorm(x).replace(/-/g,""),n,max)})).filter(x=>x.d<=max&&ckNorm(x.x)[0]===n[0]).sort((a,b)=>a.d-b.d||b.c-a.c);
+      if(N.length){ const best=N.filter(x=>x.d===N[0].d); if(N[0].d<=Math.max(1,Math.floor(L*.34))||klammer) out={w:best[0].x,art:"name",d:N[0].d,alt:best.length>1?best.map(x=>x.x):null}; } }
+    if(awDE&&L>=5&&!awBekannt(n)&&(!out||out.d>1)){ const max=L<=8?1:2; let b=null; for(const [v,e] of A.voc){ if(v.length<5||v[0]!==n[0]||CK_STOPN.has(v)) continue; const d=awDist(v,n,max); if(d<=max&&(!b||d<b.d||(d===b.d&&e.c>b.e.c))) b={v,e,d}; }
+      if(b&&(!out||b.d<out.d)) out={w:gross&&b.e.G?b.e.G:b.e.w,art:"wort",d:b.d}; }
+  }
+  A.fix.set(key,out); return out;
+}
+/* Wörter mit Stelle im Text. s = Stamm (Gleichbedeutendes zusammengefasst), fix = gemeintes Wort */
+function awTok(text){
+  awInit(); const out=[];
+  for(const m of String(text).matchAll(/[\p{L}\d][\p{L}\d&]*(?:-[\p{L}\d&]+)*/gu)){
+    const w=m[0], a=m.index, kl=text[a-1]==="(", fx=awFix(w,kl), u=fx?fx.w:w;
+    const teile=u.includes("-")?[u,...u.split("-")]:[u];
+    for(const [i,p] of teile.entries()){ const n=ckNorm(p).replace(/-/g,""); const st=ckStem(n), stop=CK_STOPN.has(n)||n.length<2||(n.length<3&&p!==p.toUpperCase())||AW_GENERISCH.has(st);
+      out.push({w:p,a,b:a+w.length,n,s:awCanon(st),stop,fix:i===0?fx:null,teil:i>0}); } }
+  return awWendung(out);
+}
+const awWendung=T=>{ T.forEach((t,i)=>{ const v=T[i-1]; if(!v) return; if(t.n==="alle"&&v.n==="fuer"){ t.s="allgemein"; t.stop=false; } if(t.n==="sich"&&v.n==="an"){ t.s="ganz"; t.stop=false; } }); return T; };
+const awSet=T=>{ const M=new Map(); T.forEach(t=>{ if(!t.stop&&!M.has(t.s)) M.set(t.s,t); }); return M; };
+function awHat(S,s){ if(S.has(s)) return S.get(s); if(s[0]==="="||s.length<5||AW_GENAU.has(s)) return null; const k=s.slice(0,Math.max(5,Math.ceil(s.length*.75)));
+  for(const [x,t] of S) if(x[0]!=="="&&x.length>=5&&!AW_GENAU.has(x)&&(x.startsWith(k)||(s.length>=6&&x.includes(s))||(x.length>=6&&s.includes(x)))) return t; return null; }
+/* ---------- Wissensbasis ---------- */
+const AW_NEG=/\b(nicht|kein|keine|keinen|keiner|keinem|nie|niemals|ohne|weder)\b/i;
+const awKeys=(t,g)=>{ const M=new Map(); awTok(t).forEach(x=>{ if(!x.stop&&!/^\d+$/.test(x.n)&&!M.has(x.s)) M.set(x.s,{s:x.s,w:x.w,g:(g||1)}); }); return [...M.values()]; };
+const awLi=(c,n)=>c.id in AW_LI?AW_LI[c.id]:(r=>r&&r.i!==undefined?r.i:0)(lessonFor(c));
+/* Zeilen wie „Definition: …“ gehören zum Begriff auf der Vorderseite, nicht zum Wort „Definition“ */
+const AW_LEIT=/^(Definition|Bedeutung|Grafik|Ursachen?|Gründe?|Folgen?|Ergebnis|Wirkung|Basis|Paradox|Grundlage|Ziel|Maßnahme|Voraussetzung|Denkschule|Begrenzt|Erlaubt|Wann|Was|Kurz|Kern)$/;
+/* Tabelle auf einer Karte: je Spalte (oder, wenn die erste Zelle beschriftet ist, je Zeile) ein Begriff mit Erklärung */
+function awTabelle(T){ const H=T[0].map(awPlain), R=T.slice(1).map(z=>z.map(awPlain)), da=z=>z&&z!=="–"; if(!H[0]) return H.slice(1).map((h,j)=>({lab:h,t:R.filter(z=>da(z[j+1])).map(z=>`${z[0]} ${z[j+1]}`).join(", ")})).filter(x=>x.lab&&x.t); return R.map(z=>({lab:z[0],t:z.slice(1).filter(da).join(", ")})).filter(x=>x.lab&&x.t); }
+/* Formeln der Karten eines Kapitels (Zeilen mit $). Verglichen wird ohne Leerzeichen und Malpunkte, Summanden in beliebiger Reihenfolge */
+const awFNorm=s=>s.replace(/[₀-₉]/g,c=>"₀₁₂₃₄₅₆₇₈₉".indexOf(c)).replace(/[−–]/g,"-").replace(/≈/g,"=").replace(/\^[A-Za-z]+|[\s·*×_]/g,"").toLowerCase();
+const awSummen=s=>{ const o=[]; let d=0,a="+"; for(const c of s){ if(c==="(") d++; if(c===")") d--; if(!d&&(c==="+"||c==="-")&&a.length>1){ o.push(a); a=c; } else if(!d&&(c==="+"||c==="-")) a=c; else a+=c; } o.push(a); return o.sort().join(""); };
+const awFKey=f=>{ const p=awFNorm(f).split("="); return p.length===2&&p[0]&&p[1]?[p[0],awSummen(p[1])]:null; };
+function awFormeln(n){ const A=awInit(); A.fo=A.fo||{}; if(A.fo[n]) return A.fo[n]; const out=[]; for(const c of CARDS[n]||[]) String(c.b).split("\n").filter(l=>/^\$/.test(l)).forEach(l=>l.replace(/^\$\s*/,"").split(/⇒|\sund\s/).forEach(f=>{ const k=awFKey(f.trim()); if(k&&/[a-zπ]/.test(k[1])) out.push({f:f.trim(),k,li:awLi(c,n)}); })); return A.fo[n]=out; }
+function awFormel(t,n){ const B=awFormeln(n); if(!B.length) return null; const m=t.match(/([A-Za-zΔΠπ][\w₀-₉^*Δ/]{0,10}(?:\s*[-−+·*\/]\s*[\w₀-₉()]{1,6}){0,3})\s*[=≈]\s*(.+)$/); if(!m||(m[2].match(/[a-zäöüß]{5,}/i))) return null; const k=awFKey(m[1]+"="+m[2].replace(/[.,;:]+$/,"")); if(!k||!/[a-zπ]/.test(k[1])) return null;
+  const voll=B.find(x=>x.k[0]===k[0]&&x.k[1]===k[1])||B.find(x=>x.k[0].length<3&&"+"+x.k[0]===k[1]&&"+"+k[0]===x.k[1]); if(voll) return {ok:true,x:voll}; const G=B.filter(x=>x.k[0]===k[0]); return G.length?{ok:false,x:G.sort((a,b)=>Math.abs(a.k[1].length-k[1].length)-Math.abs(b.k[1].length-k[1].length))[0]}:null; }
+function awFakten(n){
+  const A=awInit(); if(A.facts[n]) return A.facts[n];
+  const F=[], K=new Set(String(KERN[n]||"").split(" "));
+  for(const c of CARDS[n]||[]){
+    const li=awLi(c,n), kern=K.has((c.id.match(/c(\d+)$/)||[])[1]), L=String(c.b).split("\n").filter(l=>l.trim()&&!/^(Beispiel|Merke|Bsp|Quelle|Vertreter|Zeit|\$)/.test(l)), front=awPlain(c.f), base={card:c.id,li,kern,f:front};
+    if(!L.length) continue;
+    const tab=L.filter(l=>/^\|/.test(l)).map(l=>l.split("|").slice(1).map(z=>z.trim()).filter((z,i,a)=>i<a.length-1||z));
+    if(tab.length>=2){ awTabelle(tab).forEach(z=>F.push({...base,art:"paar",gr:c.id,lab:z.lab,show:z.lab+": "+z.t,sub:awKeys(z.lab),own:awKeys(z.t),ctx:awKeys(front)})); continue; }
+    const abc=L.some(l=>/^A:\s/.test(l)), ROW=abc?/^(\d+\.|[A-E]:|-)\s/:/^(\d+\.|-)\s/, num=L.filter(l=>ROW.test(l)), paar=L.filter(l=>/^[^:.]{2,60}:\s/.test(l)&&!(abc&&/^[A-E]:/.test(l)));
+    if(num.length>=2){
+      const items=num.map(l=>{ const t=awPlain(l.replace(/^(\d+\.|[A-E]:|-)\s*/,"")), i=t.indexOf(": "); const lab=i>0?t.slice(0,i):t, desc=i>0?t.slice(i+2):"", kern=AW_SATZWEISE&&lab.replace(/\s*\([^)]*\)/g,"").trim()||lab; return {lab,desc,K:awKeys(kern),D:awKeys(desc)}; });
+      const oft=new Map(); items.forEach(i=>i.K.forEach(k=>oft.set(k.s,(oft.get(k.s)||0)+1))); items.forEach(i=>{ const E=i.K.filter(k=>oft.get(k.s)<2); if(E.length) i.K=E; });
+      F.push({...base,art:"liste",items,sub:awKeys(front)});
+      items.forEach((it,j)=>{ if(!it.desc&&it.K.length>=3) F.push({...base,art:"punkt",gr:c.id,lab:it.lab,show:it.lab,sub:it.K.slice(0,1),own:it.K.slice(1),ctx:awKeys(front)}); else if(it.D.length>=2||(it.D.length&&it.K.length)) F.push({...base,art:"punkt",gr:c.id,lab:it.lab,show:it.lab+": "+it.desc,sub:it.K,own:it.D,ctx:awKeys(front)}); });
+    } else if(paar.length>=2&&paar.length===L.length){
+      paar.forEach(l=>{ const t=awPlain(l), i=t.indexOf(": "), lab=t.slice(0,i), kl=(lab.match(/\(([^)]+)\)/)||[])[1]||""; const eig=awKeys(lab.replace(/\([^)]*\)/,"")), allg=!eig.length||AW_LEIT.test(lab); F.push({...base,art:"paar",gr:c.id,lab:allg?front:lab.replace(/\s*\([^)]*\)/,""),show:allg?t.slice(i+2):t,sub:allg?awKeys(front):eig,own:awKeys(t.slice(i+2)+" "+kl),ctx:awKeys(front)}); });
+    } else {
+      const t=L.join(" "), fett=new Set(awKeys((t.match(/\*\*[^*]+\*\*/g)||[]).join(" ")).map(x=>x.s));
+      F.push({...base,art:"satz",show:awPlain(t),sub:awKeys(front),own:awKeys(awPlain(t)).map(k=>({...k,g:fett.has(k.s)?1.5:.7})),neg:AW_NEG.test(t)});
+      /* Längere Karten: Auch ein einzelner richtiger Satz daraus zählt */
+      if(AW_SATZWEISE){ const Z=awPlain(t).split(/(?<=[.!?])\s+(?=[A-ZÄÖÜ„])/).filter(z=>z.length>24); if(Z.length>1) Z.forEach(z=>{ const own=awKeys(z); if(own.length>=2) F.push({...base,art:"satz",show:z,sub:awKeys(front),own:own.map(k=>({...k,g:fett.has(k.s)?1.5:.7})),neg:AW_NEG.test(z)}); }); }
+    }
+  }
+  const L=LESSONS[n]||[];
+  TERMS.filter(t=>t.ch===n).forEach(t=>{ const re=new RegExp("(^|[^\\p{L}])"+t.s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"u"); let li=L.findIndex(l=>re.test(l.t)); if(li<0){ let b=0; L.forEach((l,i)=>{ const c=awPlain(l.html).split(t.s).length-1; if(c>b){ b=c; li=i; } }); }
+    F.push({card:"b-"+t.id,li:li<0?0:li,kern:false,f:t.s,art:"begriff",lab:t.s,show:t.s+": "+awPlain(t.n),sub:awKeys(t.s),own:awKeys(awPlain(t.n)),extra:awKeys(awPlain(t.bed+" "+t.bsp+" "+(t.lang||""))),lang:t.lang}); });
+  /* Gleicher Begriff auf Karte und im Lexikon: Erklärungen zusammenlegen, damit beide Formulierungen zählen */
+  const key=f=>f.sub.map(k=>k.s).sort().join("+");
+  const G={}; F.filter(f=>f.art==="paar"||f.art==="begriff").forEach(f=>(G[key(f)]=G[key(f)]||[]).push(f));
+  Object.values(G).forEach(g=>{ if(g.length>1) g.forEach(f=>{ const own=new Set(f.own.map(k=>k.s)); f.extra=[...new Map([...(f.extra||[]),...g.filter(x=>x!==f).flatMap(x=>[...x.own,...(x.extra||[])])].filter(k=>!own.has(k.s)).map(k=>[k.s,k])).values()]; }); });
+  A.facts[n]=F; return F;
+}
+/* Sätze der Lektionen: Rückfall, wenn keine Karte passt (ergibt höchstens „teilweise“) */
+function awStellen(n){ const A=awInit(); A.st=A.st||{}; if(A.st[n]) return A.st[n]; const out=[];
+  (LESSONS[n]||[]).forEach((l,li)=>awTeile(awPlain(l.html)).forEach(s=>{ const t=s.t.replace(/\s+/g," "); if(t.length<25||t.length>320||/\?$/.test(t)) return; const K=awKeys(t); if(K.length>=3) out.push({li,t,K}); }));
+  return A.st[n]=out; }
+function awStelle(S,n){ const alle=awAlle(S); let b=null;
+  awStellen(n).forEach(x=>{ const g=awGew(S,x.K); if(g.hit.length<2) return; const deck=g.v/alle, v=g.v/g.sum; if(deck<.5||(g.hit.length<3&&deck<.85)||g.v<2.6) return; const w=deck+v*.6+Math.min(g.hit.length,6)*.05; if(!b||w>b.w) b={w,x,g}; });
+  return b; }
+/* Seltene Wörter zählen mehr: gezählt über alle Fakten der App */
+function awIdf(s){ const A=awInit(); if(!A.df){ A.df=new Map(); let N=0; for(const ch of CHAPTERS) for(const c of CARDS[ch.n]||[]){ N++; for(const k of awKeys(awPlain(c.f+" "+c.b))) A.df.set(k.s,(A.df.get(k.s)||0)+1); } A.N=N; }
+  return Math.max(.5,Math.min(3,Math.log((A.N+1)/((A.df.get(s)||0)+1))/1.6)); }
+/* ---------- Text zerlegen ---------- */
+function awTeile(text){
+  const out=[]; let off=0;
+  for(const z of String(text).split("\n")){
+    const roh=[]; let a=0; const re=/[.!?;]+(?=\s|$)/g; let m;
+    while((m=re.exec(z))){ const vor=z.slice(a,m.index), ab=/(^|[\s(])(z|B|d|h|u|a|o|bzw|bspw|ca|vgl|usw|etc|Nr|S|Abs|Art|Dr|Prof|sog|evtl|ggf|inkl|\d{1,4})$/.test(vor)&&m[0]==="."; if(ab&&m.index+m[0].length<z.trimEnd().length) continue; roh.push([a,m.index+m[0].length]); a=m.index+m[0].length; }
+    if(z.slice(a).trim()) roh.push([a,z.length]);
+    const teile=[];
+    for(const [x,y] of roh){ const s=z.slice(x,y), T=awTok(s).filter(t=>!t.teil), kurz=T.length<=4&&!/\b(ist|sind|war|hat|haben|gibt|bedeutet|heißt|wird|werden|kann|muss)\b/.test(s)&&!/:/.test(s);
+      if(teile.length&&kurz&&T.length) teile[teile.length-1][1]=y; else teile.push([x,y]); }
+    for(const [x,y] of teile){ const s=z.slice(x,y), l=s.length-s.trimStart().length; if(awTok(s).length) out.push({t:s.trim(),a:off+x+l}); }
+    off+=z.length+1; }
+  return out;
+}
+/* „Polity ist …, Politics ist …“: jede Erklärung wird eine eigene Aussage */
+function awTrennen(A,n){ const lab=new Set(awFakten(n).filter(f=>f.lab&&f.art!=="punkt").flatMap(f=>f.sub.map(k=>k.s))), V="(ist|sind|bedeutet|bedeuten|heißt|meint|beschreibt|=)", re=new RegExp("(,\\s+|\\s+und\\s+|,?\\s+aber\\s+|,?\\s+während\\s+)(?=(?:(?:die|der|das|eine?)\\s+)?([\\p{L}-]+)(?:\\s+[\\p{L}-]+)?\\s+"+V+"(?:\\s|$))","giu");
+  return A.flatMap(s=>{ const C=[0]; for(const m of s.t.matchAll(re)){ const t=awTok(m[2])[0]; if(t&&lab.has(t.s)&&new RegExp("\\s"+V+"\\s","i").test(s.t.slice(C[C.length-1],m.index))) C.push(m.index+m[1].length); }
+    return C.map((c,i)=>{ const t=s.t.slice(c,C[i+1]); return {t:t.replace(/[,\s]+(und|aber|während)?\s*$/i,"").trim()||t,a:s.a+c}; }); }); }
+/* ---------- Urteil je Aussage ---------- */
+/* Gewicht der ganzen Aussage; Wörter, die auf keiner Karte stehen („drumherum“), zählen wenig */
+const awAlle=S=>[...S.values()].reduce((a,t)=>{ awIdf(t.s); return a+(AW.df.has(t.s)||t.s[0]==="="?awIdf(t.s):/^\p{Lu}/u.test(t.w)?.9:.4); },0);
+const awGew=(S,K,f)=>K.reduce((a,k)=>{ const t=awHat(S,k.s); if(t) a.hit.push(k); else a.miss.push(k); a.sum+=k.g*awIdf(k.s); if(t) a.v+=k.g*awIdf(k.s)*(f||1); return a; },{hit:[],miss:[],v:0,sum:0});
+function awPasst(S,f){
+  if(f.art==="liste"){
+    const I=f.items.map(it=>{ const l=awGew(S,it.K), d=it.D.length?awGew(S,it.D):null; return (l.sum&&l.v/l.sum>=.6)||(d&&d.hit.length>=2&&d.v/d.sum>=.5); }), c=I.filter(Boolean).length, N=I.length, sub=awGew(S,f.sub);
+    if(c<2&&!(c&&sub.hit.length&&N<=3)) return null;
+    if(!sub.hit.length&&f.items.some(i=>i.desc)) return null;
+    const echt=f.items.filter((_,i)=>I[i]).flatMap(it=>it.K).reduce((a,k)=>a+(awHat(S,k.s)?awIdf(k.s):0),0); if(echt<1.4) return null;
+    return {f,r:c/N>=.66?2:1,v:c/N,w:echt+sub.v*.3,c,N,miss:f.items.filter((_,i)=>!I[i]).map(it=>it.lab),hit:f.items.filter((_,i)=>I[i]).map(it=>it.lab)};
+  }
+  const s=awGew(S,f.sub), o=awGew(S,f.art==="satz"?f.own:f.own.filter(k=>!f.sub.some(x=>x.s===k.s))), x=f.extra?awGew(S,f.extra):{hit:[],v:0}, cx=f.ctx?awGew(S,f.ctx):{hit:[]};
+  const sub=f.sub.length?s.hit.length/f.sub.length:0, hits=o.hit.length+x.hit.length; if(!hits||(f.art==="begriff"&&sub<1)) return null;
+  const need=Math.max(.9,o.sum*(f.art==="satz"?.5:.6)), fett=f.art==="satz"?f.own.filter(k=>k.g>1):[], fv=fett.length>=2?fett.filter(k=>awHat(S,k.s)).length/fett.length:0, v=Math.min(1,Math.max(fv>=.5?fv+.25:0,(o.v+x.v*.7)/need)), name=o.hit.some(k=>AW.names.has(k.w));
+  if(sub<.5&&!(hits>=2&&(name||cx.hit.length||o.v+x.v>=3))) return null;
+  /* „Richtig“ nur, wenn zwei Dinge stimmen: genug vom Kern ist da (v) und die Aussage besteht überwiegend aus Wörtern dieser Karte (deck).
+     Sonst höchstens „teilweise“: Ein Stichwort allein beweist nicht, dass der Satz stimmt. */
+  const alle=awAlle(S), bek=[...new Set([...s.hit,...o.hit,...x.hit,...cx.hit].map(k=>(awHat(S,k.s)||{}).s))].reduce((a,k)=>a+(k?awIdf(k):0),0), deck=alle?bek/alle:0;
+  const r=deck>=.6&&(sub>=.5||name||(f.art==="satz"&&(fv>=.75||s.hit.length)))&&(v>=.95||(v>=.7&&hits>=2)||(hits>=3&&v>=.6))?2:v>=.34||hits>=2?1:0; if(!r) return null;
+  return {f,r,deck,v,w:o.v+x.v*.7+s.v*.6,sub,miss:(f.art==="satz"?o.miss.filter(k=>k.g>1):o.miss.filter(k=>/^\p{Lu}/u.test(k.w)||f.own.length<=3)).sort((a,b)=>b.g*awIdf(b.s)-a.g*awIdf(a.s)).map(k=>k.w).slice(0,3),hit:[...o.hit,...x.hit].map(k=>k.w)};
+}
+const awName=f=>f.lab.split(" ").length<=4&&!/\.$/.test(f.lab);
+const awNorm=T=>T.filter(t=>!t.teil).map(t=>ckNorm(t.fix?t.fix.w:t.w).replace(/-/g," ")).join(" ");
+function awSatz(st,n){
+  const T=awTok(st.t), S=awSet(T), F=awFakten(n), txt=awNorm(T), out={t:st.t,a:st.a,T,u:"leer",li:[],note:"",ref:""};
+  const fx=T.filter(t=>t.fix); out.fix=fx.map(t=>({von:st.t.slice(t.a,t.b),zu:t.fix.w,art:t.fix.art,alt:t.fix.alt}));
+  const fo=awFormel(st.t,n); if(fo) return Object.assign(out,fo.ok?{u:"ok",li:[[fo.x.li,2]],quelle:"formel"}:{u:"teil",note:"Vergleich die Formel mit:",ref:fo.x.f,li:[[fo.x.li,1]],quelle:"formel"});
+  if(!S.size) return out;
+  /* Jedes Wort zählt nur einmal: erst die beste Karte, dann mit dem Rest der Aussage die nächste */
+  const sortiert=X=>F.map(f=>awPasst(X,f)).filter(Boolean).sort((a,b)=>b.r-a.r||b.w-a.w), P=[], R0=new Map(S);
+  for(let k=0;k<4;k++){ const p=sortiert(R0)[0]; if(!p) break; P.push(p); const K=p.f.art==="liste"?p.f.items.flatMap(i=>[...i.K,...i.D]).concat(p.f.sub):[...p.f.sub,...p.f.own,...(p.f.extra||[])]; K.forEach(x=>{ const t=awHat(R0,x.s); if(t) R0.delete(t.s); }); if(R0.size<2) break; }
+  /* Ein Name mit mehreren Kandidaten: den nehmen, der mit dem Rest der Aussage zusammen auf einer Karte steht */
+  out.fix.filter(x=>x.alt).forEach(x=>{ const b=x.alt.map(nm=>{ const k=awCanon(ckStem(ckNorm(nm))); return {nm,v:Math.max(0,...(CARDS[n]||[]).map(c=>{ const own=awKeys(awPlain(c.f+" "+c.b)); return own.some(z=>z.s===k)?own.filter(z=>z.s!==k&&S.has(z.s)).length:0; }))}; }).sort((a,c)=>c.v-a.v); x.zu=b[0].nm; });
+  /* 1. Von Hand beschriebene Irrtümer und Hinweise */
+  const H=(AW_IRR[n]||[]).filter(h=>h.m.test(txt)&&!(h.not&&h.not.test(txt))), fehler=H.find(h=>h.r===0), halb=H.find(h=>h.r===1), gut=H.find(h=>h.r===2), tipp=H.find(h=>h.r===undefined);
+  if(fehler) return Object.assign(out,{u:"nein",note:fehler.t,li:[[fehler.li,0]],quelle:"irr"});
+  if(halb) return Object.assign(out,{u:"teil",note:halb.t,li:[[halb.li,1]],quelle:"irr"});
+  if(gut) return Object.assign(out,{u:"ok",note:gut.t,li:[[gut.li,2]],quelle:"irr"});
+  /* 2. Abkürzung mit Langform */
+  const kurz=t=>(AW.abk.get(t.fix?t.fix.w:t.w)||[]).find(x=>x.ch===n&&x.lang), abk=T.find(kurz);
+  if(abk&&S.size>1){ const t=kurz(abk), rest=new Map([...S].filter(([k])=>k!==abk.s)), f=F.find(x=>x.card==="b-"+t.id);
+    const A=t.lang.includes(",")?t.lang.split(/,\s*/):null;
+    if(A){ const E=A.map(x=>({x,K:awKeys(x)})), da=E.filter(e=>e.K.some(k=>awHat(rest,k.s))), weg=E.filter(e=>!da.includes(e)), fremd=T.filter(x=>!x.stop&&!x.teil&&x!==abk&&/^\p{Lu}/u.test(x.w)&&!E.some(e=>e.K.some(k=>awHat(new Map([[x.s,x]]),k.s)))&&!awHat(new Map([[x.s,x]]),"parson")).map(x=>x.fix?x.fix.w:x.w);
+      const def=awPasst(S,f);
+      if(da.length>=1&&!(da.length===1&&def&&def.r===2)) return Object.assign(out,{u:weg.length?"teil":"ok",note:weg.length?`${da.length} von ${A.length} richtig. ${fremd.length?`„${fremd[0]}“ gehört nicht dazu. `:""}Es fehlt: ${weg.map(e=>awDeutsch(e.x)).join(", ")}.`:"",ref:`${t.s}: ${A.map(awDeutsch).join(", ")}`,li:[[f.li,da.length/A.length>=.75?2:1]],quelle:"abk"}); }
+    else { const K=awKeys(t.lang), g=awGew(rest,K); if(/bedeutet|heißt|steht für|=|:|ist /.test(st.t)&&g.hit.length&&g.hit.length<=K.length) { const voll=g.hit.length===K.length; const d=f&&awPasst(S,f); if(!(d&&d.r===2&&g.hit.length<2)) return Object.assign(out,{u:voll?"ok":"teil",note:voll?"":`Die Langform heißt: ${t.lang}.`,ref:`${t.s}: ${awPlain(t.n)}`,li:[[f?f.li:0,1]],quelle:"abk"}); } }
+  }
+  /* 3. Vertauscht? „X ist …“, aber die Erklärung gehört zum Nachbarbegriff */
+  const m=st.t.match(/^(.{2,60}?)\s+(ist|sind|bedeutet|bedeuten|heißt|meint|beschreibt|bezeichnet|=)\s+(.+)$/s)||st.t.match(/^(.{2,60}?)\s*(:)\s+(.+)$/s);
+  if(m){ const V=awSet(awTok(m[1])), R=awSet(awTok(m[3]));
+    const sub=F.filter(f=>(f.art==="paar"||f.art==="punkt")&&f.sub.length&&awName(f)&&awGew(V,f.sub).hit.length===f.sub.length);
+    for(const f of sub){ const eig=awPasst(new Map([...R,...awSet(awTok(f.lab))]),f); if(eig&&eig.r>=1&&eig.v>=.5) continue;
+      const nb=F.filter(x=>x.gr===f.gr&&x!==f&&awName(x)&&!awGew(V,x.sub).hit.length).map(x=>({x,p:awPasst(new Map([...R,...awSet(awTok(x.lab))]),x)})).filter(y=>y.p&&y.p.r===2&&y.p.hit.length>=2&&y.p.v>(eig?eig.v*1.6:0)).sort((a,b)=>b.p.w-a.p.w)[0];
+      if(nb&&!nb.p.hit.every(w=>F.some(z=>z.gr===f.gr&&z===f&&awHat(awSet(awTok(z.show)),awCanon(ckStem(ckNorm(w))))))) return Object.assign(out,{u:"nein",note:`Vertauscht: Das beschreibt „${nb.x.lab}“.`,ref:f.show,li:[[f.li,0]],quelle:"tausch"}); } }
+  /* 4. Beste Karte */
+  const neg=AW_NEG.test(st.t), best=P[0], geg=best&&best.f.art!=="liste"&&best.deck>=.55&&best.hit.length>=2&&awGegen(T,best.f,F);
+  /* 5. Falsche Aussage aus dem Selbsttest, fast wortgleich */
+  let fa=null; awFalsche(n).forEach(s=>{ const K=awKeys(s.t), g=awGew(S,K), eig=awAlle(S); if(K.length>=3&&g.v/g.sum>=.72&&g.v/eig>=.6&&AW_NEG.test(s.t)===neg&&(!fa||g.v>fa.v)) fa={v:g.v,why:s.why}; });
+  if(fa&&!(best&&best.r===2&&best.v>=1)) return Object.assign(out,{u:"nein",note:fa.why,li:[],quelle:"kreuz"});
+  if(!best){ const z=S.size>=2&&awStelle(S,n); if(!z) return out;
+    return Object.assign(out,{u:"teil",note:"Vergleich mit der Lektion:",ref:z.x.t,li:[[z.x.li,1]],quelle:"stelle"}); }
+  P.filter(p=>p===best||p.r===2||p.hit.length>=2).forEach(p=>out.li.push([p.f.li,p.r===2&&p.f.art!=="punkt"?2:1]));
+  out.card=best.f.card; out.p=best;
+  const dreh=best.f.art==="satz"&&best.r===2&&(neg?!best.f.neg:awVerneint(S,best.f));
+  out.u=best.r===2&&!dreh&&!geg?"ok":"teil";
+  if(best.f.art==="liste"){ out.note=best.miss.length?`${best.c} von ${best.N} genannt. Es fehlt: ${best.miss.slice(0,4).join(", ")}.`:`Alle ${best.N} genannt.`; out.ref=""; }
+  else { out.ref=best.f.show; if(geg) out.note=`Prüf das: Du schreibst „${geg[0]}“, in der App steht „${geg[1]}“.`; else if(dreh) out.note="Achte auf die Verneinung, vergleich mit:"; else if(best.r<2) out.note=best.miss.length?`Es fehlt noch: ${best.miss.join(", ")}.`:""; }
+  if(tipp) out.note=(out.note?out.note+" ":"")+tipp.t;
+  return out;
+}
+/* Trifft die Aussage genau den verneinten Teil der Karte („darf keine Steuern erheben“), ohne selbst zu verneinen? */
+function awVerneint(S,f){ if(!f.neg) return false; return f.show.split(/[,.;:]\s/).some(t=>{ if(!AW_NEG.test(t)) return false; const g=awGew(S,awKeys(t)); return g.hit.length>=2&&g.v/g.sum>=.6; }); }
+/* Gegenteile: Steht in der Aussage das eine und auf der passenden Karte nur das andere, ist Vorsicht geboten */
+const AW_GEGEN=("mehr/weniger steigt/sinkt steigen/sinken stärkt/schwächt stark/schwach viel/wenig eng/weit vorteil/nachteil formell/informell autonom/heteronom horizontal/vertikal input/output direkt/indirekt einstimmig/mehrheit verbindlich/unverbindlich zentral/dezentral mischung/trennung oben/unten vor/nach innen/außen intern/extern parlamentarisch/präsidentiell proportional/mehrheit offen/geschlossen begrenzt/unbegrenzt häufig/selten lang/kurz arm/reich supranational/intergouvernemental positiv/negativ autoritär/totalitär diffus/spezifisch diffuse/specific prozedural/materiell empirisch/normativ erststimme/zweitstimme verordnung/richtlinie links/rechts präsident/parlament "+AW_GEGEN_X).trim().split(" ").map(p=>p.split("/").map(ckNorm));
+function awGegen(T,f,F0){ const nb=new Set(F0.filter(x=>x.gr&&x.gr===f.gr&&x!==f).flatMap(x=>ckRaw(x.show).map(ckNorm))); const W=new Set(T.map(t=>t.n)), F=new Set(ckRaw((f.show||"")+" "+f.f).map(ckNorm)), hat=(M,w)=>[...M].some(x=>x===w||(w.length>=5&&x.startsWith(w)&&x.length-w.length<=3));
+  for(const [a,b] of AW_GEGEN) for(const [x,y] of [[a,b],[b,a]]) if(hat(W,x)&&!hat(W,y)&&hat(F,y)&&!hat(F,x)&&!hat(nb,x)){ const z=T.find(t=>t.n.startsWith(x)), q=ckRaw(f.show+" "+f.f).find(w=>ckNorm(w).startsWith(y)); return [z?z.w:x,q||y]; }
+  return null; }
+const awDeutsch=x=>AW_DT[x]||x;
+/* ---------- Auswertung „Alles aufschreiben“ ---------- */
+const AW_BESTANDEN=.5, AW_TEILS=.25;
+const awUrteil=q=>q>=AW_BESTANDEN?{k:"ok",t:"Bestanden"}:q>=AW_TEILS?{k:"teil",t:"Teilweise"}:{k:"nein",t:"Noch nicht"};
+function awDump(n,text){
+  const L=LESSONS[n]||[], A=awTrennen(awTeile(text),n).map(s=>awSatz(s,n)), P=L.map(()=>0);
+  A.forEach(s=>{ if(s.u==="ok"||s.u==="teil") s.li.forEach(([i,r])=>{ if(!(i in P)) return; P[i]=Math.max(P[i],s.u==="teil"?Math.min(1,r):r); }); });
+  awSollen({n,A,P});
+  A.filter(s=>s.u==="leer").forEach(s=>{ const o=awFremd(s,n); if(o) s.fremd=o; });
+  const fix=[...new Map(A.flatMap(s=>s.fix).map(f=>[f.von,f])).values()];
+  return {n,A,P,fix,w:wordCount(text),themen:L.map((l,i)=>({t:l.t,i,id:l.id}))};
+}
+/* Passt eine Aussage zu einer anderen Sitzung derselben Hälfte? */
+function awFremd(s,n){ const S=awSet(s.T); if(S.size<2) return null; let b=null; CHAPTERS.filter(c=>c.c===chOf(n).c&&c.n!==n&&isReady(c.n)).forEach(c=>awFakten(c.n).forEach(f=>{ const p=awPasst(S,f); if(p&&p.r===2&&p.hit.length>=2&&(!b||p.w>b.w)) b={w:p.w,n:c.n}; })); return b&&chLabel(b.n); }
+/* Ein Thema sitzt, wenn genug richtige Aussagen dazu da sind (awSoll in aw_daten.js: kleine Lektion eine, große bis zu drei).
+   Zwei richtige Aussagen zählen auch dann, wenn jede für sich das Thema nur anreißt. Eine volle Liste ab drei Punkten zählt doppelt. */
+function awSollen(R){ R.P.forEach((p,i)=>{ const soll=awSoll(R.n,i), G=new Map(); R.A.forEach(s=>{ if((s.man||s.u)==="ok"&&s.li.some(([j])=>j===i)) G.set(s.card||s.t,s.p&&s.p.f.art==="liste"&&s.p.c>=3?2:1); }); const ok=[...G.values()].reduce((a,b)=>a+b,0);
+  if(p===1&&ok>=Math.max(2,soll)) R.P[i]=2; else if(p===2&&ok<soll) R.P[i]=1; }); return R; }
+const awSumme=R=>R.P.reduce((a,b)=>a+b,0)/2;
+/* ---------- Anzeige ---------- */
+const AW_IC={
+ ok:`<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.6 4.5L19 7.5"/></svg>`,
+ teil:`<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M5 14c2.2-4.6 4.6-4.6 7-2s4.800 2.600 7-2"/></svg>`,
+ nein:`<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>`,
+ leer:`<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="2.6"/></svg>`};
+const AW_WORT={ok:"Richtig",teil:"Teilweise",nein:"Stimmt so nicht",leer:"Nicht zugeordnet"};
+const awZahl=x=>String(Math.round(x*10)/10).replace(".",",");
+/* Verschriebene Wörter im eigenen Text kennzeichnen */
+function awText(t,T){ const F=(T||awTok(t)).filter(x=>x.fix&&!x.teil).sort((a,b)=>a.a-b.a); let o="", i=0; F.forEach(f=>{ if(f.a<i) return; o+=esc(t.slice(i,f.a))+`<span class="aw-fx">${esc(t.slice(f.a,f.b))}</span>`; i=f.b; }); return o+esc(t.slice(i)); }
+/* Kopf mit Urteil. q = Anteil 0–1, punkte und max zum Anzeigen, satz = was sitzt, was als Nächstes dran ist */
+function awKopf(u,q,punkte,max,was,satz,frei){ return `<section class="block aw-top aw-${u.k}"><p class="aw-u">${u.t}</p>
+  ${max?`<div class="aw-bar" role="img" aria-label="${awZahl(punkte)} von ${max} ${was}${frei?"":", bestanden ab der Hälfte"}"><i style="width:${Math.max(2,Math.round(q*100))}%"></i>${frei?"":"<s></s>"}</div><p class="aw-pz"><b>${awZahl(punkte)} von ${max}</b> ${was}<span>${frei||"bestanden ab der Hälfte"}</span></p>`:""}${satz?`<p class="aw-sz">${satz}</p>`:""}</section>`; }
+const awFixHTML=F=>F.length?`<section class="block"><h3>Verschrieben, aber verstanden</h3><ul class="aw-fix">${F.map(f=>`<li><span>${esc(f.von)}</span><b>${esc(f.zu)}${f.alt?"?":""}</b></li>`).join("")}</ul></section>`:"";
+/* Eine Zeile der Auswertung. Antippen des Zeichens ändert die Wertung */
+const awZeile=(k,id,titel,text,fest)=>`<div class="aw-z aw-${k}">${fest?`<span class="aw-i">${AW_IC[k]}</span>`:`<button class="aw-i" data-aw="${id}" aria-label="${AW_WORT[k]}. Wertung ändern">${AW_IC[k]}</button>`}<div><p class="aw-t">${titel}</p>${text}</div></div>`;
+function awSatzHTML(s,i,n,gleich){ const u=s.man||s.u, z=s.li.length&&LESSONS[n][s.li[0][0]], m=s.man&&s.man!==s.u;
+  let t="";
+  if(m) t=`<p class="aw-n">${AW_WORT[u]}, von dir geändert</p>`;
+  else if(u==="ok") t=s.note?`<p class="aw-n">${inl(s.note)}</p>`:"";
+  else if(u==="leer") t=`<p class="aw-n">${s.fremd?`Gehört zu ${s.fremd}.`:`Dazu finde ich in ${AW_EINH} nichts.`}</p>`;
+  else t=`<p class="aw-n"><b>${AW_WORT[u]}.</b>${s.note?" "+inl(s.note):""}</p>${s.ref?`<p class="aw-r">${inl(s.ref)}</p>`:""}`;
+  return awZeile(u,i,awText(s.t,s.T),t+(z&&u!=="nein"&&!m&&!gleich?`<p class="aw-th">${z.t}</p>`:""),!s.li.length); }
+function awPunkte(R){ const P=LESSONS[R.n].map(()=>0);
+  R.A.forEach(s=>{ const u=s.man||s.u; if(u!=="ok"&&u!=="teil") return; s.li.forEach(([i,r])=>{ if(i in P) P[i]=Math.max(P[i],u==="teil"?1:s.man?2:r); }); });
+  R.P=P; return awSollen(R); }
+/* Die wichtigste Karte eines Themas als Ein-Satz-Antwort */
+function awKern(n,i){ const F=awFakten(n).filter(f=>f.li===i&&!String(f.card).startsWith("b-")&&f.art!=="punkt"), f=F.find(x=>x.kern)||F[0]; if(!f) return ""; return f.art==="liste"?f.items.map(x=>x.lab).join(", "):f.art==="paar"?F.filter(x=>x.gr===f.gr).map(x=>x.show).join(" · "):f.show; }
+const awKernZahl=(n,i)=>(CARDS[n]||[]).filter(c=>awLi(c,n)===i&&isKern(c)).length;
+const awReihe=R=>{ const M=R.P.map((p,i)=>[i,p]).filter(([,p])=>p===0).map(([i])=>i); return M.sort((a,b)=>awKernZahl(R.n,b)-awKernZahl(R.n,a)||a-b); };
+function awClaudeText(R,text){ const ch=chOf(R.n); return `Prüf bitte meinen Text aus „Alles aufschreiben“ (${APP.name}, ${chLabel(R.n)} „${ch.title}“, aus dem Gedächtnis, ${R.w} Wörter).\n\nMein Text:\n${text}\n\nThemen:\n${R.themen.map(t=>"- "+t.t).join("\n")}\n\nUrteil der App: ${awZahl(awSumme(R))} von ${R.P.length} Themen.\n${R.A.map(s=>`- „${s.t}“: ${AW_WORT[s.man||s.u]}${s.note?" ("+s.note+")":""}`).join("\n")}\n\nSag mir je Aussage kurz: richtig, teilweise oder falsch, und was die App falsch beurteilt hat.`; }
+
+/* ---------- Essays und Gliederungen am Erwartungshorizont ---------- */
+const awKlar=text=>{ let o="", i=0; awTok(text).filter(t=>t.fix&&!t.teil).forEach(t=>{ if(t.a<i) return; o+=text.slice(i,t.a)+t.fix.w; i=t.b; }); return o+text.slice(i); };
+const AW_GL=new Map();
+function awEssay(x,text,art){
+  let y=x; if(art==="gl"){ if(!AW_GL.has(x)) AW_GL.set(x,{q:x.q,k:x.gl,m:x.m}); y=AW_GL.get(x); }
+  const klar=awKlar(text), R=ckRun(y,klar); R.gegen=AW_EINWAND.test(klar); const A=awTrennen(awTeile(text),awCh(x)).map(s=>awSatz(s,awCh(x)));
+  let P=R.it.map(i=>i.r);
+  if(art==="gl"){ /* Stichworte statt Sätze: niedrigere Schwellen */
+    const T=ckWords(klar), K=ckKeys(y); P=y.k.map((k,j)=>{ if(/^einleitung/i.test(k)) return /einleitung|problem|these|leitfrage|^\s*1[.)]/im.test(klar)?(R.n>15?2:1):0; if(/^(fazit|schluss)/i.test(k)) return /fazit|schluss|insgesamt|position|urteil/i.test(klar)?2:0;
+      const F=K[j].filter(t=>ckHas(T,t.s)), s=K[j].reduce((a,t)=>a+t.g,0), v=s?F.reduce((a,t)=>a+t.g,0)/s:0, e=F.filter(t=>t.g>.6).length; return v>=.3&&e>=2?2:v>=.12&&e?1:0; }); }
+  if(typeof awEigen==="function"){ const e=awEigen(x,klar); if(e) P=e; }
+  if(R.n<awMinW(x)) P=P.map(()=>0);
+  /* Auffällig sind nur klare Fälle: Irrtümer, Vertauschtes, Widersprüche zur Karte */
+  const F=A.filter(s=>s.u==="nein"||(s.u==="teil"&&(s.quelle==="irr"||s.quelle==="abk"||(AW_HINWEISE&&/^(Prüf das|Achte auf)/.test(s.note)))));
+  const fix=[...new Map(A.flatMap(s=>s.fix).map(f=>[f.von,f])).values()];
+  return {x,y,R,P,A,F,fix,n:R.n,klar}; }
+const AW_EINWAND=/(\bjedoch\b|\ballerdings\b|\bdagegen\b|\bandererseits\b|\beinwand|\beinwände|\bkritik|\bhingegen\b|\bgleichwohl\b|\bdem steht|\bspricht gegen|\bschwäche|\bnachteil|\bgrenzen (hat|des|der|sind|liegen|hat)|\bhat (das konzept |aber |auch )*(klare |deutliche )?grenzen|\bgegen (diese|die|eine|den|das))/i;
+const AW_GRUND=/\b(weil|denn|da|daher|deshalb|deswegen|folglich|somit|dadurch|damit|sodass|aufgrund|begründe\w*|führt dazu|spricht (da)?für|spricht (da)?gegen)\b/gi;
+/* Vorschlag für die vier Kriterien von Dr. Schwarz, aus zählbaren Merkmalen. Bleibt änderbar. */
+function awKriterien(E){ const R=E.R, t=E.klar, q=awAnteil(E), g=(t.match(AW_GRUND)||[]).length, b=(t.match(/\b(beispiel\w*|z\. ?b\.|etwa|aktuell\w*|(19|20)\d\d)\b/gi)||[]).length;
+  const auf=(R.abs>=4?2:R.abs>=3?1:0)+(R.fazit?1:0)+(R.n>=350?1:0), lv=(x,a,h)=>x>=a?"g":x>=h?"h":"u", minus=v=>v==="g"?"h":"u";
+  let fach=lv(q,.6,.35); if(E.F.filter(s=>s.u==="nein").length>=2) fach=minus(fach);
+  if(R.n<120) return {aufbau:"u",arg:"u",fach:q>=.35?"h":"u",anw:"u"};
+  return {aufbau:lv(auf,4,2),arg:lv(Math.min(g,4)+(R.gegen?2:0),5,2),fach,anw:lv(b,3,1)}; }
+const awAnteil=E=>E.P.length?E.P.reduce((a,b)=>a+b,0)/2/E.P.length:0;
+/* Gesamturteil: Seminar nach den vier Kriterien, sonst nach Punkten; sehr kurze Texte bestehen nie */
+function awEssayUrteil(E,rub,art){ const q=awAnteil(E); if(rub){ const p=sePass(rub); if(p===false&&q<AW_TEILS) return {k:"nein",t:"Noch nicht"}; return p?{k:"ok",t:"Voraussichtlich bestanden"}:{k:"teil",t:"Noch nicht bestanden"}; }
+  const u=awUrteil(q); if(art!=="gl"&&awLang(E.x)&&E.n<AW_MINW&&u.k==="ok") return {k:"teil",t:"Inhalt reicht, Text zu kurz"}; return u.k==="ok"&&art!=="gl"?{k:"ok",t:"Voraussichtlich bestanden"}:u; }
+const awFRows=E=>`${E.F.map(s=>awZeile(s.u,"",awText(s.t,s.T),`<p class="aw-n">${s.note?inl(s.note):""}</p>${s.ref?`<p class="aw-r">${inl(s.ref)}</p>`:""}`,true)).join("")}`;
+/* Kurzfassung ohne eigene Kästen, für die Bewertung einer ganzen Klausur */
+const awInnen=E=>`${E.F.length?`<div class="aw-in">${awFRows(E)}</div>`:""}${E.fix.length?`<p class="small muted aw-hin">Verschrieben, aber verstanden: ${E.fix.map(f=>`${esc(f.von)} → ${esc(f.zu)}`).join(", ")}</p>`:""}`;
+const awPkte=E=>Math.round(awAnteil(E)*awMaxP(E.x,E.y.k)*2)/2;
+function awEssayHTML(E,rub,art){
+  const k=E.y.k, fehlt=k.filter((_,j)=>E.P[j]===0), da=k.filter((_,j)=>E.P[j]===2), kurz=t=>{ const s=awPlain(t).replace(/\s*\([^)]*\)/g,"").replace(/[:;].*$/,"").trim(); return s.length>70?s.slice(0,s.lastIndexOf(" ",70))+" …":s; };
+  const satz=[da.length?`<b>Gut drin:</b> ${da.slice(0,2).map(kurz).join(", ")}.`:"", fehlt.length?`<b>Am meisten bringt jetzt:</b> ${fehlt.slice(0,2).map(kurz).join(", ")}.`:""].filter(Boolean).join(" ");
+  const bau=(ok,t)=>`<li class="${ok?"ok":""}">${t}</li>`, R=E.R;
+  return `${awKopf(awEssayUrteil(E,rub,art),awAnteil(E),awPkte(E),awMaxP(E.x,k),art==="gl"?"Schritten":"Punkten",satz,rub?"es zählen die vier Kriterien":"")}
+  ${E.F.length?`<section class="block"><h3>Das stimmt so nicht oder nur halb</h3>${awFRows(E)}</section>`:""}
+  <section class="block"><h3>${art==="gl"?"Deine Schritte am Vorschlag":"Erwartungshorizont"}</h3>${k.map((t,j)=>{ const r=E.P[j], i=R.it[j]||{found:[],miss:[]}, u=r===2?"ok":r===1?"teil":"nein"; const f=i.found.length&&r?`<p class="aw-n">Erkannt: ${i.found.map(esc).join(", ")}</p>`:"", m=i.miss.length&&r<2&&E.n>=8?`<p class="aw-n">Es fehlt: ${i.miss.map(esc).join(", ")}</p>`:""; return awZeile(r?u:"leer",j,inl(t),E.man&&E.man[j]!==undefined?`<p class="aw-n">Von dir geändert</p>`:i.hint&&art!=="gl"?`<p class="aw-n">${i.hint[0].toUpperCase()+i.hint.slice(1)}</p>`:f+m); }).join("")}</section>
+  ${art!=="gl"&&awLang(E.x)&&E.n>=8?`<section class="block ckbox"><h3>Aufbau</h3><ul class="ckl">${isSE(E.x)?bau(R.n>=SE_WORDS*.8&&R.n<=SE_WORDS*1.4,`${R.n} Wörter, Ziel etwa ${SE_WORDS}`):bau(R.n>=AW_ZIEL,`${R.n} Wörter`)}${bau(R.abs>=4,R.abs===1?"1 Absatz, besser je Gedanke einer":`${R.abs} Absätze`)}${bau(R.gegen,R.gegen?"Gegenargument erkannt":"Kein Gegenargument erkannt")}${bau(R.bsp,R.bsp?"Beispiel erkannt":"Kein Beispiel erkannt")}${bau(R.fazit,R.fazit?"Urteil am Schluss":"Kein Urteil am Schluss erkannt")}</ul></section>`:""}
+  ${awFixHTML(E.fix)}`; }
+/* Antippen eines Zeichens: nächste Wertung. Gibt es einen Stapel, landet die Stelle dort, damit Claude die Auswertung verbessert */
+const awWechsel=u=>u==="ok"?"teil":u==="teil"?"nein":"ok";
+const awMelden=(id,x,stelle,zurueck)=>{ if(typeof stapelAuto==="function") stapelAuto(id,x,stelle,zurueck); };
+const AW_HINWEIS=`<p class="small muted aw-hin">Die App urteilt nach Karten, Lektionen und Musteressay, ohne KI. Liegt sie daneben, tippe auf das Zeichen vor dem Punkt.</p>`;
+/* Antippen eines Zeichens am Erwartungshorizont ändert die Wertung */
+function awEssayBind(R,x,after){ document.querySelectorAll("[data-aw]").forEach(b=>b.onclick=()=>{ const j=+b.dataset.aw, alt=R.P[j]; R.man=R.man||{}; R.app=R.app||{}; if(!(j in R.app)) R.app[j]=alt; R.P[j]=alt===2?1:alt===1?0:2; R.man[j]=R.P[j]; const W=["nicht erfüllt","teilweise","erfüllt"];
+    awMelden(x.id,`Essay: ${x.short||x.q.replace(/<[^>]+>/g,"").slice(0,90)}`,`Punkt „${R.y.k[j].replace(/<[^>]+>/g,"")}“, App: ${W[R.app[j]]}. Talib: ${W[R.P[j]]}.`,R.P[j]===R.app[j]); if(R.P[j]===R.app[j]) delete R.man[j]; after(); }); }
+
+/* ================= Alles aufschreiben (freies Abrufen, wortgleich in Politik I, BiWi II und Wirtschaft II) =================
+   Forschung: Freies Abrufen mit anschließender Rückmeldung gehört zu den wirksamsten Formen des Abrufübens
+   (Rowland 2014, g ≈ 0,8). Kurze Texte aus dem Gedächtnis bringen so viel wie lange Texte mit offenem Buch
+   (Studie „Two routes to the same place“: quick closed-book essays). Genau das verlangt der Essay.
+   Ablauf (seit 01.01.2027): Die Uhr startet mit dem ersten Buchstaben. Ist die Zeit um, ist das Feld zu und die App wertet sofort aus
+   (auswertung.js): jede Aussage einzeln, Verschriebenes, fehlende Themen, Gesamturteil. Kein Abhaken mehr.
+   Der laufende Text liegt nur auf diesem Gerät (KEY-lauf), damit er nach einem Neustart nicht weg ist.
+   Ergebnis in state.dump[n] = {p, max, t, w, k, u, x} (p in halben Punkten je Thema, k = Versuche, u = Urteil, x = Text). */
+/* Zeit nach Umfang: etwa eine halbe Minute je Thema, 5 bis 10 Minuten */
+const dumpMin=n=>Math.min(10,Math.max(5,Math.ceil((LESSONS[n]||[]).reduce((a,_,i)=>a+awSoll(n,i),0)/2)));
+const dumpReady=()=>courseChs().filter(ch=>(LESSONS[ch.n]||[]).some(x=>lessonState(x.id)));
+function pickDump(){ const R=dumpReady(), d=state.dump||{}; return R.slice().sort((a,b)=>((d[a.n]||{}).t||0)-((d[b.n]||{}).t||0))[0]; }
+const DUMP_LAUF=KEY+"-lauf";
+function openDump(n){ let l=null; try{ l=JSON.parse(lsGet(DUMP_LAUF)||"null"); }catch(e){} if(l&&(Date.now()-l.t0>864e5||!chOf(l.n))) l=null;
+  if(l&&(!n||n===l.n)&&chOf(l.n).c===state.course){ cur.dp={n:l.n, phase:"write", t0:l.t0, text:l.text}; go("dump"); return; }
+  const ch=n?chOf(n):pickDump(); cur.dp={n:ch&&ch.n, phase:"write", t0:0, text:""}; go("dump"); }
+let dumpTimer=null;
+function renderDump(){
+  clearInterval(dumpTimer);
+  const D=cur.dp, n=D.n, ch=n&&chOf(n), back=sess?"Heute":"Üben", backFn=()=>go(sess?"home":"practice");
+  if(!ch){ $("#app").innerHTML=`${backTo(back)}<h1>Alles aufschreiben</h1><div class="block"><p class="muted" style="margin:0">Lies zuerst eine Lektion. Dann kannst du hier aufschreiben, was hängen geblieben ist.</p></div>`; bindCrumb(backFn); return; }
+  const min=dumpMin(n), last=(state.dump||{})[n], left=()=>D.t0?D.t0+min*60000-Date.now():min*60000;
+  const head=z=>`${backTo(back)}<p class="eyebrow">Alles aufschreiben · ${ch.c?COURSES[ch.c].short+" · ":""}${chLabel(n)}${z}</p>
+    <h1>${ch.title}</h1>`;
+  const fertig=um=>{ if(D.phase!=="write") return; clearInterval(dumpTimer); D.phase="check"; D.um=!!um; D.used=D.t0?Math.min(Date.now()-D.t0,min*60000):0; lsDel(DUMP_LAUF);
+    const ta=$("#dt"); if(ta){ ta.disabled=true; } $("#app").classList.add("aw-wart"); awWoerter().then(()=>{ $("#app").classList.remove("aw-wart"); D.R=awDump(n,D.text); dumpSichern(D); if(view==="dump"){ renderDump(); window.scrollTo(0,0); } }); };
+  if(D.phase==="write"){
+    if(D.t0&&left()<=0){ fertig(true); return; }
+    awWoerter();
+    const others=dumpReady().filter(c=>c.n!==n);
+    $("#app").innerHTML=`${head(last?` · zuletzt ${awZahl(last.p)} von ${last.max}`:"")}
+      <div class="block"><p class="small" style="margin:0"><b>Auftrag:</b> Schreib alles auf, was du zu ${AW_EINH} noch weißt: Begriffe, Namen, Modelle, Zusammenhänge. Je Gedanke eine Zeile, Stichworte reichen. Nicht nachschauen.</p>
+        <p class="small muted" style="margin:6px 0 0">Die Uhr startet, wenn du losschreibst. Nach ${min} Minuten ist Schluss und die App wertet aus.</p></div>
+      <div class="etop"><span class="small muted">${min} Minuten</span><span class="clock" id="dtime">${mmss(left())}</span></div>
+      <div class="essay"><textarea id="dt" style="min-height:14rem" placeholder="Alles, was dir einfällt …">${esc(D.text)}</textarea><p class="wc" id="dwc">${wordCount(D.text)} Wörter</p></div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="dDone">Fertig, auswerten</button>${others.length&&!D.t0?`<button class="btn ghost" id="dOther">${AW_ANDER}</button>`:""}</div>`;
+    const ta=$("#dt"); if(typeof attachDictation==="function") attachDictation(ta);
+    const uhr=()=>{ clearInterval(dumpTimer); dumpTimer=setInterval(()=>{ const c=$("#dtime"); if(!c||view!=="dump"){ clearInterval(dumpTimer); return; } const l=left(); c.textContent=mmss(l); c.classList.toggle("knapp",l<30000); if(l<=0) fertig(true); },250); };
+    ta.oninput=e=>{ if(D.phase!=="write") return; if(D.t0&&left()<=0){ fertig(true); return; } D.text=e.target.value; if(!D.t0&&D.text.trim()){ D.t0=Date.now(); const o=$("#dOther"); if(o) o.remove(); uhr(); } $("#dwc").textContent=wordCount(D.text)+" Wörter"; lsSet(DUMP_LAUF,JSON.stringify({n,t0:D.t0||Date.now(),text:D.text})); };
+    $("#dDone").onclick=()=>fertig(false);
+    if($("#dOther")) $("#dOther").onclick=()=>{ const o=others.sort((a,b)=>(((state.dump||{})[a.n]||{}).t||0)-(((state.dump||{})[b.n]||{}).t||0))[0]; openDump(o.n); };
+    if(D.t0) uhr();
+  } else {
+    const R=D.R; if(!R) return; const leer=!R.A.length, p=awSumme(R), q=p/R.P.length, M=awReihe(R), L=LESSONS[n], minu=Math.max(1,Math.round((D.used||0)/60000));
+    const sitzt=R.P.map((x,i)=>[i,x]).filter(([,x])=>x===2).map(([i])=>L[i].t), satz=[sitzt.length?`<b>Sitzt:</b> ${sitzt.slice(0,3).map(t=>"„"+t+"“").join(", ")}.`:"", M.length?`<b>Als Nächstes:</b> ${M.slice(0,2).map(i=>"„"+L[i].t+"“").join(", ")}.`:"Alle Themen waren dabei."].filter(Boolean).join(" ");
+    const thema=i=>`<button class="titem aw-m" data-li="${i}"><span class="t">${L[i].t}</span><span class="d">${inl(awKern(n,i))}</span></button>`, halb=R.P.map((x,i)=>[i,x]).filter(([,x])=>x===1).map(([i])=>i);
+    $("#app").innerHTML=`${head(leer?"":` · ${R.w} Wörter in ${minu===1?"1 Minute":minu+" Minuten"}${D.um?", Zeit um":""}`)}
+      ${leer?`<div class="block"><p style="margin:0">Du hast nichts aufgeschrieben, darum gibt es nichts auszuwerten. Unten steht, worum es in ${AW_EINH} geht.</p></div>`:awKopf(awUrteil(q),q,p,R.P.length,"Themen",satz)}
+      ${leer?"":`<section class="block"><h3>Deine Aussagen</h3>${R.A.map((s,i)=>{ const v=R.A[i-1], th=x=>x&&x.li.length&&(x.man||x.u)!=="nein"?x.li[0][0]:-1; return awSatzHTML(s,i,n,th(s)>=0&&th(s)===th(v)); }).join("")}</section>${awFixHTML(R.fix)}`}
+      ${M.length?`<section class="block"><h3>${leer?"Die Themen":"Das fehlte noch"}</h3><div class="tlist">${M.slice(0,4).map(thema).join("")}</div>${M.length>4?`<details class="tief"><summary><span class="tt">Weitere ${M.length-4} Themen</span></summary><div class="tlist">${M.slice(4).map(thema).join("")}</div></details>`:""}</section>`:""}
+      ${halb.length&&!leer?`<section class="block"><h3>Angerissen, da geht mehr</h3><div class="tlist">${halb.map(thema).join("")}</div></section>`:""}
+      <div class="row" style="margin-bottom:6px">${sess?(leer?"":sessBtn()):`<button class="btn" id="dAus">Fertig</button>`}<button class="btn ghost" id="dNeu">Noch einmal schreiben</button></div>
+      ${leer?"":`<button class="qlink" id="dCl">Für Claude kopieren</button><div id="dCopy"></div><p class="small muted aw-hin">Die App urteilt nach den Karten und Lektionen, ohne KI. Liegt sie daneben, tippe auf das Zeichen vor der Aussage.</p>`}`;
+    document.querySelectorAll("[data-li]").forEach(b=>b.onclick=()=>showLessonSheet({n,i:+b.dataset.li}));
+    document.querySelectorAll("[data-aw]").forEach(b=>b.onclick=()=>{ const s=R.A[+b.dataset.aw]; s.man=awWechsel(s.man||s.u); const gl=s.man===s.u; awMelden("dump-"+n,`${chLabel(n)}: „${s.t}“`,`App: ${AW_WORT[s.u]}${s.note?" ("+s.note+")":""}. Talib: ${AW_WORT[s.man]}.`,gl); if(gl) delete s.man; awPunkte(R); dumpSichern(D); const y=window.scrollY; renderDump(); window.scrollTo(0,y); });
+    if($("#dAus")) $("#dAus").onclick=backFn;
+    $("#dNeu").onclick=()=>{ cur.dp={n, phase:"write", t0:0, text:""}; renderDump(); window.scrollTo(0,0); };
+    if($("#dCl")) $("#dCl").onclick=()=>copyForClaude(awClaudeText(R,D.text),"#dCopy");
+  }
+  bindCrumb(backFn);
+}
+/* Ergebnis speichern: von selbst, sobald ausgewertet ist; Änderungen von Hand überschreiben denselben Versuch */
+function dumpSichern(D){ const R=D.R; if(!R||!R.A.length) return; state.dump=state.dump||{}; const h=state.dump[D.n]||{k:0}, p=awSumme(R);
+  state.dump[D.n]={p,max:R.P.length,t:Date.now(),w:R.w,k:D.saved?h.k:h.k+1,u:awUrteil(p/R.P.length).k,x:D.text.slice(0,4000)}; if(!D.saved){ D.saved=true; logDay(); } save(); }
 
 /* ================= Aufgabe ================= */
 function startTask(t,mix){
@@ -5459,6 +5986,104 @@ window.addEventListener("scroll",abbrClose,{passive:true});
 (function(){ const app=document.getElementById("app"); if(!app) return; let q=0;
   new MutationObserver(()=>{ if(q) return; q=requestAnimationFrame(()=>{ q=0; abbrMark(app); }); }).observe(app,{childList:true,subtree:true}); abbrMark(app); })();
 
+/* ================= Merken: was von dieser App abhängt (02.01.2027) =================
+   stapel.js ist in allen vier Apps wortgleich. Hier stehen die erledigten Stellen und die Frage „Wo bin ich gerade?“. */
+const STAPEL_OK={
+ /* "karte:c1-04":["2027-01-05","Karte geteilt, Beispiel ergänzt"] */
+};
+/* Wo bin ich gerade? */
+function stapelHier(){
+  const mach=spMach, sh=document.querySelector(".sheet .lsheet");
+  if(sh){ const t=sh.querySelector("h2").textContent, L=Object.entries(LESSONS).flatMap(([n,l])=>l.map(x=>({n:+n,x}))).find(o=>spTxt(o.x.t)===spTxt(t)); if(L) return mach("lektion",L.x.id,`${chLabel(L.n)}: ${spTxt(t)}`,""); }
+  if(view==="cards"&&cur.deck&&cur.deck[cur.ci]){ const c=cur.deck[cur.ci]; return mach("karte",c.id,spKurz(c.f,140),cur.flip?"Rückseite":"Vorderseite"); }
+  if(view==="recall"&&cur.rq&&cur.rq.list[cur.rq.i]){ const q=cur.rq.list[cur.rq.i]; return mach("frage",q.id,`${chLabel(q.n)}: ${spKurz(q.c.q,140)}`,cur.rq.ans===undefined?"":`gewählt: ${cur.rq.ans<0?"weiß ich nicht":spKurz(q.c.o[cur.rq.ans],80)}`); }
+  if(view==="who"&&cur.wh&&cur.wh.list[cur.wh.i]){ const w=cur.wh.list[cur.wh.i].x; return mach("frage",w.id,`Wer sagt das?: ${spKurz(w.t,140)}`,""); }
+  if(view==="lesson"&&LESSONS[cur.ch]&&LESSONS[cur.ch][cur.li]){ const x=LESSONS[cur.ch][cur.li], a=spAbschnitt($("#app")), da=a&&spTxt(x.t)!==a; return mach("lektion",x.id,`${chLabel(cur.ch)}: ${spTxt(x.t)}`,da?`Abschnitt „${a}“`:"",da?a:""); }
+  if(view==="kurz"&&cur.kz) return mach("aufgabe",cur.kz.id,spKurz(cur.kz.q,140),cur.kzph==="schreiben"?"Aufgabe":"Auswertung");
+  if(view==="graph"&&GRAPHS[cur.ch]&&GRAPHS[cur.ch][cur.gi]){ const g=GRAPHS[cur.ch][cur.gi]; return mach("aufgabe",g.id,`Grafik: ${spKurz(g.t||g.task||"",140)}`,""); }
+  if(view==="dump"&&cur.dp&&cur.dp.n) return mach(cur.dp.phase==="check"?"wertung":"seite","dump-"+cur.dp.n,`Alles aufschreiben, ${chLabel(cur.dp.n)}`,cur.dp.phase==="check"?"ganze Auswertung":"Schreibfeld");
+  if(view==="chapter"&&cur.ch) return mach("sitzung",String(cur.ch),`${chLabel(cur.ch)}: ${chOf(cur.ch).title}`,spBei());
+  if(view==="essay"&&ESSAYS[cur.ch]&&ESSAYS[cur.ch][cur.ei]) return mach("essay",ESSAYS[cur.ch][cur.ei].id,spKurz(ESSAYS[cur.ch][cur.ei].q,140),spBei());
+  if(view==="task"&&task) return mach("aufgabe","task-"+task.t,`Rechenaufgabe: ${TYPES[task.t].name}`,task.data.q?spKurz(task.data.q,160):"");
+  return spSeite(view,{home:"Lernpfad",practice:"Üben",stats:"Statistik",exam:"Probeklausur",calc:"Rechenaufgaben",task:"Rechenaufgabe",sym:"Symbole und Formeln"});
+}
+
+/* ================= Merken: Stapel für „Prüf den Stapel“ (01.01.2027, wortgleich in allen vier Apps) =================
+   Ein Lesezeichen auf jeder Seite, immer am selben Platz: unten neben „Aa“, beim Lernen oben rechts in der Leiste.
+   Ein Tipp (am Laptop die Taste M) merkt sich die Stelle, auf der man gerade ist: Karte, Frage, Lektion mit Abschnitt, Essay, Auswertung, Seite.
+   Ist Text markiert, gehört der markierte Satz dazu. Danach kann man in einem kleinen Zettel einen Grund antippen oder etwas dazuschreiben, muss aber nicht.
+   Gespeichert in state.stapel[schlüssel] = {t Zeit, art, id, x Titel, s Stelle, g [Gründe], n Notiz, v Ansicht}; gelöscht = {t, weg:1}, damit der
+   Geräte-Abgleich das Löschen mitnimmt. Claude liest den Stapel aus fortschritt.json (Zweig fortschritt, nur lesen).
+   Was von der App abhängt (stapelHier: wo bin ich gerade?) und STAPEL_OK stehen in stapel_app.js.
+   Erledigt: Claude trägt den Schlüssel in STAPEL_OK ein, mit Datum und einem Satz, was sich geändert hat. Ältere Einträge mit diesem Schlüssel
+   wandern dann in der App unter „Erledigt“. Der Zweig fortschritt wird dafür nie beschrieben. */
+const SP_GRUND={falsch:"Falsch",schwer:"Zu kompliziert",unklar:"Unklar",duenn:"Zu wenig",unnoetig:"Überflüssig",ansicht:"Ansicht"};
+const SP_ART={karte:"Karte",frage:"Frage",lektion:"Lektion",essay:"Essay",aufgabe:"Aufgabe",wertung:"Auswertung",sitzung:"Sitzung",seite:"Seite"};
+const spTxt=h=>awPlain(h).replace(/\s+/g," ").trim();
+const spKurz=(t,n)=>{ t=spTxt(t); return t.length>n?t.slice(0,t.lastIndexOf(" ",n))+" …":t; };
+const spSlug=t=>ckNorm(t).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);
+/* Zuletzt markierter Text: Beim Tippen auf das Lesezeichen verliert der Browser die Markierung manchmal schon vorher */
+let spSel={t:"",z:0};
+document.addEventListener("selectionchange",()=>{ const s=getSelection(), a=s&&s.anchorNode&&(s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement); const t=s?String(s).trim():""; if(t.length>2&&a&&a.closest("#app,.sheet")) spSel={t:t.replace(/\s+/g," ").slice(0,300),z:Date.now()}; });
+const spMark=()=>{ const s=String(getSelection()||"").trim(); return (s.length>2||Date.now()-spSel.z<1500)?spSel.t:""; };
+/* Abschnitt, der gerade oben auf dem Bildschirm steht */
+function spAbschnitt(root){ const H=[...root.querySelectorAll("h2,h3,.merkt,.tief>summary .tt")].filter(h=>h.offsetParent); let b=null; H.forEach(h=>{ if(h.getBoundingClientRect().top<window.innerHeight*.45) b=h; }); return b?spKurz(b.textContent,80):""; }
+/* Eintrag bauen. Ist Text markiert, gehört er zur Stelle */
+function spMach(art,id,x,s,extra){ const m=spMark(); return {key:art+":"+id+(m?"#"+spSlug(m):extra?"#"+spSlug(extra):""),art,id,x,s:m?`Markiert: „${m}“`:s||""}; }
+const spBei=()=>{ const a=spAbschnitt($("#app")); return a?`bei „${a}“`:""; };
+const spSeite=(v,N)=>{ const a=spAbschnitt($("#app")); return spMach("seite",v,N[v]||"Seite",a?`bei „${a}“`:"",a); };
+const spOk=(k,e)=>{ const o=STAPEL_OK[k]; return o&&e.t<new Date(o[0]+"T23:59:59").getTime()?o:null; };
+const spDa=k=>{ const e=(state.stapel||{})[k]; return e&&!e.weg&&!spOk(k,e)?e:null; };
+const stapelListe=()=>Object.entries(state.stapel||{}).filter(([k,e])=>spDa(k)&&(typeof spSicht!=="function"||spSicht(e))).sort((a,b)=>b[1].t-a[1].t);
+function spSetzen(k,e){ state.stapel[k]=Object.assign(e,{t:Date.now()}); save(); spKnopf(); }
+/* Antippen: merken bzw. Zettel der schon gemerkten Stelle öffnen */
+function stapelTipp(){ if(document.getElementById("spz")){ spZu(); return; } const h=stapelHier(), da=spDa(h.key); if(!da) spSetzen(h.key,Object.assign({art:h.art,id:h.id,x:h.x,s:h.s,g:[],n:"",v:view},h.c?{c:h.c}:{})); spSel.z=0; spZettel(h.key,!da); }
+/* Von der Auswertung: geänderte Wertung still mitnehmen */
+let spGesagt=false;
+function stapelAuto(id,x,s,zurueck){ const k="wertung:"+id+"#"+spSlug(x+" "+s.replace(/Talib:.*$/,"")); if(zurueck){ if(spDa(k)) spSetzen(k,{weg:1}); return; } spSetzen(k,{art:"wertung",id,x:spKurz(x,160),s:s.slice(0,300),g:["falsch"],n:"",v:view}); toast(spGesagt?"Geändert":"Geändert und für Claude gemerkt"); spGesagt=true; }
+let spTimer=null;
+function spZu(){ clearTimeout(spTimer); const z=document.getElementById("spz"); if(z) z.remove(); document.querySelectorAll(".mk").forEach(b=>b.setAttribute("aria-expanded","false")); }
+function spZettel(k,neu){
+  spZu(); const e=spDa(k); if(!e) return; const z=document.createElement("div"); z.id="spz"; z.setAttribute("role","dialog"); z.setAttribute("aria-label","Gemerkt");
+  const bau=()=>{ z.innerHTML=`<div class="spk"><b>${neu?"Gemerkt":"Schon gemerkt"}</b><span>${esc(SP_ART[e.art]||"")}${e.s?" · "+esc(spKurz(e.s,70)):""}</span></div>
+    <div class="spg" role="group" aria-label="Warum?">${Object.entries(SP_GRUND).map(([g,l])=>`<button data-g="${g}" aria-pressed="${(e.g||[]).includes(g)}">${l}</button>`).join("")}</div>
+    <input id="spn" type="text" maxlength="300" placeholder="Notiz (muss nicht)" aria-label="Notiz" value="${esc(e.n||"")}"><div class="spf"><button id="spw">${neu?"Rückgängig":"Entfernen"}</button><button id="spo">Fertig</button></div>`;
+    z.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ const g=b.dataset.g, i=(e.g=e.g||[]).indexOf(g); if(i<0) e.g.push(g); else e.g.splice(i,1); b.setAttribute("aria-pressed",i<0); spSetzen(k,e); bleib(8000); });
+    const n=z.querySelector("#spn"); n.oninput=()=>{ e.n=n.value; clearTimeout(spTimer); clearTimeout(n._t); n._t=setTimeout(()=>spSetzen(k,e),500); }; n.onfocus=()=>clearTimeout(spTimer); n.onkeydown=x=>{ if(x.key==="Enter"){ e.n=n.value; spSetzen(k,e); spZu(); } };
+    z.querySelector("#spw").onclick=()=>{ spSetzen(k,{weg:1}); spZu(); toast("Nicht mehr gemerkt"); if(view==="stats") renderStats(); };
+    z.querySelector("#spo").onclick=()=>{ e.n=n.value; spSetzen(k,e); spZu(); if(view==="stats") renderStats(); }; };
+  const bleib=ms=>{ clearTimeout(spTimer); spTimer=setTimeout(spZu,ms); };
+  ["pointerdown","pointerup","click"].forEach(t=>z.addEventListener(t,x=>x.stopPropagation())); z.addEventListener("keydown",x=>{ x.stopPropagation(); if(x.key==="Escape") spZu(); });
+  bau(); document.body.appendChild(z); document.querySelectorAll(".mk").forEach(b=>b.setAttribute("aria-expanded","true")); if(neu) bleib(7000);
+}
+/* Der Knopf: einmal unten neben „Aa“, einmal in jeder Lernleiste */
+const SP_SVG=`<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4.6c0-.6.5-1.100 1.100-1.100h8.800c.6 0 1.100.5 1.100 1.100v15.400L12 15.900 6.500 20z"/></svg>`;
+function spNeu(cls){ const b=document.createElement("button"); b.type="button"; b.className="mk "+(cls||""); b.title="Merken (Taste M)"; b.innerHTML=SP_SVG; b.onpointerdown=e=>{ e.stopPropagation(); e.preventDefault(); }; b.onclick=e=>{ e.stopPropagation(); stapelTipp(); }; return b; }
+function spKnopf(){ let on=false; try{ on=!!spDa(stapelHier().key); }catch(e){} document.querySelectorAll(".mk").forEach(b=>{ b.classList.toggle("on",on); b.setAttribute("aria-label",on?"Gemerkt, Zettel öffnen":"Diese Stelle merken"); }); }
+(function(){
+  const u=document.createElement("div"); u.id="merk"; u.appendChild(spNeu()); document.body.insertBefore(u,document.getElementById("zoom"));
+  const rein=()=>{ const f=document.querySelector("#focusbar .fbin"), s=document.querySelector("#sessbar .sbin"); if(f&&!f.querySelector(".mk")) f.appendChild(spNeu("mkl")); if(s&&!s.querySelector(".mk")) s.insertBefore(spNeu("mkl"),s.querySelector("#sbNext")); };
+  let tick=0; const spaeter=()=>{ if(tick) return; tick=requestAnimationFrame(()=>{ tick=0; rein(); spKnopf(); }); };
+  new MutationObserver(spaeter).observe(document.getElementById("app"),{childList:true}); new MutationObserver(spaeter).observe(document.getElementById("sessbar"),{childList:true});
+  /* Nach dem Zeichnen der Lernleiste (status.js) */
+  const fb=new MutationObserver(spaeter), warte=()=>{ const f=document.getElementById("focusbar"); if(f) fb.observe(f,{childList:true}); else requestAnimationFrame(warte); }; warte();
+  let roll=0; window.addEventListener("scroll",()=>{ if(!["lesson","lekt"].includes(view)||roll) return; roll=setTimeout(()=>{ roll=0; spKnopf(); },250); },{passive:true});
+  /* Anderswo tippen schließt den Zettel */
+  document.addEventListener("pointerdown",e=>{ if(document.getElementById("spz")&&!e.target.closest("#spz,.mk")){ spZu(); e.stopPropagation(); window.__noClick=Date.now(); } },true);
+  document.addEventListener("keydown",e=>{ if((e.key==="m"||e.key==="M")&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!(e.target.closest&&e.target.closest("textarea,input,select"))){ e.preventDefault(); stapelTipp(); } });
+})();
+/* Statistik: der Stapel und was Claude daraus gemacht hat */
+const stapelText=L=>`Prüf den Stapel (${APP.name}, ${L.length} ${L.length===1?"Stelle":"Stellen"}).\n\n${L.map(([k,e],i)=>`${i+1}. ${SP_ART[e.art]||e.art} [${k}]: ${e.x}${e.s?"\n   Stelle: "+e.s:""}${(e.g||[]).length?"\n   Grund: "+e.g.map(g=>SP_GRUND[g]||g).join(", "):""}${e.n?"\n   Notiz: "+e.n:""}`).join("\n")}\n\nLies die Regel „Prüf den Stapel“ in der CLAUDE.md, behebe die Stellen und such nach ähnlichen Fällen.`;
+function stapelBlock(){
+  const L=stapelListe(), OK=Object.entries(state.stapel||{}).filter(([k,e])=>!e.weg&&spOk(k,e)&&(typeof spSicht!=="function"||spSicht(e))).map(([k,e])=>[k,e,spOk(k,e)]).sort((a,b)=>a[2][0]<b[2][0]?1:-1).slice(0,12);
+  return `<div class="block" id="stapel"><h3>Stapel für Claude</h3>${L.length?`<p class="small muted" style="margin:0 0 4px">Schreib im Projekt „Prüf den Stapel“.${ghToken?"":" Dieses Gerät ist nicht verbunden, darum bitte kopieren und mitschicken."}</p>
+    <div class="tlist">${L.map(([k,e])=>`<button class="titem" data-sp="${esc(k)}"><span class="t">${esc(e.x)}</span><span class="d">${[SP_ART[e.art],e.s,(e.g||[]).map(g=>SP_GRUND[g]).filter(Boolean).join(", "),e.n].filter(Boolean).map(esc).join(" · ")}</span></button>`).join("")}</div>
+    <div class="row" style="margin-top:10px"><button class="btn ghost small" id="spCopy">Stapel kopieren</button></div><div id="spBox"></div>`
+    :`<p class="small muted" style="margin:0">Noch leer. Das Lesezeichen merkt sich jede Stelle, an der etwas falsch, unklar oder zu kompliziert ist.</p>`}
+    ${OK.length?`<details class="tief" style="margin-top:12px"><summary><span class="tt">Erledigt</span><span class="ta">${OK.length}</span></summary><div class="tlist">${OK.map(([,e,o])=>`<div class="titem"><span class="t">${esc(e.x)}</span><span class="d">${esc(o[1])}</span></div>`).join("")}</div></details>`:""}</div>`;
+}
+function bindStapel(){ document.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>spZettel(b.dataset.sp,false)); if($("#spCopy")) $("#spCopy").onclick=()=>copyForClaude(stapelText(stapelListe()),"#spBox"); }
+
 
 /* Start: erst sofort zeigen, dann mit den anderen Geräten abgleichen */
 /* Zoom gilt pro Gerät (nicht synchronisiert) */
@@ -5473,7 +6098,7 @@ window.addEventListener("scroll",abbrClose,{passive:true});
 })();
 initToken();
 render();
-syncFromRemote().then(changed=>{ if(["schluessel","abgelaufen"].includes(syncStatus)) toast("Geräte-Abgleich klappt nicht. Mehr dazu unter Statistik."); if(changed&&!["task","essay","graph","lesson","cards"].includes(view)) render(); });
+syncFromRemote().then(changed=>{ if(["schluessel","abgelaufen"].includes(syncStatus)) toast("Geräte-Abgleich klappt nicht. Mehr dazu unter Statistik."); if(changed&&!["task","essay","graph","lesson","cards","dump","exam","kurz","recall","who"].includes(view)) render(); });
 
 /* Offline-Modus: App-Dateien im Gerät zwischenspeichern (sw.js). Der Lernstand liegt sowieso im Gerät. */
 if("serviceWorker" in navigator){ window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js").catch(()=>{})); }
@@ -5484,7 +6109,7 @@ if("serviceWorker" in navigator){ window.addEventListener("load", ()=>navigator.
    Beim Start lädt die App eine neue Version sofort. Beim Zurückkehren nur, wenn gerade nichts läuft;
    mitten in Karten, Aufgaben oder Probeklausur erscheint stattdessen ein Hinweis zum Antippen. Der Lernstand liegt im Gerät und wird vorher abgeglichen. */
 (function(){
-  var V="cf3286735e9c", BUSY=["task","exam","essay","graph","kurz","lesson","cards","kreuz","recall","who","outline"];
+  var V="19572de6e2af", BUSY=["task","exam","essay","graph","kurz","lesson","cards","kreuz","recall","who","outline","dump"];
   function busy(){ try{ return BUSY.indexOf(view)>=0; }catch(e){ return false; } }
   function syncing(){ try{ return !!(pushTimer||pushing); }catch(e){ return false; } }
   function reload(t){ try{ sessionStorage.setItem("upd-"+t,"1"); }catch(e){} location.replace(location.pathname+"?v="+t+location.hash); }

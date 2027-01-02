@@ -5,11 +5,10 @@
 const PDF_SETS={mk:{all:"Wirtschaft-II_Alle-Kapitel.pdf", pauk:"Wirtschaft-II_Alle-Paukzettel.pdf", plural:"Alle Kapitel", lab:c=>"Kapitel "+c.n, kopf:"Wirtschaft II · Makroökonomik (Bank)", titel:"Makroökonomik", zusatz:"Lernstoff für die Klausur aus Folien, Skript, Aufgabenblättern und Altklausuren.", erg:"Als „Ergänzung“ Markiertes steht nicht so in Skript und Folien."}};
 const pdfSet=()=>Object.assign({ns:CHAPTERS.filter(c=>LESSONS[c.n]).map(c=>c.n)},PDF_SETS.mk);
 const pdfName=n=>`Wirtschaft-II_${String(n).padStart(2,"0")}_${umlFrei(CHAPTERS.find(c=>c.n===n).title)}.pdf`;
+/* Podcast-Auftrag für die Audio-Zusammenfassung (02.01.2027, Muster W&G I): zum Hören beim Spazieren, unter 500 Zeichen */
 function nlmText(n){
-  const c=n&&CHAPTERS.find(x=>x.n===n), d=new Date(examDateTs()), z=x=>String(x).padStart(2,"0");
-  return `Ich studiere Lehramt und schreibe am ${z(d.getDate())}.${z(d.getMonth()+1)}.${d.getFullYear()} die Makroklausur (Wirtschaft II): Kurzfragen, Rechnen, Grafik, Essay. `+
-    (c?`Behandle nur das Kapitel „${c.title}“. `:"")+
-    `Erkläre auf Deutsch, einfach und mit Alltagsbeispielen. Sprich Formeln in Worten aus und sag, was sie bedeuten. Stelle die Denkschulen gegenüber und nenne ihre Vertreter. Frag mich zwischendurch ab. Nutze nur die Quelle.`;
+  const c=n&&CHAPTERS.find(x=>x.n===n);
+  return `Erstellt einen Podcast auf Deutsch zum Zuhören beim Spazieren${c?`, nur zum Thema „${c.title}“`:""}. Ich studiere Lehramt und schreibe die Makroklausur: Kurzfragen, Rechnen, Grafik, Essay. Erklärt einfach, mit Alltagsbeispielen. Sprecht Formeln in Worten aus, beschreibt Kurven anschaulich und stellt Denkschulen gegenüber. Fragt mich ab und zu etwas und lasst kurz Zeit. Fasst am Ende die Kernpunkte zusammen. Nutzt nur die Quelle.`;
 }
 const umlFrei=s=>s.replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/Ä/g,"Ae").replace(/Ö/g,"Oe").replace(/Ü/g,"Ue").replace(/ß/g,"ss").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const lessonHTML=x=>{ let h=nb(x.html); if(typeof figSVG==="function") h=h.replace(/\{\{fig:(\w+)\}\}/g,(_,id)=>figSVG(id,true)); return h; };
@@ -18,12 +17,13 @@ const DL_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const exportList=n=>`<div class="tlist takeaway">
       ${PAUK[n]?`<button class="titem" id="xPauk"><span class="t">Paukzettel</span><span class="small muted">PDF, 1 Seite</span></button>`:""}
       <button class="titem" id="xPdf"><span class="t">Ausführlich</span><span class="small muted">PDF</span></button>
-      <button class="titem" id="xTxt"><span class="t">Auftrag für NotebookLM</span><span class="small muted">kopieren</span></button></div><div id="xBox"></div>`;
+      <button class="titem" id="xTxt"><span class="t">Podcast-Auftrag</span><span class="small muted">kopieren</span></button></div><div id="xBox"></div>
+      <p class="small muted">Für den Podcast: „Ausführlich“ in NotebookLM als Quelle hochladen, dann bei der Audio-Zusammenfassung unter „Anpassen“ den Auftrag einfügen.</p>`;
 const nlmList=()=>{ const S=pdfSet(), z=S.ns.filter(n=>PAUK[n]).length; return `<div class="tlist takeaway">
       ${z?`<button class="titem" id="xPaukAll"><span class="t">Alle Paukzettel</span><span class="small muted">PDF, ${z} Seiten</span></button>`:""}
       <button class="titem" id="xAll"><span class="t">Alles ausführlich</span><span class="small muted">PDF</span></button>
-      <button class="titem" id="xTxt"><span class="t">Auftrag für NotebookLM</span><span class="small muted">kopieren</span></button></div><div id="xBox"></div>
-      <p class="small muted">Für NotebookLM: erst „Alles ausführlich“ als Quelle hochladen. Dann den Auftrag einfügen, zum Beispiel bei der Audio-Zusammenfassung unter „Anpassen“.</p>
+      <button class="titem" id="xTxt"><span class="t">Podcast-Auftrag</span><span class="small muted">kopieren</span></button></div><div id="xBox"></div>
+      <p class="small muted">Für den Podcast: „Alles ausführlich“ in NotebookLM als Quelle hochladen, dann bei der Audio-Zusammenfassung unter „Anpassen“ den Auftrag einfügen. Ein Podcast je Kapitel geht tiefer als einer über alles.</p>
       <p class="small muted">${esc(nlmText(0))}</p>`; };
 function showExportSheet(n){
   const c=n?CHAPTERS.find(x=>x.n===n):{title:"Alles herunterladen"}, S=pdfSet(), from=document.activeElement, el=document.createElement("div"); el.className="sheet"; el.setAttribute("role","dialog"); el.setAttribute("aria-label",n?c.title+" mitnehmen":c.title);

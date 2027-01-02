@@ -151,7 +151,7 @@ function renderChapter(){
       ${SYMBOL_GROUPS.some(g=>[].concat(g.kap).includes(n))?`<button class="mode" id="mS"><span class="t">Symbole</span><span class="n">${SYMBOL_GROUPS.filter(g=>[].concat(g.kap).includes(n)).reduce((k,g)=>k+g.items.length,0)} Zeichen</span><span class="d">Erst die Zeichen sicher kennen, dann rechnet es sich leichter.</span></button>`:""}
       ${C.length?`<button class="mode" id="mC"><span class="t">Rechnen</span><span class="n">${nc}/${C.length} frei</span><span class="d">Vorgerechnet, geführt, dann frei.</span></button>`:""}
       ${G.length?`<button class="mode" id="mG"><span class="t">Grafiken</span><span class="n">${ng}/${G.length}</span><span class="d">Zeichnen, dann vergleichen.</span></button>`:""}
-      ${nl?`<button class="mode" id="mD"><span class="t">Alles aufschreiben</span><span class="n">${(state.dump||{})[n]?state.dump[n].p+"/"+state.dump[n].max:"neu"}</span><span class="d">5 Minuten aus dem Gedächtnis, dann abgleichen.</span></button>`:""}
+      ${nl?`<button class="mode" id="mD"><span class="t">Alles aufschreiben</span><span class="n">${(state.dump||{})[n]?awZahl(state.dump[n].p)+"/"+state.dump[n].max:"neu"}</span><span class="d">Aus dem Gedächtnis, die App wertet aus.</span></button>`:""}
       ${E.length?`<button class="mode" id="mE"><span class="t">Essay</span><span class="n">${ne}/${E.length}</span><span class="d">Teil III mit Erwartungshorizont.</span></button>`:""}
     </div></div>
     <div class="block"><h3>Lektionen</h3><div class="tlist">${L.map((x,i)=>{ const s=lessonState(x.id);
@@ -454,40 +454,29 @@ function renderGraph(){
 }
 
 /* ================= Essay ================= */
-function openEssay(n,i){ cur.ch=n; cur.ei=i; cur.eph="schreiben"; cur.echecks={}; cur.eprev=(state.essays||{})[ESSAYS[n][i].id]; go("essay"); }
+/* Seit 02.01.2027 wertet die App selbst aus (auswertung.js) und speichert das Ergebnis von selbst; Zeichen antippen ändert die Wertung */
+function openEssay(n,i){ cur.ch=n; cur.ei=i; cur.eph="schreiben"; cur.eE=null; cur.esaved=false; cur.eprev=(state.essays||{})[ESSAYS[n][i].id]; go("essay"); }
+function essaySichern(e){ const A=cur.eE; if(!A||A.n<8) return; state.essays=state.essays||{}; state.essays[e.id]={p:awPkte(A),max:e.pts,t:Date.now()}; if(!cur.esaved){ cur.esaved=true; logDay(); } save(); }
 function renderEssay(){
-  const n=cur.ch, E=ESSAYS[n], e=E[cur.ei], st=cur.eprev;
-  state.drafts=state.drafts||{}; const txt=state.drafts[e.id]||"";
-  const per=Math.round(e.pts/e.k.length*10)/10;
-  const pts=()=>Math.round(e.k.filter((_,j)=>cur.echecks[j]).length*per), R=ckRun(e,txt), an=R.n>=8;
+  const n=cur.ch, E=ESSAYS[n], e=E[cur.ei], st=cur.eprev, schreiben=cur.eph==="schreiben";
+  state.drafts=state.drafts||{}; const txt=state.drafts[e.id]||"", leer=!txt.trim(); if(!schreiben&&!cur.eE) cur.eE=awEssay(e,txt);
   $("#app").innerHTML=`${backTo("Kapitel "+n)}
     <p class="eyebrow">Kapitel ${n} · Essay ${cur.ei+1} von ${E.length} · ${e.pts} Punkte${e.klausur?" · "+e.klausur:""}</p>
-    <div class="block"><p style="margin:0"><b>${e.q}</b></p><p class="small muted" style="margin:8px 0 0">In der Klausur hast du dafür etwa 20 bis 25 Minuten. Gliedere: These klären, Perspektiven darstellen, abwägen, Fazit.</p></div>
-    <div class="essay">${cur.eph==="schreiben"?`
-      <label class="small muted" for="et">Deine Antwort (Tastatur oder Stift mit Handschrift-Eingabe)</label>
+    <div class="block"><p style="margin:0"><b>${e.q}</b></p>${schreiben?`<p class="small muted" style="margin:8px 0 0">In der Klausur hast du dafür etwa 20 bis 25 Minuten. Gliedere: These klären, Perspektiven darstellen, abwägen, Fazit.</p>`:""}</div>
+    ${schreiben?`<div class="essay"><label class="small muted" for="et">Deine Antwort (Tastatur oder Stift mit Handschrift-Eingabe)</label>
       <textarea id="et" style="margin-top:6px">${esc(txt)}</textarea>
-      <div class="row" style="margin-top:10px"><button class="btn" id="eDone">Fertig, Erwartungshorizont zeigen</button>${st?`<span class="small muted">Zuletzt: ${st.p} von ${e.pts} P.</span>`:""}</div>`:`
-      ${ckHead(R,0,true)}
-      <div class="block"><h3>Erwartungshorizont</h3><p class="small muted">Hake ab, was in deinem Text klar vorkommt. Jeder Punkt zählt etwa ${String(per).replace(".",",")} P.</p>
-        ${e.k.map((k,j)=>`<label class="check"><input type="checkbox" id="q${j}" ${cur.echecks[j]?"checked":""}><span>${k}${an?ckNote(R.it[j]):""}</span></label>`).join("")}
-        <p class="pts" id="ep">${pts()} von ${e.pts} Punkten</p>${st?`<p class="small muted" style="margin-top:-6px">Zuletzt: ${st.p} von ${st.max} P.</p>`:""}
-        <div class="row"><button class="btn" id="eSave">Ergebnis speichern</button><button class="btn ghost" id="eCl">Für Claude kopieren</button><button class="btn ghost" id="eEdit">Text überarbeiten</button></div>
-        <div id="eCopy"></div></div>
-      <div class="block"><h3>Deine Antwort</h3><p style="white-space:pre-wrap">${esc(txt)||'<span class="muted">Kein Text geschrieben.</span>'}</p></div>
-      <div class="block lesson"><h3>Musterlösung</h3>${e.m.split("\n\n").map(p=>`<p>${p}</p>`).join("")}</div>`}
-    </div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="eDone">Fertig, auswerten</button>${st?`<span class="small muted">Zuletzt: ${awZahl(st.p)} von ${e.pts} P.</span>`:""}</div></div>`:`
+      ${leer?`<div class="block"><p style="margin:0">Du hast nichts geschrieben, darum gibt es nichts auszuwerten. Lies die Musterlösung und versuch es danach noch einmal.</p></div>`:awEssayHTML(cur.eE)+`<div class="block"><h3>Deine Antwort</h3><p class="essaytext">${awText(txt)}</p></div>`}
+      <div class="row" style="margin-bottom:6px"><button class="btn" id="eEdit">${leer?"Losschreiben":"Text überarbeiten"}</button>${leer?"":`<button class="btn ghost" id="eCl">Für Claude kopieren</button>`}</div><div id="eCopy"></div>${leer?"":AW_HINWEIS}
+      <div class="block lesson"><h3>Musterlösung</h3>${e.m.split("\n\n").map(p=>`<p>${p}</p>`).join("")}</div>
+      ${sess?`<div class="row" style="margin-bottom:14px">${sessBtn()}</div>`:""}`}
     <div class="lnav">${cur.ei>0?`<button class="btn ghost" id="ep2">← Vorheriger</button>`:"<span></span>"}${cur.ei<E.length-1?`<button class="btn ghost" id="en">Nächster →</button>`:""}</div>`;
   bindCrumb(()=>go("chapter"));
-  const ta=$("#et"); if(ta){ let tm=null; ta.oninput=()=>{ state.drafts[e.id]=ta.value; clearTimeout(tm); tm=setTimeout(()=>save(),800); }; }
-  if($("#eDone")) $("#eDone").onclick=()=>{ if(ta) state.drafts[e.id]=ta.value; save(); cur.eph="bewerten"; cur.echecks=Object.assign({},cur.echecks,ckPre(e,state.drafts[e.id]||"")); renderEssay(); window.scrollTo(0,0); };
-  document.querySelectorAll(".check input").forEach(c=>c.onchange=()=>{ cur.echecks[+c.id.slice(1)]=c.checked; $("#ep").textContent=`${pts()} von ${e.pts} Punkten`; });
-  if($("#eSave")) $("#eSave").onclick=()=>{ state.essays=state.essays||{}; state.essays[e.id]={p:pts(),max:e.pts,t:Date.now()}; logDay(); save(); toast(`Gespeichert: ${pts()} von ${e.pts} Punkten`); };
-  if($("#eEdit")) $("#eEdit").onclick=()=>{ cur.eph="schreiben"; renderEssay(); };
-  if($("#eCl")) $("#eCl").onclick=async()=>{
-    const prompt=`Bewerte bitte meinen Übungsessay für die Klausur „Einführung in die Makroökonomik“ (UDE, Lehramt). Beziehe dich auf die Vorlesungsinhalte (Folien van Treeck).\n\nAufgabe (${e.pts} Punkte):\n${e.q}\n\nErwartungshorizont:\n${e.k.map(k=>"- "+k).join("\n")}\n\nMein Essay:\n${txt}\n\nGib mir: Punktzahl mit Begründung je Kriterium, was fehlt oder ungenau ist, und zwei konkrete Formulierungen, mit denen ich den Text verbessern kann.`;
-    try{ await navigator.clipboard.writeText(prompt); toast("Kopiert. In den Claude-Chat einfügen."); }
-    catch(x){ $("#eCopy").innerHTML=`<textarea style="width:100%;min-height:8rem;margin-top:8px" readonly>${esc(prompt)}</textarea>`; const t=$("#eCopy textarea"); t.focus(); t.select(); toast("Text markiert, jetzt kopieren"); }
-  };
+  const ta=$("#et"); if(ta){ awWoerter(); let tm=null; ta.oninput=()=>{ state.drafts[e.id]=ta.value; clearTimeout(tm); tm=setTimeout(()=>save(),800); }; }
+  if($("#eDone")) $("#eDone").onclick=()=>{ state.drafts[e.id]=ta.value; save(); awWoerter().then(()=>{ cur.eph="bewerten"; cur.eE=awEssay(e,state.drafts[e.id]||""); essaySichern(e); if(view==="essay"){ renderEssay(); window.scrollTo(0,0); } }); };
+  if(!schreiben) awEssayBind(cur.eE,e,()=>{ essaySichern(e); const y=window.scrollY; renderEssay(); window.scrollTo(0,y); });
+  if($("#eEdit")) $("#eEdit").onclick=()=>{ cur.eph="schreiben"; cur.eE=null; renderEssay(); };
+  if($("#eCl")) $("#eCl").onclick=()=>copyForClaude(`Bewerte bitte meinen Übungsessay für die Klausur „Einführung in die Makroökonomik“ (UDE, Lehramt). Beziehe dich auf die Vorlesungsinhalte (Folien van Treeck).\n\nAufgabe (${e.pts} Punkte):\n${e.q}\n\nErwartungshorizont:\n${e.k.map(k=>"- "+k).join("\n")}\n\nMein Essay:\n${txt}\n\nGib mir: Punktzahl mit Begründung je Kriterium, was fehlt oder ungenau ist, und zwei konkrete Formulierungen, mit denen ich den Text verbessern kann.`,"#eCopy");
   if($("#ep2")) $("#ep2").onclick=()=>openEssay(n,cur.ei-1);
   if($("#en")) $("#en").onclick=()=>openEssay(n,cur.ei+1);
 }
@@ -505,7 +494,7 @@ function renderPractice(){
       <button class="mode" id="pC"><span class="t">Rechnen gemischt</span><span class="d">Vor allem, was dir schwerfällt.</span></button>
       <button class="mode" id="pL"><span class="t">Alle Rechenaufgaben</span><span class="d">Einzelne Typen gezielt üben.</span></button>
       <button class="mode" id="pKz"><span class="t">Kurzfragen schreiben</span><span class="n">${Object.keys(state.kurz||{}).length}/${KURZ.length}</span><span class="d">Kurz antworten wie in Teil I.</span></button>
-      <button class="mode" id="pD"><span class="t">Alles aufschreiben</span><span class="n">${Object.keys(state.dump||{}).length}/${CHAPTERS.length}</span><span class="d">5 Minuten aus dem Gedächtnis, dann abgleichen.</span></button>
+      <button class="mode" id="pD"><span class="t">Alles aufschreiben</span><span class="n">${Object.keys(state.dump||{}).length}/${CHAPTERS.length}</span><span class="d">Aus dem Gedächtnis, die App wertet aus.</span></button>
       <button class="mode" id="pX"><span class="t">Probeklausur</span><span class="n">${state.examRun?"läuft":(state.exams||[]).length+"×"}</span><span class="d">Alle drei Teile mit Timer.</span></button>
     </div></div>`;
   $("#pK").onclick=()=>openCards(0);
@@ -559,11 +548,12 @@ function renderStats(){
     <div class="block"><h2>Nach Kapitel</h2>${ready.map(c=>{ const p=chapterProgress(c.n);
       return `<div class="srow ch"><span>${c.title}</span><span class="small muted">${[["Theorie",p.l,1],["Karten",p.k,(CARDS[c.n]||[]).length],["Rechnen",p.c,(CALC[c.n]||[]).length]].filter(x=>x[2]).map(x=>x[0]+" "+Math.round(x[1]*100)).join(" · ")}</span><span class="pts">${p.total} %</span></div>`;}).join("")}</div>
     <div class="block"><h2>Rechenaufgaben</h2>${calcTypes(0).map(t=>{ const h=state.hist[t]; return `<div class="srow"><span>${TYPES[t].short}</span><span class="chip l${lvlOf(t)}">${LVL[lvlOf(t)]}</span><span>${h&&h.n?`${h.r}/${h.n}`:"–"}</span></div>`;}).join("")}</div>
+    ${stapelBlock()}
     ${bridgeBlock()}
     ${syncBox()}
     <div class="block"><h3>Fortschritt zurücksetzen</h3><p class="small muted">Löscht deinen gesamten Lernstand, auch auf den verbundenen Geräten.</p>
       <button class="btn warn" id="rst">${statsArmed?"Wirklich zurücksetzen":"Zurücksetzen"}</button></div>`;
-  bindSync(); bindExamPlan(); bindWeak(); bindTodo();
+  bindSync(); bindExamPlan(); bindWeak(); bindTodo(); bindStapel();
   $("#rst").onclick=()=>{ if(!statsArmed){ statsArmed=true; renderStats(); return; } state={resetAt:Date.now()}; norm(); save(); flushPush(); statsArmed=false; toast("Zurückgesetzt"); renderStats(); };
 }
 

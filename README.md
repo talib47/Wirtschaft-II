@@ -28,14 +28,15 @@ python3 build.py      # erzeugt index.html neu
 | `recall.js` | Verständnisfragen: erst abrufen, dann Auswahl; eigener Wiederholungsplan (`state.qbox`) |
 | `who.js` | „Wer sagt das?“: Aussagen den Denkschulen zuordnen |
 | `kreuz.js` | Auswahlkarte `qcRender` mit Gesten (aus BiWi II): Verständnisfragen und „Wer sagt das?“ wie Lernkarten |
-| `dump.js` | „Alles aufschreiben“: 5 Minuten freies Abrufen je Kapitel, dann Abgleich mit den Lektionen als Kernpunkte |
+| `dump.js`, `auswertung.js`, `aw_daten.js` | Die App wertet eigene Texte aus: „Alles aufschreiben“, Kurzfragen, Essays, Probeklausur; Fachliches nur in `aw_daten.js`, Test: `node tools/auswertung-test.js` |
+| `stapel.js`, `stapel_app.js`, `stapel.css` | Lesezeichen auf jeder Seite, Stapel unter Statistik, `STAPEL_OK` für Erledigtes (CLAUDE.md, Regel 13) |
 | `glossary.js` | Abkürzungen zum Antippen (`ABBR`): NAIRU, VGR, CME u. a. |
 | `session.js` | Tägliche Einheit „Heute“: höchstens vier Schritte, Fragenmix, Plantag mit Probeklausur |
 | `plan.js` | Klausurtermin, Probeklausur-Plan, Schwachstellen in der Statistik |
 | `gfx2.js` | SVG-Grafiken |
 | `exam.js` | Kurzfragen und Probeklausur mit Timer und Selbstbewertung |
 | `task.js`, `start.js` | Rechenaufgaben wie Karten mit eigener Zahlentastatur (aus BiWi II), Start, Zoom, Token aus dem Link |
-| `export.js`, `pauk.js`, `tools/pdf.py` | „Theorie mitnehmen“: Paukzettel, „Ausführlich“ und Auftrag für NotebookLM. Nach jedem `build.py` ausführen: `python3 tools/pdf.py` |
+| `export.js`, `pauk.js`, `tools/pdf.py` | „Theorie mitnehmen“: Paukzettel, „Ausführlich“ und Podcast-Auftrag für NotebookLM. Nach jedem `build.py` ausführen: `python3 tools/pdf.py` |
 | `check.js` | Vorab-Check für Kurzfragen und Essays nach Schlüsselwörtern, Test: `python3 tools/check-test.py` |
 
 ## Geräte-Abgleich

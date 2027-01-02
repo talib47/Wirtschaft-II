@@ -40,7 +40,7 @@ function planToday(){
   const rot=["calc","dump","calc","kurz","calc","graph"][dayIndex()%6], gr=graphForToday(), dp=pickDump();
   const Sk=kapSet(true), hatR=CHAPTERS.some(c=>Sk.has(c.n)&&(CALC[c.n]||[]).length), hatK=KURZ.some(x=>Sk.has(KURZ_CH[x.id]));   /* erst nach der Theorie */
   if(rot==="calc"&&hatR) S.push({k:"calc", t:"Rechenaufgabe", d:"wie Teil II, bevorzugt was dir schwerfällt", min:5});
-  else if(rot==="dump"&&dp) S.push({k:"dump", n:dp.n, t:"Alles aufschreiben", d:`5 Minuten aus dem Gedächtnis: Kapitel ${dp.n}`, min:7});
+  else if(rot==="dump"&&dp) S.push({k:"dump", n:dp.n, t:"Alles aufschreiben", d:`${dumpMin(dp.n)} Minuten aus dem Gedächtnis: Kapitel ${dp.n}`, min:dumpMin(dp.n)+3});
   else if(rot==="graph"&&gr) S.push({k:"graph", n:gr.n, i:gr.i, t:"Grafik zeichnen", d:gr.g.t, min:4});
   else if(hatK) S.push({k:"kurz", t:"Kurzfrage", d:"wie Teil I der Klausur", min:4});
   const nl=nextLesson(fresh.length); if(nl){ const L0=CHAPTERS.reduce((a,c)=>a+(LESSONS[c.n]||[]).filter(x=>!lessonState(x.id)).length,0), z=Math.min(nl.left,paceN(L0,1,3));

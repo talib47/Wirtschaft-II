@@ -7,7 +7,7 @@ function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
 let state;
 try{ state=JSON.parse(lsGet(KEY)||"null"); }catch(e){ state=null; }
 if(!state||typeof state!=="object") state={};
-function norm(){ for(const k of ["lvl","streak","hist","days","lessons","box","graphs","essays","drafts","unclear","qbox","qlapses","lapses","who","sessions","todo"]) if(!state[k]||typeof state[k]!=="object") state[k]={}; }
+function norm(){ for(const k of ["lvl","streak","hist","days","lessons","box","graphs","essays","drafts","unclear","qbox","qlapses","lapses","who","sessions","todo","dump","stapel"]) if(!state[k]||typeof state[k]!=="object") state[k]={}; }
 norm();
 function save(){ state.updated=Date.now(); lsSet(KEY,JSON.stringify(state)); schedulePush(); }
 
@@ -52,7 +52,7 @@ function mergeStates(a,b){
   const each=(k,f)=>{ if(!O[k]&&!N[k]) return; const [o,n]=obj(k), m={}; for(const id of new Set([...Object.keys(o),...Object.keys(n)])) m[id]=!(id in n)?o[id]:!(id in o)?n[id]:f(o[id],n[id],id); out[k]=m; };
   const num=(x,y)=>Math.max(+x||0,+y||0), later=p=>(x,y)=>((x&&x[p])||0)>((y&&y[p])||0)?x:y;
   for(const k of ["days","sessions","lapses","qlapses"]) each(k,num);
-  for(const k of ["lessons","graphs","kurz","essays","outl","dump"]) each(k,later("t"));
+  for(const k of ["lessons","graphs","kurz","essays","outl","dump","stapel"]) each(k,later("t"));
   for(const k of ["hist","who"]) each(k,later("n"));
   each("qbox",later("due"));
   each("kreuz",(x,y)=>Object.assign({},later("t")(x,y),{n:num(x.n,y.n),best:num(x.best,y.best)}));
@@ -108,7 +108,7 @@ async function syncFromRemote(){
   return false;
 }
 async function autoPull(){
-  if(!ghToken||document.visibilityState!=="visible"||["task","exam","essay","graph","kurz","lesson","cards"].includes(view)||pushTimer||pushing) return;
+  if(!ghToken||document.visibilityState!=="visible"||["task","exam","essay","graph","kurz","lesson","cards","dump","recall","who"].includes(view)||pushTimer||pushing) return;
   if(await syncFromRemote()) render();
 }
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") flushPush(); else autoPull(); });

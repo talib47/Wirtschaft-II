@@ -29,32 +29,31 @@ function kurzScore(id){ return (state.kurz||{})[id]; }
 /* Kapitel, in dem die Antwort steht (roter Faden: gemischt nur aus Kapiteln, deren Theorie gelesen ist) */
 const KURZ_CH={k01:2,k02:2,k03:3,k04:3,k05:3,k06:3,k07:3,k08:5,k09:5,k10:3,k11:4,k12:7,k13:5,k14:5,k15:5,k16:5,k17:3,k18:6,k19:5,k20:1,k21:8,k22:2};
 function pickKurz(){ const Sk=kapSet(true), KP0=KURZ.filter(x=>Sk.has(KURZ_CH[x.id])), KP=KP0.length?KP0:KURZ; const w=KP.map(x=>{ const s=kurzScore(x.id); return !s?4:(s.p<3?3:1); }); let r=Math.random()*w.reduce((a,b)=>a+b,0), i=0; for(;i<KP.length;i++){ r-=w[i]; if(r<=0) break; } return KP[Math.min(i,KP.length-1)]; }
-function openKurz(){ cur.kz=pickKurz(); cur.kzph="schreiben"; cur.kzc={}; cur.kzt=""; go("kurz"); }
+function openKurz(){ cur.kz=pickKurz(); cur.kzph="schreiben"; cur.kzE=null; cur.kzt=""; go("kurz"); }
+/* Seit 02.01.2027 wertet die App selbst aus (auswertung.js): halbe Punkte möglich, Zeichen antippen ändert die Wertung */
 function renderKurz(){
-  const x=cur.kz, done=Object.keys(state.kurz||{}).length, R=cur.kzph==="bewerten"?ckRun(x,cur.kzt):null, an=R&&R.n>=3;
+  const x=cur.kz, done=Object.keys(state.kurz||{}).length, schreiben=cur.kzph==="schreiben", leer=!cur.kzt.trim(), E=schreiben?null:(cur.kzE=cur.kzE||awEssay(x,cur.kzt)), p=E?awPkte(E):0;
   $("#app").innerHTML=`${backTo("Üben")}
     <p class="eyebrow">Teil I · Kurzfrage · 3 Punkte · ${done} von ${KURZ.length} bearbeitet</p>
-    <div class="block"><p style="margin:0"><b>${x.q}</b></p><p class="small muted" style="margin:8px 0 0">In der Klausur hast du etwa 3 Minuten. Antworte in zwei bis vier Sätzen.</p></div>
-    <div class="essay">${cur.kzph==="schreiben"?`
-      <label class="small muted" for="kt">Deine Antwort</label>
+    <div class="block"><p style="margin:0"><b>${x.q}</b></p>${schreiben?`<p class="small muted" style="margin:8px 0 0">In der Klausur hast du etwa 3 Minuten. Antworte in zwei bis vier Sätzen.</p>`:""}</div>
+    ${schreiben?`<div class="essay"><label class="small muted" for="kt">Deine Antwort</label>
       <textarea id="kt" style="margin-top:6px;min-height:8rem">${esc(cur.kzt)}</textarea>
-      <div class="row" style="margin-top:10px"><button class="btn" id="kd">Antwort prüfen</button></div>`:`
-      <div class="block"><h3>Erwartungshorizont (je 1 Punkt)</h3>${an?`<p class="small muted">Erkanntes ist schon abgehakt. Prüf selbst, ob es auch fachlich stimmt.</p>`:""}${x.k.map((k,j)=>`<label class="check"><input type="checkbox" id="q${j}" ${cur.kzc[j]?"checked":""}><span>${k}${an?ckNote(R.it[j]):""}</span></label>`).join("")}
-        <div class="row"><button class="btn" id="ks">Speichern und weiter</button><button class="btn ghost" id="kn">Ohne Speichern weiter</button></div></div>
-      ${cur.kzt?`<div class="block"><h3>Deine Antwort</h3><p style="white-space:pre-wrap;margin:0">${esc(cur.kzt)}</p></div>`:""}
-      <div class="block lesson card-like"><h3>Musterlösung</h3><div class="ml">${richText(x.m)}</div></div>`}
-    </div>`;
+      <div class="row" style="margin-top:10px"><button class="btn" id="kd">${leer?"Lösung zeigen":"Fertig, auswerten"}</button></div></div>`:`
+      ${leer?"":awEssayHTML(E)+`<div class="block"><h3>Deine Antwort</h3><p class="essaytext">${awText(cur.kzt)}</p></div>`}
+      <div class="block lesson card-like"><h3>Musterlösung</h3><div class="ml">${richText(x.m)}</div></div>
+      <div class="row" style="margin-bottom:6px">${leer?"":`<button class="btn" id="ks">Speichern und weiter</button>`}<button class="btn ghost" id="kn">${leer?"Weiter":"Ohne Speichern weiter"}</button></div>${leer?"":AW_HINWEIS}`}`;
   bindCrumb(()=>go("practice"));
-  if($("#kd")) $("#kd").onclick=()=>{ cur.kzt=$("#kt").value; cur.kzph="bewerten"; cur.kzc=ckPre(x,cur.kzt); renderKurz(); window.scrollTo(0,0); };
-  document.querySelectorAll(".check input").forEach(c=>c.onchange=()=>{ cur.kzc[+c.id.slice(1)]=c.checked; });
-  if($("#ks")) $("#ks").onclick=()=>{ state.kurz=state.kurz||{}; const p=x.k.filter((_,j)=>cur.kzc[j]).length; state.kurz[x.id]={p,t:Date.now()}; logDay(); save(); toast(`${p} von 3 Punkten gespeichert`); sess?sessNext(true):openKurz(); };
+  if($("#kt")){ awWoerter(); $("#kt").oninput=()=>{ cur.kzt=$("#kt").value; $("#kd").textContent=cur.kzt.trim()?"Fertig, auswerten":"Lösung zeigen"; }; }
+  if($("#kd")) $("#kd").onclick=()=>{ cur.kzt=$("#kt").value; awWoerter().then(()=>{ cur.kzph="bewerten"; cur.kzE=null; if(view==="kurz"&&cur.kz===x){ renderKurz(); window.scrollTo(0,0); } }); };
+  if(E) awEssayBind(E,x,()=>{ const y=window.scrollY; renderKurz(); window.scrollTo(0,y); });
+  if($("#ks")) $("#ks").onclick=()=>{ state.kurz=state.kurz||{}; state.kurz[x.id]={p,t:Date.now()}; logDay(); save(); toast(`${awZahl(p)} von 3 Punkten gespeichert`); sess?sessNext(true):openKurz(); };
   if($("#kn")) $("#kn").onclick=()=>sess?sessNext(false):openKurz();
 }
 
 /* ---------- Probeklausur ---------- */
-/* Vorab-Check (check.js): Erkanntes in Kurzfragen und Essay ist beim Bewerten schon abgehakt, änderbar */
-function preGrade(e){ e.teil1.slice(0,3).forEach((t,i)=>{ const x=KURZ.find(y=>y.id===t.id); if(x) Object.keys(ckPre(x,t.ans||"")).forEach(j=>e.grade["t"+i+"_"+j]=true); });
-  const E=EXAM_ESSAYS().find(x=>x.id===e.essay); if(E) Object.keys(ckPre(E,e.essayTxt||"")).forEach(j=>e.grade["e_"+j]=true); }
+/* Kurzfragen und Essay wertet die App aus (auswertung.js). Werte 1, 0,5 oder 0 je Punkt, durch Antippen änderbar; ältere Stände haben true */
+function preGrade(e){ e.teil1.slice(0,3).forEach((t,i)=>{ const x=KURZ.find(y=>y.id===t.id); if(x) awEssay(x,t.ans||"").P.forEach((v,j)=>e.grade["t"+i+"_"+j]=v/2); });
+  const E=EXAM_ESSAYS().find(x=>x.id===e.essay); if(E) awEssay(E,e.essayTxt||"").P.forEach((v,j)=>e.grade["e_"+j]=v/2); }
 const EXAM_GRAPHS=["g6a","g7a","g4a","g2"];
 const EXAM_ESSAYS=()=>Object.values(ESSAYS).flat().filter(e=>e.pts===24);
 function findGraph(id){ return Object.values(GRAPHS).flat().find(g=>g.id===id); }
@@ -80,9 +79,9 @@ function renderExam(){
     const hist=(state.exams||[]).slice(-5).reverse();
     $("#app").innerHTML=`${backTo("Üben")}<p class="eyebrow">Alle Teile · wie die Klausuren 2024</p><h1>Probeklausur</h1>
       <div class="block"><p>Aufbau wie in den Altklausuren: Teil I vier Kurzfragen (12 P.), Teil II VGR-Tabelle, Modell mit Staat und eine Grafik (24 P.), Teil III ein Essay (24 P.). Die Aufgaben werden jedes Mal neu zusammengestellt.</p>
-      <p class="small muted">Rechenteile werden automatisch korrigiert. Kurzfragen, Herleitung, Grafik und Essay bewertest du nach der Abgabe mit dem Erwartungshorizont.</p>
+      <p class="small muted">Rechenteile werden automatisch korrigiert. Kurzfragen und Essay wertet die App aus, Herleitung und Grafik hakst du nach der Abgabe ab. Ist die Zeit um, wird abgegeben.</p>
       <div class="row"><button class="btn" id="x60">Start mit 60 Minuten</button><button class="btn ghost" id="x90">90 Minuten</button></div></div>
-      ${hist.length?`<div class="block"><h3>Letzte Probeklausuren</h3>${hist.map(h=>`<div class="srow"><span>${new Date(h.t).toLocaleDateString("de-DE")}</span><span class="small muted">I ${h.parts[0]} · II ${h.parts[1]} · III ${h.parts[2]}</span><span class="pts">${h.pts} / 60</span></div>`).join("")}</div>`:""}`;
+      ${hist.length?`<div class="block"><h3>Letzte Probeklausuren</h3>${hist.map(h=>`<div class="srow"><span>${new Date(h.t).toLocaleDateString("de-DE")}</span><span class="small muted">I ${awZahl(h.parts[0])} · II ${awZahl(h.parts[1])} · III ${awZahl(h.parts[2])}</span><span class="pts">${awZahl(h.pts)} / 60</span></div>`).join("")}</div>`:""}`;
     bindCrumb(()=>go("practice"));
     $("#x60").onclick=()=>{ state.examRun=newExam(60); examStrokes=[]; save(); renderExam(); window.scrollTo(0,0); };
     $("#x90").onclick=()=>{ state.examRun=newExam(90); examStrokes=[]; save(); renderExam(); window.scrollTo(0,0); };
@@ -119,9 +118,12 @@ function renderExam(){
   $(".hl").oninput=ev=>{ e.komb.herl=ev.target.value; examSave(); };
   $(".es").oninput=ev=>{ e.essayTxt=ev.target.value; examSave(); };
   const s=drawSurface($("#xc"),examStrokes); $("#xu").onclick=()=>s.undo(); $("#xx").onclick=()=>s.clear();
-  $("#xsub").onclick=()=>{ if(!cur.xArm){ cur.xArm=true; $("#xsub").textContent="Wirklich abgeben"; return; } cur.xArm=false; e.phase="grade"; e.used=Date.now()-e.start; preGrade(e); save(); renderExam(); window.scrollTo(0,0); };
+  /* Ist die Zeit um, ist Schluss: Felder zu, Auswertung startet */
+  awWoerter(); const ab=()=>{ if(e.phase==="grade") return; clearInterval(examTimer); cur.xArm=false; e.um=examLeft()<=0; e.phase="grade"; e.used=Math.min(Date.now()-e.start,e.min*60000); document.querySelectorAll("#app textarea,#app input").forEach(t=>t.disabled=true); awWoerter().then(()=>{ preGrade(e); save(); if(view==="exam"){ renderExam(); window.scrollTo(0,0); } }); };
+  if(examLeft()<=0){ ab(); return; }
+  $("#xsub").onclick=()=>{ if(!cur.xArm){ cur.xArm=true; $("#xsub").textContent="Wirklich abgeben"; return; } ab(); };
   $("#xq").onclick=()=>{ if(!cur.xQuit){ cur.xQuit=true; $("#xq").textContent="Wirklich abbrechen"; return; } cur.xQuit=false; state.examRun=null; save(); renderExam(); };
-  examTimer=setInterval(()=>{ const c=$("#clock"); if(!c||view!=="exam"){ clearInterval(examTimer); return; } const l=examLeft(); c.textContent=mmss(l); if(l<=0){ c.textContent="Zeit um"; c.style.color="var(--bad)"; } },1000);
+  examTimer=setInterval(()=>{ const c=$("#clock"); if(!c||view!=="exam"){ clearInterval(examTimer); return; } const l=examLeft(); c.textContent=mmss(l); c.classList.toggle("knapp",l<300000); if(l<=0) ab(); },500);
 }
 function examAuto(){
   const e=state.examRun, V=e.vgr.data.steps.filter(s=>s.final), K=e.komb.data.steps.filter(s=>s.final), num=e.teil1[3];
@@ -134,7 +136,10 @@ function examAuto(){
 function renderExamGrade(){
   const e=state.examRun, a=examAuto(), g=e.grade, G=findGraph(e.graph), E=EXAM_ESSAYS().find(x=>x.id===e.essay);
   const K=e.komb.data, V=e.vgr.data;
-  const cnt=key=>Object.keys(g).filter(x=>x.startsWith(key)&&g[x]).length;
+  const cnt=key=>Object.keys(g).filter(x=>x.startsWith(key)).reduce((a,x)=>a+Number(g[x]||0),0);
+  /* Eigener Text mit Auswertung: Zeichen je Punkt antippen ändert die Wertung */
+  const AWE={}; const awBox=(key,x,text)=>{ const E=AWE[key]=AWE[key]||awEssay(x,text||""), leer=!String(text||"").trim(); return `<p class="essaytext small">${leer?'<span class="muted">keine Antwort</span>':awText(text)}</p>${leer?"":awInnen(E)}<div class="aw-in">${x.k.map((k,j)=>{ const v=Number(g[key+j]||0), i=E.R.it[j]||{found:[],miss:[]}; return awZeile(v>=1?"ok":v>0?"teil":"leer",key+j,inl(k),v<1&&i.miss.length&&!leer?`<p class="aw-n">Es fehlt: ${i.miss.map(esc).join(", ")}</p>`:""); }).join("")}</div>`; };
+  const z1=x=>String(Math.round(x*10)/10).replace(".",",");
   const t1=()=>e.teil1.slice(0,3).reduce((s,_,i)=>s+cnt("t"+i+"_"),0)+a.n1;
   const herlP=()=>Math.min(2,cnt("h_"));
   const gP=()=>Math.round(7*cnt("g_")/G.check.length);
@@ -143,12 +148,11 @@ function renderExamGrade(){
   const box=(key,list)=>list.map((k,j)=>`<label class="check"><input type="checkbox" data-g="${key}${j}" ${g[key+j]?"checked":""}><span>${k}</span></label>`).join("");
   const res=(ok,p,max,txt)=>`<p class="res ${p===max?"good":"bad"}" style="margin:4px 0">${p} / ${max} P. ${txt}</p>`;
   const sol=steps=>`<div class="stack" style="margin-top:6px">${steps.map((s,i)=>`<div><div class="small" style="font-weight:600">${s.lab}</div><div class="eq">${esc(s.calc)}</div></div>`).join("")}</div>`;
-  $("#app").innerHTML=`<p class="eyebrow">Probeklausur · Bewertung · ${Math.round((e.used||0)/60000)} von ${e.min} Minuten genutzt</p>
+  $("#app").innerHTML=`<p class="eyebrow">Probeklausur · Bewertung · ${Math.round((e.used||0)/60000)} von ${e.min} Minuten genutzt${e.um?", Zeit um":""}</p>
     <div class="block row between" style="position:sticky;top:env(safe-area-inset-top,0px);z-index:4"><span><b>Ergebnis</b></span><span class="pts" id="tot" style="font-size:1.3rem"></span></div>
     <h2>Teil I</h2>
     ${e.teil1.slice(0,3).map((t,i)=>{ const x=KURZ.find(y=>y.id===t.id); return `<div class="block"><p style="margin:0"><b>${i+1}. ${x.q}</b></p>
-      <p class="small" style="white-space:pre-wrap;background:var(--bg);border-radius:8px;padding:8px">${esc(t.ans)||'<span class="muted">keine Antwort</span>'}</p>
-      ${box("t"+i+"_",x.k)}<details><summary class="small">Musterlösung</summary><div class="small ml">${richText(x.m)}</div></details></div>`;}).join("")}
+      ${awBox("t"+i+"_",x,t.ans)}<details><summary class="small">Musterlösung</summary><div class="small ml">${richText(x.m)}</div></details></div>`;}).join("")}
     <div class="block"><p style="margin:0"><b>4.</b> ${e.teil1[3].data.q}</p>${res(a.n1,a.n1,3,"Deine Antwort: "+esc(e.teil1[3].ans||"–"))}${sol(e.teil1[3].data.steps)}</div>
     <h2>Teil II</h2>
     <div class="block"><p style="margin:0"><b>5.</b> VGR-Tabelle</p>${V.steps.filter(s=>s.final).map((s,i)=>res(0,a.v[i],3,s.lab+": "+esc(e.vgr.ans[i]||"–"))).join("")}${sol(V.steps)}</div>
@@ -159,15 +163,15 @@ function renderExamGrade(){
       <div class="gbox" style="margin-top:8px"><svg viewBox="0 0 400 300" aria-hidden="true">${GFX[G.id].base()}</svg><canvas id="xc"></canvas><svg class="solsvg" viewBox="0 0 400 300">${GFX[G.id].sol()}</svg></div>
       <p class="small muted">Blau ist die Musterlösung über deiner Zeichnung. Je Haken gibt es anteilig von 7 Punkten.</p>${box("g_",G.check)}</div>
     <h2>Teil III</h2>
-    <div class="block"><p style="margin:0"><b>7.</b> ${E.q}</p>${box("e_",E.k)}
-      <details><summary class="small">Deine Antwort</summary><p class="small" style="white-space:pre-wrap">${esc(e.essayTxt)||"–"}</p></details>
+    <div class="block"><p style="margin:0"><b>7.</b> ${E.q}</p>${awBox("e_",E,e.essayTxt)}
       <details><summary class="small">Musterlösung</summary>${E.m.split("\n\n").map(p=>`<p class="small">${p}</p>`).join("")}</details>
       <button class="btn ghost small" id="xcl" style="margin-top:8px">Essay für Claude kopieren</button><div id="xcp"></div></div>
     <div class="block"><h3 id="sum"></h3><p class="small muted" id="weak"></p><div class="row"><button class="btn" id="xsave">Ergebnis speichern</button><button class="btn ghost" id="xnew">Verwerfen</button></div></div>`;
   const s=drawSurface($("#xc"),examStrokes); void s;
-  const upd=()=>{ const p=[t1(),t2(),t3()], tot=p[0]+p[1]+p[2]; $("#tot").textContent=`${tot} / 60`; $("#sum").textContent=`Teil I ${p[0]}/12 · Teil II ${p[1]}/24 · Teil III ${p[2]}/24 = ${tot} Punkte (${Math.round(tot/60*100)} %)`;
+  const upd=()=>{ const p=[t1(),t2(),t3()], tot=p[0]+p[1]+p[2]; $("#tot").textContent=`${z1(tot)} / 60`; $("#sum").textContent=`Teil I ${z1(p[0])}/12 · Teil II ${z1(p[1])}/24 · Teil III ${z1(p[2])}/24 = ${z1(tot)} Punkte (${Math.round(tot/60*100)} %)`;
     const r=[p[0]/12,p[1]/24,p[2]/24], w=r.indexOf(Math.min(...r)); $("#weak").textContent=["Am meisten holst du in Teil I: Kurzfragen im Üben-Tab und Karten wiederholen.","Am meisten holst du in Teil II: Rechentrainer in der Stufe Frei und die Grafiken üben.","Am meisten holst du in Teil III: Essays mit Erwartungshorizont schreiben, die Paradigmen-Vergleiche (Kap. 3.7) wiederholen."][w]; return p; };
   document.querySelectorAll("[data-g]").forEach(c=>c.onchange=()=>{ g[c.dataset.g]=c.checked; upd(); examSave(); });
+  document.querySelectorAll("[data-aw]").forEach(b=>b.onclick=()=>{ const k=b.dataset.aw, v=Number(g[k]||0), y=window.scrollY, [key,j]=k.split("_"), x=key==="e"?E:KURZ.find(z=>z.id===e.teil1[+key.slice(1)].id), A=(AWE[key+"_"]||{P:[]}).P[+j]/2; g[k]=v>=1?.5:v>0?0:1; const W=z=>z>=1?"erfüllt":z>0?"teilweise":"nicht erfüllt"; awMelden(x.id,"Probeklausur: "+awPlain(x.q).slice(0,90),`Punkt „${awPlain(x.k[+j])}“, App: ${W(A)}. Talib: ${W(g[k])}.`,g[k]===A); examSave(); renderExamGrade(); window.scrollTo(0,y); });
   upd();
   $("#xcl").onclick=async()=>{ const prompt=`Bewerte bitte meinen Essay aus einer Probeklausur „Einführung in die Makroökonomik“ (UDE, Folien van Treeck), 24 Punkte.\n\nAufgabe:\n${E.q}\n\nErwartungshorizont:\n${E.k.map(k=>"- "+k).join("\n")}\n\nMein Essay:\n${e.essayTxt}\n\nGib mir eine Punktzahl mit Begründung je Kriterium und zwei konkrete Verbesserungen.`;
     try{ await navigator.clipboard.writeText(prompt); toast("Kopiert. In den Claude-Chat einfügen."); }catch(x){ $("#xcp").innerHTML=`<textarea style="width:100%;min-height:8rem;margin-top:8px" readonly>${esc(prompt)}</textarea>`; $("#xcp textarea").select(); } };

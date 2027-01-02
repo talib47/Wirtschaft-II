@@ -20,6 +20,10 @@ const VIEWS=[
  ['probeklausur', ()=>{ openExam(); }],
  ['aufschreiben', ()=>{ state.lessons[LESSONS[2][0].id]={ok:true,t:Date.now()}; openDump(2); }],
  ['symbole', ()=>{ go('sym'); }],
+ ['auswertung', ()=>{ openDump(3); }, async p=>{ await p.fill('#dt',"Saysches Gesetz: Das Angebot schafft sich seine Nachfrage.\nKeynes sagt, die Ersparnis bestimmt die Investitionen.\nY = C + I + G\nKeine Ahnung mehr."); await p.click('#dDone'); await p.waitForSelector('.aw-top'); }],
+ ['auswertung-kurz', ()=>{ openKurz(); }, async p=>{ await p.fill('#kt',"Das nominale BIP wird zu laufenden Preisen gemessen, das reale in Preisen eines Basisjares."); await p.click('#kd'); await p.waitForSelector('.aw-top'); }],
+ ['auswertung-klausur', ()=>{ state.examRun=newExam(60); const e=state.examRun; e.teil1[0].ans="Die unbezahlte Arbeit fehlt im BIP."; e.essayTxt=EXAM_ESSAYS()[0].m; e.start=Date.now()-61*60000; go('exam'); }, async p=>{ await p.waitForSelector('#xsave'); }],
+ ['merken', ()=>{ openCards(0,true); }, async p=>{ await p.waitForTimeout(120); await p.click('#focusbar .mkl'); await p.waitForTimeout(120); }],
 ];
 const CFG=[
  {n:'iphone-hell', vp:{width:390,height:844}, cs:'light'},
